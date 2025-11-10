@@ -11,7 +11,8 @@ class UserManager : ObservableObject {
     
     
     @Published var user: User?
-    
+    @Published var isSharing: Bool = false
+    @Published var isLookingForRides: Bool = false
     
     
 }

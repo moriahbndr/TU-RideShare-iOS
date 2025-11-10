@@ -13,6 +13,7 @@ import CoreLocationUI
 import Combine
 
 class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
+    
     let manager = CLLocationManager()
     private let geocoder = CLGeocoder()
     
@@ -31,6 +32,29 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         manager.requestLocation()
     }
     
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        switch manager.authorizationStatus {
+        case .authorizedWhenInUse:
+            // Upgrade to Always if needed
+            manager.requestAlwaysAuthorization()
+            manager.requestLocation()
+        case .authorizedAlways:
+            manager.requestLocation()
+        case .denied, .restricted, .notDetermined:
+            break
+        @unknown default:
+            break
+        }
+    }
+
+    
+    func startBackgroundLocationUpdatesIfAllowed() {
+        guard manager.authorizationStatus == .authorizedAlways else { return }
+        manager.allowsBackgroundLocationUpdates = true
+        manager.pausesLocationUpdatesAutomatically = false
+        manager.startUpdatingLocation()
+    }
+    
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let location = locations.first else { return }
         self.location = location.coordinate
@@ -42,16 +66,7 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         print(error)
     }
     
-    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        switch manager.authorizationStatus {
-        case .authorizedWhenInUse, .authorizedAlways:
-            manager.requestLocation()
-        case .denied, .restricted, .notDetermined:
-            break
-        @unknown default:
-            break
-        }
-    }
+   
     
     func zoomFar(_in: Bool){
         let farOut: CLLocationDistance = 50_000
