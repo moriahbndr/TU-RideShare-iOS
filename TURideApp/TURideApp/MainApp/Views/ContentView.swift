@@ -15,11 +15,17 @@ struct ContentView: View {
     @StateObject var userManager = UserManager()
     
     
+    
     var body: some View {
         
         VStack(spacing: 25){
-            HeaderContainer(shareMode: $shareMode).environmentObject(userManager)
-            MapRoot()
+            
+            if userManager.loadUser() == nil {
+                LoginView().environmentObject(userManager)
+            }else{
+                HeaderContainer(shareMode: $shareMode).environmentObject(userManager)
+                MapRoot()
+            }
         }
     }
 }

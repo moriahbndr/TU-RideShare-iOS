@@ -258,9 +258,11 @@
 				DEVELOPMENT_TEAM = 94R3628B44;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "need camera to take image";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "we use your location ";
 				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = "always using";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "using location";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "allow acces to photos to select an image";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -296,9 +298,11 @@
 				DEVELOPMENT_TEAM = 94R3628B44;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "need camera to take image";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "we use your location ";
 				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = "always using";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "using location";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "allow acces to photos to select an image";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
