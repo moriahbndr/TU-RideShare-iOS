@@ -11,6 +11,16 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		A57ABCCE2EC55A3E002F8B1E /* ViewModels */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		A57ABCD52EC55C16002F8B1E /* Services */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Services;
+			sourceTree = "<group>";
+		};
 		DFD331242EC14D970003F3E5 /* TURideApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = TURideApp;
@@ -32,6 +42,8 @@
 		DFD331192EC14D970003F3E5 = {
 			isa = PBXGroup;
 			children = (
+				A57ABCD52EC55C16002F8B1E /* Services */,
+				A57ABCCE2EC55A3E002F8B1E /* ViewModels */,
 				DFD331242EC14D970003F3E5 /* TURideApp */,
 				DFD331232EC14D970003F3E5 /* Products */,
 			);
@@ -61,6 +73,8 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
+				A57ABCCE2EC55A3E002F8B1E /* ViewModels */,
+				A57ABCD52EC55C16002F8B1E /* Services */,
 				DFD331242EC14D970003F3E5 /* TURideApp */,
 			);
 			name = TURideApp;

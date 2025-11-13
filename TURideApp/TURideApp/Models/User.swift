@@ -8,12 +8,16 @@
 
 import SwiftUI
 
-import Combine
+import Foundation
+enum AccountType: String, Codable, CaseIterable { case rider, driver, business }
 
-struct User: Identifiable, Codable {
+struct UserProfile: Identifiable, Codable {
     
     var id: String
     var email: String
+    var displayName: String
+    var accountType: AccountType
+    var createdAt: Date 
     var verifyemail: Bool
 
 }
