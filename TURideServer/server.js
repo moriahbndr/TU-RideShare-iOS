@@ -1,4 +1,5 @@
 const express = require("express");
+const { createHash } = require("crypto");
 
 /**
  * Represents a user within TURServer
@@ -7,16 +8,26 @@ const express = require("express");
  * @property {string} fName
  * @property {string} lName
  * @property {string} tuId
+ * @property {string} password
  * @property {boolean} isSharing
  * @property {{ latitude: number, longitude: number }} location
  * @property {boolean} verified
+ * @property {string | null} [profileImage]
  */
 
 const app = express();
 app.use(express.json());
 
+app.use((req, _res, next) => {
+  if (req.headers["x-tur-auto-refresh"] !== "1") {
+    const timestamp = new Date().toISOString();
+    console.log(`[${timestamp}] ${req.method} ${req.originalUrl}`);
+  }
+  next();
+});
+
 /** @type {Map<number, User>} */
-const users = new Map([
+const seedUsers = () => [
   [
     1,
     {
@@ -24,9 +35,11 @@ const users = new Map([
       fName: "Ada",
       lName: "Lovelace",
       tuId: "0766253",
+      password: "ada12345",
       isSharing: true,
       location: { latitude: 51.5007, longitude: -0.1246 },
       verified: true,
+      profileImage: "https://example.com/avatars/ada.png",
     },
   ],
   [
@@ -36,16 +49,21 @@ const users = new Map([
       fName: "Alan",
       lName: "Turing",
       tuId: "0824491",
+      password: "alan12345",
       isSharing: false,
       location: { latitude: 52.2053, longitude: 0.1218 },
       verified: false,
+      profileImage: null,
     },
   ],
-]);
+];
+
+/** @type {Map<number, User>} */
+const users = new Map(seedUsers());
 
 /** @typedef {{
  *   tuId: string,
- *   imageUrl: string,
+ *   imageUrl?: string | null,
  *   status: "pending" | "approved" | "rejected",
  *   submittedAt: string,
  *   completedAt?: string
@@ -53,7 +71,7 @@ const users = new Map([
  */
 
 /** @type {Map<string, ValidationRequest>} */
-const validations = new Map([
+const seedValidations = () => [
   [
     "0766253",
     {
@@ -68,12 +86,33 @@ const validations = new Map([
     "0824491",
     {
       tuId: "0824491",
-      imageUrl: "https://example.com/uploads/alan-id.png",
+      imageUrl: null,
       status: "pending",
       submittedAt: new Date(Date.now() - 1000 * 60 * 10).toISOString(),
     },
   ],
-]);
+];
+
+/** @type {Map<string, ValidationRequest>} */
+const validations = new Map(seedValidations());
+
+const resetState = () => {
+  users.clear();
+  seedUsers().forEach(([id, user]) => users.set(id, user));
+  validations.clear();
+  seedValidations().forEach(([key, record]) => validations.set(key, record));
+};
+
+const computeNextUserId = () => {
+  if (users.size === 0) {
+    return 1;
+  }
+  return (
+    Math.max(
+      ...Array.from(users.values()).map((user) => Number(user.id) || 0)
+    ) + 1
+  );
+};
 
 const getUser = (id) => {
   const parsedId = Number(id);
@@ -96,6 +135,27 @@ const getUserByTuId = (tuId) => {
   }
 
   return { user };
+};
+
+const createValidationRecord = (tuId, imageUrl) => {
+  return {
+    tuId,
+    imageUrl: imageUrl ? String(imageUrl) : null,
+    status: "pending",
+    submittedAt: new Date().toISOString(),
+  };
+};
+
+const hashSecret = (value) => {
+  return createHash("sha256").update(String(value || "")).digest("hex");
+};
+
+const logLoginAttempt = (tuId, password, status) => {
+  const timestamp = new Date().toISOString();
+  const pwdHash = hashSecret(password);
+  console.log(
+    `[${timestamp}] LOGIN ${status} tuId=${tuId || "<missing>"} passwordHash=${pwdHash}`
+  );
 };
 
 app.get("/users", (req, res) => {
@@ -123,13 +183,68 @@ app.get("/users/:id", (req, res) => {
 });
 
 app.get("/users/next-id", (_req, res) => {
-  const nextId =
-    users.size === 0
-      ? 1
-      : Math.max(
-          ...Array.from(users.values()).map((user) => Number(user.id) || 0)
-        ) + 1;
-  return res.json({ nextId });
+  return res.json({ nextId: computeNextUserId() });
+});
+
+app.post("/users", (req, res) => {
+  const body = req.body || {};
+  const rawId =
+    typeof body.id === "number" && !Number.isNaN(body.id)
+      ? body.id
+      : Number(body.id);
+  const id = Number.isFinite(rawId) && rawId > 0 ? rawId : computeNextUserId();
+
+  const requiredFields = {
+    tuId: body.tuId,
+    fName: body.fName,
+    lName: body.lName,
+    password: body.password,
+  };
+
+  const missing = Object.entries(requiredFields)
+    .filter(([, value]) => typeof value === "undefined" || value === null)
+    .map(([key]) => key);
+  if (missing.length > 0) {
+    return res
+      .status(400)
+      .json({
+        error: `Missing required field${missing.length > 1 ? "s" : ""}: ${missing.join(", ")}.`,
+      });
+  }
+
+  if (users.has(Number(id))) {
+    return res.status(409).json({ error: `User id '${id}' already exists.` });
+  }
+
+  const duplicateTu = Array.from(users.values()).find(
+    (user) => user.tuId === String(body.tuId)
+  );
+  if (duplicateTu) {
+    return res
+      .status(409)
+      .json({ error: `User with tuId '${body.tuId}' already exists.` });
+  }
+
+  const safeLocation = {
+    latitude: Number(body.location?.latitude) || 0,
+    longitude: Number(body.location?.longitude) || 0,
+  };
+
+  const newUser = {
+    id,
+    tuId: String(body.tuId),
+    fName: String(body.fName),
+    lName: String(body.lName),
+    password: String(body.password),
+    isSharing: Boolean(body.isSharing),
+    verified: Boolean(body.verified),
+    location: safeLocation,
+    profileImage: body.profileImage ? String(body.profileImage) : null,
+  };
+
+  users.set(id, newUser);
+  const { password: _password, ...safeUser } = newUser;
+  return res.status(201).json(safeUser);
 });
 
 app.get("/validations", (req, res) => {
@@ -137,7 +252,46 @@ app.get("/validations", (req, res) => {
   if (req.query.status) {
     result = result.filter((entry) => entry.status === req.query.status);
   }
+  if (typeof req.query.hasImage !== "undefined") {
+    const shouldHaveImage = req.query.hasImage === "true";
+    result = result.filter((entry) =>
+      shouldHaveImage ? Boolean(entry.imageUrl) : !entry.imageUrl
+    );
+  }
   return res.json(result);
+});
+
+app.post("/requests", (req, res) => {
+  const { tuId, imageUrl } = req.body || {};
+  if (!tuId) {
+    return res.status(400).json({ error: "tuId is required." });
+  }
+
+  const { error, user } = getUserByTuId(String(tuId));
+  if (error) {
+    return res.status(404).json({ error });
+  }
+
+  const existing = validations.get(user.tuId);
+  if (existing && existing.status === "pending") {
+    return res
+      .status(409)
+      .json({ error: `Validation for '${user.tuId}' is already pending.` });
+  }
+
+  const record = createValidationRecord(user.tuId, imageUrl);
+  validations.set(user.tuId, record);
+  return res.status(201).json(record);
+});
+
+app.delete("/requests/:tuId", (req, res) => {
+  const deleted = validations.delete(req.params.tuId);
+  return res.status(deleted ? 204 : 404).end();
+});
+
+app.delete("/requests", (_req, res) => {
+  validations.clear();
+  return res.status(204).end();
 });
 
 app.post("/validations/:tuId/decision", (req, res) => {
@@ -234,12 +388,58 @@ app.post("/users/:id/toggle-sharing", (req, res) => {
   return res.json(user);
 });
 
+app.delete("/users/:id", (req, res) => {
+  const { error, user } = getUser(req.params.id);
+  if (error) {
+    return res.status(404).json({ error });
+  }
+  users.delete(user.id);
+  validations.delete(user.tuId);
+  return res.status(204).end();
+});
+
+app.delete("/users", (_req, res) => {
+  users.clear();
+  validations.clear();
+  return res.status(204).end();
+});
+
+app.post("/admin/reset", (_req, res) => {
+  resetState();
+  return res.status(200).json({ ok: true });
+});
+
 app.get("/health", (_req, res) => {
   return res.json({
     status: "ok",
     uptimeSeconds: process.uptime(),
     userCount: users.size,
   });
+});
+
+app.post("/login", (req, res) => {
+  const tuId = req.body?.tuId ?? req.query?.tuId;
+  const password = req.body?.password ?? req.query?.password;
+
+  if (!tuId || !password) {
+    logLoginAttempt(tuId, password, "missing-params");
+    return res.status(400).json({ error: "tuId and password are required." });
+  }
+
+  const { error, user } = getUserByTuId(tuId);
+  if (error) {
+    logLoginAttempt(tuId, password, "invalid-user");
+    return res.status(401).json({ error: "Invalid credentials." });
+  }
+
+  if (user.password !== password) {
+    logLoginAttempt(tuId, password, "invalid-password");
+    return res.status(401).json({ error: "Invalid credentials." });
+  }
+
+  logLoginAttempt(tuId, password, "success");
+  const { password: _password, ...safeUser } = user;
+  return res.json({ success: true, user: safeUser });
 });
 
 const PORT = process.env.PORT || 3000;

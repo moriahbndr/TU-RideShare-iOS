@@ -10,21 +10,40 @@ import SwiftUI
 
 struct ContentView: View {
     
-    @State var shareMode: Bool = false
-    
+    @State var devMode: Bool = false
     @StateObject var userManager = UserManager()
+    @State private var isLoggedIn = false
     
     
     
     var body: some View {
         
-        VStack(spacing: 25){
-            
-            if userManager.loadUser() == nil {
-                LoginView().environmentObject(userManager)
+        NavigationStack{
+            if !devMode {
+                if userManager.currentUser.success && userManager.currentUser.user != nil {
+                    LoginView(isLoggedIn: $isLoggedIn).environmentObject(userManager)
+                }else{
+                    mainView().environmentObject(userManager)
+                }
             }else{
-                HeaderContainer(shareMode: $shareMode).environmentObject(userManager)
-                MapRoot()
+                mainView().environmentObject(userManager)
+            }
+                
+        }
+    }
+}
+
+struct mainView : View{
+    
+    @EnvironmentObject var userManager: UserManager
+    @State var shareMode: Bool = false
+    
+    var body: some View{
+        
+        VStack(spacing: 25){
+            HeaderContainer(shareMode: $shareMode).environmentObject(userManager)
+            MapRoot().onAppear(){
+                userManager.pullUsers()
             }
         }
     }

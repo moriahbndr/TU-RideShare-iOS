@@ -10,9 +10,22 @@
 		DFD331222EC14D970003F3E5 /* TURideApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TURideApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		DF7D82E32EC3BB77003DE98C /* Exceptions for "TURideApp" folder in "TURideApp" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = DFD331212EC14D970003F3E5 /* TURideApp */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		DFD331242EC14D970003F3E5 /* TURideApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				DF7D82E32EC3BB77003DE98C /* Exceptions for "TURideApp" folder in "TURideApp" target */,
+			);
 			path = TURideApp;
 			sourceTree = "<group>";
 		};
@@ -258,6 +271,7 @@
 				DEVELOPMENT_TEAM = 94R3628B44;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = TURideApp/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "need camera to take image";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "we use your location ";
 				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = "always using";
@@ -298,6 +312,7 @@
 				DEVELOPMENT_TEAM = 94R3628B44;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = TURideApp/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "need camera to take image";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "we use your location ";
 				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = "always using";

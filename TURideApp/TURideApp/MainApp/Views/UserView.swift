@@ -9,10 +9,12 @@ import SwiftUI
 
 struct ProfileView : View {
     
-    
+    @StateObject var userManager = UserManager()
     
     var body: some View {
-        
-        Text("Profile View")
+        if let user = userManager.currentUser.user {
+            Text("\(user.fName) \(user.lName)").font(.largeTitle)
+            
+        }
     }
 }

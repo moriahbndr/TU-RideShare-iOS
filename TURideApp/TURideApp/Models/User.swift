@@ -13,22 +13,20 @@ import CoreLocation
 import Combine
 
 struct User: Identifiable, Codable {
-    
-    let id: String
-    let fName: String
-    let lName: String
-    let tuId: String
-    var isSharing: Bool
-    var location: Location
+     let id: Int                // server sends numbers
+     let fName: String
+     let lName: String
+     let tuId: String
+     let password: String?      // optional because some responses omit it
+     var isSharing: Bool
+     var verified: Bool
+     var location: Coordinate
+ }
 
-}
-
-struct Location: Codable {
-    
-    var longitude: Double
-    var latitude: Double
-    
-}
+ struct Coordinate: Codable {
+     var longitude: Double
+     var latitude: Double
+ }
 
 extension User {
     
@@ -37,6 +35,22 @@ extension User {
         .init(latitude: location.latitude, longitude: location.longitude)
     }
 }
+
+
+
+
+
+struct Ride: Decodable {
+    
+    let driver: String
+    let date : Date
+    let description : String
+}
+
+struct LoginResponse: Decodable {
+      let success: Bool
+      var user: User?
+  }
 
 
 

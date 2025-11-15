@@ -7,6 +7,13 @@ Simple Express server that keeps a small in-memory roster of TUR users and expos
 - mark a user's account as verified or unverified
 - toggle location sharing
 
+### Remote Pi endpoint (team usage)
+
+- Base URL: `https://turideserver.duckdns.org`
+- HTTP Basic auth is disabled; hit the endpoints directly.
+- TLS terminates on the Raspberry Pi (nginx). If you're on the same eero network as the Pi, add `192.168.5.20 turideserver.duckdns.org` to `/etc/hosts` (or use `https://192.168.5.20`) because eero lacks hairpin NAT.
+- SSH for logs/control panel: `anatole@192.168.5.20` (password shared out of band). Use it only for log streaming or service restarts.
+
 ### Setup
 
 ```bash
@@ -32,6 +39,12 @@ By default the server listens on port `3000`. Set `PORT` to override (e.g. `PORT
 | `POST /users/:id/toggle-sharing` | _none_ | Flips the `isSharing` flag and returns the user. |
 | `GET /validations?status=pending` | _none_ | Lists validation submissions (filter by `status` to show pending/approved/rejected). |
 | `POST /validations/:tuId/decision` | `{ "verified": boolean }` | Approves/rejects a validation and mirrors the change to the user with the matching `tuId`. |
+| `POST /requests` | `{ "tuId": string, "imageUrl"?: string }` | Creates a validation request separate from user creation. |
+| `DELETE /users/:id` | _none_ | Deletes a user and any associated request. |
+| `DELETE /users` | _none_ | Deletes all users/requests (used by the “Delete all users” button). |
+| `DELETE /requests/:tuId` | _none_ | Deletes a single validation request. |
+| `DELETE /requests` | _none_ | Clears every validation request. |
+| `POST /admin/reset` | _none_ | Restores the default seed users/requests. |
 
 Example `curl` session:
 
@@ -128,9 +141,68 @@ async function decideValidation(tuId, verified) {
   if (!response.ok) throw new Error(await response.text());
   return response.json();
 }
+
+async function addUser(payload) {
+  const response = await fetch(`${BASE_URL}/users`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw new Error(await response.text());
+  return response.json();
+}
+
+function randomBetween(min, max) {
+  return min + Math.random() * (max - min);
+}
+
+async function quickAddUser() {
+  const nextId = await nextAvailableUserId();
+  const firstNames = ["Grace", "Katherine", "Virginia", "Thurgood", "Billie"];
+  const lastNames = ["Hopper", "Johnson", "Hall", "Marshall", "Holiday"];
+  const randomFirst = firstNames[Math.floor(Math.random() * firstNames.length)];
+  const randomLast = lastNames[Math.floor(Math.random() * lastNames.length)];
+  const tuId = String(Math.floor(1000000 + Math.random() * 9000000));
+  const latitude = Number(randomBetween(39.20, 39.38).toFixed(6));
+  const longitude = Number(randomBetween(-76.75, -76.45).toFixed(6));
+
+  return addUser({
+    id: nextId,
+    tuId,
+    fName: randomFirst,
+    lName: randomLast,
+    password: `pass${tuId}`,
+    isSharing: Math.random() > 0.5,
+    verified: Math.random() > 0.5,
+    location: { latitude, longitude },
+  });
+}
 ```
 
 `pullUser` wraps `GET /users/:id`. `updateUser` (and the convenience wrappers) hit the `PATCH /users/:id/location`, `POST /users/:id/validate`, and `POST /users/:id/toggle-sharing` endpoints, giving you a single place to pull the current record and push any updates—including fresh coordinates—back to the server. `pullVerifiedRiders` demonstrates filtering on the `GET /users` collection by adding `?verified=true` (combine with `&isSharing=true` if you only want active sharers). `nextAvailableUserId` calls `GET /users/next-id`, which asks the server for the next integer id so new-user flows don’t rely on stale local state. `fetchValidations` / `decideValidation` let the admin tooling list pending submissions and mark them approved or rejected, which simultaneously flips the `verified` flag on the associated user. Compose these helpers inside your Swift/Kotlin/JS clients as needed.
+
+#### Creating new users
+
+1. Call `GET /users/next-id` to reserve the next numeric id (or provide your own positive integer).
+2. Submit the payload to `POST /users`:
+
+```jsonc
+{
+  "id": 5,                // optional; auto-generated if omitted or invalid
+  "tuId": "1234567",      // required and must be unique
+  "fName": "Grace",       // required
+  "lName": "Hopper",      // required
+  "password": "secret",   // required
+  "isSharing": false,
+  "verified": false,
+  "profileImage": "https://example.com/avatars/grace.png", // optional
+  "location": { "latitude": 0, "longitude": 0 }
+}
+```
+
+The server stores the record in memory, returning the created user minus the `password`. `profileImage` is optional—omit the field or set it to `null` if you don’t have one yet. Duplicate ids or TU IDs yield a 409 response.
+
+Use the `addUser` helper above to send a custom payload from your app, or call `quickAddUser()` during testing—it fetches the next id, fills in random Baltimore-area coordinates (lat 39.20–39.38, lon −76.75 to −76.45), invents TU Ids/names, and POSTs the result so you can seed the database quickly. The PyQt control panel exposes the same behavior via its “Add User” form and “Quick Add (Baltimore)” button if you’d rather click instead of script. For a full set of Swift wrappers, see `swiftGuideForServer.md` in this directory. For cURL samples and control-panel tips that cover the latest request workflow, read `serverClientGuide.md`.
 
 ### PyQt Control Panel (PyCharm-friendly GUI)
 
@@ -138,24 +210,64 @@ Run the desktop panel from PyCharm (Run ▶︎) or any terminal; it opens a PyQt
 
 ```bash
 python3 tools/tur_control_panel.py \
-  --base-url http://localhost:3000 \
-  --server-dir "$(pwd)"
+  --base-url https://turideserver.duckdns.org
 ```
 
 What you get:
 
-- **Start/Stop buttons:** launch or terminate `npm start` in the configured server directory. Logs from the Node process stream into the bottom pane.
+- **Remote monitoring only:** the panel assumes the server already runs on the provided base URL and never tries to launch/stop local processes.
 - **Auto-refresh every 30 s (configurable down to 1 s):** the panel hits `/health` and `/users` so the status banner and user table stay up to date.
 - **Manual curls:** buttons for `/health`, `/users`, plus a text box + button for `/users/:id/health`.
 - **Validation queue:** filter pending/approved/rejected submissions, view their metadata, and click Approve/Reject to call `/validations/:tuId/decision` (which automatically flips the corresponding user's `verified` flag).
 - **User browser:** a table showing id, TU Id, name, sharing state, verification, and coordinates pulled from the server response.
-- **Activity log:** combines control-panel actions and server stdout so the whole team can see what happened.
+- **SSH log streaming:** one click tails `journalctl -u turserver.service` over SSH (defaults to `anatole@192.168.5.20`) and pipes it into the log pane so you can watch the Pi in real time.
+- **Activity log:** combines control-panel actions, API responses, and the streamed journal output so the whole team can see what happened.
+- **User creation tools:** enter TU Id/name/password + coordinates to create a rider, or hit “Quick Add (Baltimore)” to auto-fill random people with locations constrained to the Baltimore metro area (lat 39.20–39.38, lon −76.75 to −76.45).
+- **Generate requests:** one click loops through unverified riders and submits `POST /requests` for anyone missing a pending validation.
+- **Image preview:** select a user/request and click “View profile image” or “View request image” to open the attachment in a dialog without leaving the app.
+- **Danger zone controls:** delete selected/all users or requests, or trigger a full seed reset (“Fresh wipe”) with a two-step confirmation.
 
-Use the `--refresh` flag to change the polling interval, and adjust `--base-url` when targeting remote environments. Closing the window automatically stops any server process the panel started.
+Use the `--refresh` flag to change the polling interval, and adjust `--base-url` when targeting different environments. Because the Raspberry Pi deployment currently serves a self-signed certificate, the panel connects over HTTPS without validating the certificate chain; keep that risk in mind if you point the tooling at another host.
+
+SSH settings sit near the top of the window—edit the host/port/username/password, then click “Connect logs” (or pass `--no-auto-log-stream` if you’d rather connect manually). The panel runs `journalctl -u turserver.service -n 200 -f --no-pager`, so make sure the chosen user can read the system journal (e.g., add them to the `systemd-journal` group or grant the service-specific permissions you prefer). If your router does not support hairpin NAT (e.g., eero), keep the Base URL pointed at `https://turideserver.duckdns.org` for remote teammates but fill in the new **Fallback Base URL** field with the LAN address (e.g., `http://192.168.5.21`). The client will try the public host first and automatically fall back to the LAN URL when you’re on the local Wi‑Fi, so you never have to expose the IP to everyone else.
+
+#### Local testing behind routers that don’t support hairpin NAT
+
+Some home routers (e.g., eero) don’t loop back traffic that targets your public hostname. If a Mac/iOS device on the same Wi‑Fi tries to open `https://turideserver.duckdns.org`, the TLS handshake fails even though clients off-network work fine. Two quick fixes for development:
+
+1. Add a hosts entry on your Mac so the hostname resolves to the Pi’s LAN IP:
+   ```bash
+   sudo nano /etc/hosts
+   192.168.5.20 turideserver.duckdns.org
+   ```
+   Remove the line when you need to test the public path again.
+2. Alternatively, point the app/control panel at `https://192.168.5.20` while you’re on the local network (and keep `https://turideserver.duckdns.org` for external builds).
+
+Either approach keeps local previews/simulators stable while production users continue to hit the DuckDNS hostname through the public IP.
+
+#### Deploying server changes to the Raspberry Pi
+
+1. Edit the source locally (e.g., add the `POST /users` route in `server.js`).
+2. Copy the updated file to the Pi:
+
+   ```bash
+   scp TURideServer/server.js anatole@192.168.5.20:/home/anatole/TURideServer/server.js
+   ```
+
+   Adjust the destination path if the repo lives elsewhere on the Pi.
+3. SSH into the Pi and restart the service:
+
+   ```bash
+   ssh anatole@192.168.5.20
+   sudo systemctl restart turserver
+   sudo systemctl status turserver -n 20   # optional sanity check
+   ```
+
+4. Watch the control panel’s SSH log stream (or run `journalctl -u turserver.service -n 50` over SSH) to confirm the service restarted without errors.
 
 ### Python Environment
 
-Install a recent Python from python.org or via `pyenv`, then create a lightweight env in-project. PyQt5 is the only dependency listed in `requirements.txt`, so the env stays small:
+Install a recent Python from python.org or via `pyenv`, then create a lightweight env in-project. PyQt5 and Paramiko are the only dependencies listed in `requirements.txt`, so the env stays small:
 
 ```bash
 # 1) Install a Python from python.org or pyenv (ensures GUI support).
@@ -163,12 +275,12 @@ Install a recent Python from python.org or via `pyenv`, then create a lightweigh
 python3 -m venv turpanel-env
 source turpanel-env/bin/activate  # On Windows: turpanel-env\Scripts\activate
 
-# 3) Upgrade pip and install PyQt.
+# 3) Upgrade pip and install the requirements (PyQt + Paramiko).
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Launch PyCharm using that interpreter (Preferences ▸ Python Interpreter ▸ Add ▸ Existing environment) and run `tools/tur_control_panel.py` from the IDE. If you need multiple environments (e.g., QA vs. prod), duplicate the folder with a descriptive name—the only dependency is PyQt.
+Launch PyCharm using that interpreter (Preferences ▸ Python Interpreter ▸ Add ▸ Existing environment) and run `tools/tur_control_panel.py` from the IDE. If you need multiple environments (e.g., QA vs. prod), duplicate the folder with a descriptive name—PyQt and Paramiko are the only packages installed.
 
 > **PyCharm tip:** When the IDE prompts to “Install requirements,” let it run `pip install -r requirements.txt`. It will pull `PyQt5`, not `python-qt5` (that legacy package fails on macOS). If PyCharm is still pointing at `/usr/bin/python3`, switch it to the `turpanel-env` interpreter first; the system CLT Python cannot install GUI wheels in this sandbox.
 
@@ -178,7 +290,7 @@ If you prefer not to manage the venv manually:
 
 1. `PyCharm ▸ Settings ▸ Project ▸ Python Interpreter ▸ Add Interpreter ▸ Virtualenv`.
 2. Choose “New environment,” set the location to `<repo>/turpanel-env` (or any path inside the project), and make sure the base interpreter is a python.org/pyenv build with GUI support.
-3. After PyCharm finishes creating the env it will offer to install dependencies—select “requirements.txt” so it installs `PyQt5`.
+3. After PyCharm finishes creating the env it will offer to install dependencies—select "requirements.txt" so it installs `PyQt5` and `paramiko`.
 4. Run `tools/tur_control_panel.py` from the IDE (Run ▶︎). PyCharm handles activation automatically whenever that interpreter is selected.
 
 ### Updating Location from Swift (iOS 18+, MapKit + Core Data)

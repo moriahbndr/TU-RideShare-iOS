@@ -1,0 +1,18 @@
+[Unit]
+Description=TURServer Express API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/opt/turserver
+Environment=PORT=3000
+ExecStart=/usr/bin/npm start
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:/var/log/turserver.log
+StandardError=inherit
+
+[Install]
+WantedBy=multi-user.target
