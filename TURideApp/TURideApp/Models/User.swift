@@ -12,7 +12,7 @@ import SwiftUI
 import CoreLocation
 import Combine
 
-struct User: Identifiable, Codable {
+struct UserProfile: Identifiable, Codable {
      let id: Int                // server sends numbers
      let fName: String
      let lName: String
@@ -28,7 +28,7 @@ struct User: Identifiable, Codable {
      var latitude: Double
  }
 
-extension User {
+extension UserProfile {
     
     var fullname: String {"\(fName) \(lName)"}
     var coordinate: CLLocationCoordinate2D {
