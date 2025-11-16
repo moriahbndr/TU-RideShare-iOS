@@ -11,5 +11,15 @@ import Foundation
 final class AppViewModel: ObservableObject {
     @Published var currentUser: UserProfile?
     
-    let auth: AuthService
+    var isAuthenticated: Bool {
+        currentUser != nil
+    }
+    
+    var isVerified: Bool {
+        currentUser?.verified ?? false
+    }
+    
+    func logOut() {
+        currentUser = nil
+    }
 }
