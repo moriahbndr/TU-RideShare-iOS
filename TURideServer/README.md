@@ -11,8 +11,14 @@ Simple Express server that keeps a small in-memory roster of TUR users and expos
 
 - Base URL: `https://turideserver.duckdns.org`
 - HTTP Basic auth is disabled; hit the endpoints directly.
-- TLS terminates on the Raspberry Pi (nginx). If you're on the same eero network as the Pi, add `192.168.5.20 turideserver.duckdns.org` to `/etc/hosts` (or use `https://192.168.5.20`) because eero lacks hairpin NAT.
+- TLS terminates on the Raspberry Pi (nginx). If you're on the same eero network as the Pi, add `192.168.5.20 turideserver.duckdns.org` to `/etc/hosts` (or use `https://192.168.5.20`) because eero lacks hairpin NAT.
 - SSH for logs/control panel: `anatole@192.168.5.20` (password shared out of band). Use it only for log streaming or service restarts.
+
+### Local development endpoint
+
+- Run `npm start` from this directory and point clients at `http://localhost:3000` (the Express default).
+- Never rely on a LAN IP for local testing—`localhost` works on every machine and keeps the experience identical for the iOS/control panel/web clients.
+- Override the port by exporting `PORT=4000` (or similar) before `npm start`; update your client `BASE_URL` to match when you do so.
 
 ### Setup
 
@@ -45,6 +51,72 @@ By default the server listens on port `3000`. Set `PORT` to override (e.g. `PORT
 | `DELETE /requests/:tuId` | _none_ | Deletes a single validation request. |
 | `DELETE /requests` | _none_ | Clears every validation request. |
 | `POST /admin/reset` | _none_ | Restores the default seed users/requests. |
+
+### Data Objects
+
+The server only exchanges a handful of JSON documents. Use the reference below when wiring clients, seeding data, or building admin tooling.
+
+| Object | Required fields | Optional fields | Notes |
+| --- | --- | --- | --- |
+| `User` | `id: number`, `tuId: string`, `fName: string`, `lName: string`, `password: string`, `isSharing: boolean`, `verified: boolean`, `location.latitude: number`, `location.longitude: number` | `profileImage: string \| null` | Internal in-memory record. Passwords never appear in API responses. |
+| `PublicUser` | `id: number`, `tuId: string`, `fName: string`, `lName: string`, `isSharing: boolean`, `verified: boolean`, `location.latitude: number`, `location.longitude: number` | `profileImage: string \| null` | Returned by every `/users` GET/PATCH/POST response (`password` stripped). |
+| `ValidationRequest` | `tuId: string`, `status: "pending" \| "approved" \| "rejected"`, `submittedAt: ISO string` | `imageUrl: string \| null`, `completedAt: ISO string` | Keys are TU IDs. `POST /requests` ensures the target user exists and flips `status` after `/validations/:tuId/decision`. |
+| `LoginRequest` | `tuId: string`, `password: string` | _none_ | Accepted in the body or query string of `POST /login`. |
+| `LoginResponse` | `success: true`, `user: PublicUser` | _none_ | On failure the server responds with `{ error: "Invalid credentials." }` and HTTP 401. |
+| `NextIdResponse` | `nextId: number` | _none_ | Returned from `GET /users/next-id` to help clients avoid collisions. |
+| `UserHealth` | `status: "ok"`, `id: number`, `verified: boolean`, `isSharing: boolean`, `location: { latitude, longitude }` | _none_ | Response from `GET /users/:id/health`. |
+| `ServerHealth` | `status: "ok"`, `uptimeSeconds: number`, `userCount: number` | _none_ | Response from `GET /health`. |
+
+```ts
+type Location = {
+  latitude: number;
+  longitude: number;
+};
+
+type ValidationStatus = "pending" | "approved" | "rejected";
+
+interface User {
+  id: number;
+  tuId: string;
+  fName: string;
+  lName: string;
+  password: string;
+  isSharing: boolean;
+  verified: boolean;
+  location: Location;
+  profileImage: string | null;
+}
+
+type PublicUser = Omit<User, "password">;
+
+interface ValidationRequest {
+  tuId: string;
+  imageUrl: string | null;
+  status: ValidationStatus;
+  submittedAt: string; // ISO-8601
+  completedAt?: string; // ISO-8601 when approved/rejected
+}
+
+interface LoginRequest {
+  tuId: string;
+  password: string;
+}
+
+interface LoginResponse {
+  success: true;
+  user: PublicUser;
+}
+
+interface HealthResponse {
+  status: "ok";
+  uptimeSeconds: number;
+  userCount: number;
+}
+
+interface NextIdResponse {
+  nextId: number;
+}
+```
 
 Example `curl` session:
 

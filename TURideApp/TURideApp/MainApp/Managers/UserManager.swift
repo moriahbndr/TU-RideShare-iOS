@@ -19,7 +19,8 @@ class UserManager: ObservableObject {
     @Published var error: String?
     @Published var currentUser: LoginResponse = .init(success: false, user: nil)
 
-    private let address = "https://turideserver.duckdns.org"
+    private let address = "https://localhost:3000"
+    //turideserver.duckdns.org
 
     private var authHeaderValue: String {
      let creds = "admin:irani435"

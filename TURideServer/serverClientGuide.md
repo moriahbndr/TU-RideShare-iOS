@@ -7,7 +7,8 @@ This reference is for anyone writing clients (Swift, Python, web, etc.) against 
 | Scenario | URL |
 | --- | --- |
 | Production / remote teammates | `https://turideserver.duckdns.org` |
-| Local (same Wi‑Fi as the Pi, eero without hairpin NAT) | `https://192.168.5.21` or add `192.168.5.21 turideserver.duckdns.org` to `/etc/hosts` |
+| Local development (running `npm start` on your machine) | `http://localhost:3000` |
+| LAN testing (same Wi‑Fi as the Pi w/o hairpin NAT) | `https://192.168.5.21` or add `192.168.5.21 turideserver.duckdns.org` to `/etc/hosts` |
 
 HTTPS uses a self-issued certificate; add an ATS exception (iOS) or pass `-k` to `curl` while testing on the LAN.
 
@@ -61,8 +62,10 @@ If you call `/requests` immediately after `/users`, you have a “create + send 
 ## cURL Examples
 
 ```bash
+BASE_URL=http://localhost:3000   # switch to https://turideserver.duckdns.org when targeting prod
+
 # 1) Create a user
-curl -kX POST https://192.168.5.21/users \
+curl -X POST "$BASE_URL/users" \
   -H 'Content-Type: application/json' \
   -d '{
         "tuId":"6543210",
@@ -76,20 +79,20 @@ curl -kX POST https://192.168.5.21/users \
       }'
 
 # 2) Submit a validation request without an image
-curl -kX POST https://192.168.5.21/requests \
+curl -X POST "$BASE_URL/requests" \
   -H 'Content-Type: application/json' \
   -d '{"tuId":"6543210","imageUrl":null}'
 
 # 3) Approve the request
-curl -kX POST https://192.168.5.21/validations/6543210/decision \
+curl -X POST "$BASE_URL/validations/6543210/decision" \
   -H 'Content-Type: application/json' \
   -d '{"verified":true}'
 
 # 4) Delete the user (and request)
-curl -kX DELETE https://192.168.5.21/users/99
+curl -X DELETE "$BASE_URL/users/99"
 
 # 5) Fresh wipe (reseeds defaults)
-curl -kX POST https://192.168.5.21/admin/reset -d '{}'
+curl -X POST "$BASE_URL/admin/reset" -d '{}'
 ```
 
 ## Control Panel Tips
