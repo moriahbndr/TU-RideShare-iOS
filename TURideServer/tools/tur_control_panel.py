@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-PyQt5 control panel for remotely managing TURServer.
+PyQt5 control panel for managing TURServer during local development.
 
 Features:
-  * Monitor `/health`, `/users`, and `/validations` on a remote host.
-  * Auto-refresh the endpoints every N seconds (default 30).
-  * Manual health / user-health requests.
-  * Live log pane that combines HTTP activity, admin actions, and `journalctl`
-    output streamed over SSH.
+  * Start/stop `npm start` in this repo and monitor `/health`, `/users`, `/validations`.
+  * Add/validate/delete users, submit mock validation requests, and test /login.
+  * Generate batches of mock Baltimore riders to stress-test clients.
+  * Stream TURServer's `/logs` endpoint with auto-refresh.
+  * View control panel activity logs for quick troubleshooting.
 """
 
 import argparse
@@ -15,7 +15,6 @@ import json
 import os
 import queue
 import random
-import ssl
 import threading
 import time
 import subprocess
@@ -25,28 +24,16 @@ from typing import Any, Dict, List, Optional
 from urllib import error, request
 
 from PyQt5 import QtCore, QtGui, QtWidgets
-import paramiko
 
 MIN_REFRESH_SECONDS = 1 / 20  # 50ms, i.e., 20 Hz minimum
 PREFS_FILE = Path.home() / ".tur_control_panel.json"
-DEFAULT_BASE_URL = "https://turideserver.duckdns.org"
-DEFAULT_FALLBACK_BASE_URL = ""
-DEFAULT_SSH_HOST = "192.168.5.21"
-DEFAULT_SSH_PORT = 22
-DEFAULT_SSH_USERNAME = "anatole"
-DEFAULT_SSH_PASSWORD = "7879"
-DEFAULT_AUTO_LOG_STREAM = True
+DEFAULT_LOG_REFRESH_SECONDS = 5.0
 DEFAULT_SERVER_DIR = Path(__file__).resolve().parent.parent
 BALTIMORE_LAT_RANGE = (39.20, 39.38)
 BALTIMORE_LON_RANGE = (-76.75, -76.45)
 FIRST_NAMES = ["Grace", "Katherine", "Virginia", "Thurgood", "Billie", "Bobby", "Jal"]
 LAST_NAMES = ["Hopper", "Johnson", "Hall", "Marshall", "Holiday", "Bobby", "Irani"]
-
-# Remote deployment currently uses a self-signed certificate, so we
-# intentionally skip TLS verification to keep the control panel usable.
-INSECURE_SSL_CONTEXT = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-INSECURE_SSL_CONTEXT.check_hostname = False
-INSECURE_SSL_CONTEXT.verify_mode = ssl.CERT_NONE
+SERVER_LOG_LIMIT = 400
 
 
 class ServerController:
@@ -134,9 +121,7 @@ def fetch_json(
         headers=req_headers,
         method="GET",
     )
-    with request.urlopen(
-        req, timeout=6, context=INSECURE_SSL_CONTEXT
-    ) as resp:
+    with request.urlopen(req, timeout=6) as resp:
         payload = resp.read()
     return json.loads(payload.decode("utf-8")) if payload else {}
 
@@ -161,9 +146,7 @@ def post_json(
         headers=req_headers,
         method="POST",
     )
-    with request.urlopen(
-        req, timeout=6, context=INSECURE_SSL_CONTEXT
-    ) as resp:
+    with request.urlopen(req, timeout=6) as resp:
         body = resp.read()
     return json.loads(body.decode("utf-8")) if body else {}
 
@@ -178,103 +161,39 @@ def send_request(
     url = base_url.rstrip("/") + path
     req_headers = headers or {}
     req = request.Request(url, headers=req_headers, data=data, method=method)
-    with request.urlopen(req, timeout=6, context=INSECURE_SSL_CONTEXT):
+    with request.urlopen(req, timeout=6):
         return
 
 
-class RemoteLogStreamer:
-    def __init__(self, log_callback, status_callback):
-        self._log = log_callback
-        self._status = status_callback
-        self._thread: Optional[threading.Thread] = None
-        self._stop_event = threading.Event()
-        self._client: Optional[paramiko.SSHClient] = None
-        self._channel: Optional[Any] = None
-        self._lock = threading.Lock()
+class CollapsibleSection(QtWidgets.QWidget):
+    def __init__(self, title: str, expanded: bool = True, parent: Optional[QtWidgets.QWidget] = None):
+        super().__init__(parent)
+        self._toggle = QtWidgets.QToolButton(text=title, checkable=True, checked=expanded)
+        self._toggle.setToolButtonStyle(QtCore.Qt.ToolButtonTextBesideIcon)
+        self._toggle.setArrowType(
+            QtCore.Qt.DownArrow if expanded else QtCore.Qt.RightArrow
+        )
+        self._toggle.setStyleSheet("QToolButton { border: none; font-weight: bold; }")
+        self._toggle.clicked.connect(self._on_toggled)
 
-    def start(self, host: str, port: int, username: str, password: str) -> None:
-        self.stop()
-        with self._lock:
-            self._stop_event = threading.Event()
-            self._thread = threading.Thread(
-                target=self._run,
-                args=(host, port, username, password),
-                daemon=True,
-            )
-            self._thread.start()
+        self._content = QtWidgets.QFrame()
+        self._content.setFrameShape(QtWidgets.QFrame.NoFrame)
+        self._content.setVisible(expanded)
 
-    def stop(self) -> None:
-        with self._lock:
-            if not self._thread:
-                return
-            self._stop_event.set()
-            if self._channel:
-                self._channel.close()
-            if self._client:
-                self._client.close()
-            thread = self._thread
-            self._thread = None
-        if thread:
-            thread.join(timeout=2)
-        self._status("Disconnected")
+        layout = QtWidgets.QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(2)
+        layout.addWidget(self._toggle)
+        layout.addWidget(self._content)
 
-    def _run(self, host: str, port: int, username: str, password: str) -> None:
-        self._status("Connecting…")
-        client = paramiko.SSHClient()
-        client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-        try:
-            client.connect(
-                host,
-                port=port,
-                username=username,
-                password=password or None,
-                timeout=8,
-                look_for_keys=False,
-                allow_agent=False,
-            )
-            if self._stop_event.is_set():
-                client.close()
-                return
-            transport = client.get_transport()
-            if not transport:
-                raise RuntimeError("No SSH transport available.")
-            channel = transport.open_session()
-            channel.exec_command(
-                "journalctl -u turserver.service -n 200 -f --no-pager --output=short"
-            )
-            self._client = client
-            self._channel = channel
-            self._status("Streaming")
-            buffer = b""
-            while not self._stop_event.is_set():
-                if channel.recv_ready():
-                    chunk = channel.recv(4096)
-                    if not chunk:
-                        break
-                    buffer += chunk
-                    while b"\n" in buffer:
-                        line, buffer = buffer.split(b"\n", 1)
-                        decoded = line.decode("utf-8", errors="replace")
-                        self._log(f"[ssh] {decoded}")
-                elif channel.exit_status_ready():
-                    break
-                else:
-                    time.sleep(0.2)
-        except Exception as exc:  # pylint: disable=broad-except
-            self._status(f"Error: {exc}")
-            self._log(f"[ssh] stream error: {exc}")
-        finally:
-            try:
-                if self._channel:
-                    self._channel.close()
-                if self._client:
-                    self._client.close()
-            finally:
-                self._channel = None
-                self._client = None
-                if not self._stop_event.is_set():
-                    self._status("Disconnected")
+    def setContentLayout(self, layout: QtWidgets.QLayout) -> None:
+        self._content.setLayout(layout)
 
+    def _on_toggled(self, checked: bool) -> None:
+        self._content.setVisible(checked)
+        self._toggle.setArrowType(
+            QtCore.Qt.DownArrow if checked else QtCore.Qt.RightArrow
+        )
 
 
 class ControlPanel(QtWidgets.QMainWindow):
@@ -283,18 +202,12 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.setWindowTitle("TURServer Control Panel")
         self.resize(1024, 700)
 
-        self.base_url = args.base_url.rstrip("/")
         self.refresh_seconds = max(float(args.refresh), MIN_REFRESH_SECONDS)
         self.auto_refresh_enabled = False
-        self.server_mode = args.server_mode
         self.server_dir = Path(args.server_dir).resolve()
         self.local_port = int(args.local_port)
-        self.fallback_base_url = args.fallback_base_url.rstrip("/") if args.fallback_base_url else ""
-        self.ssh_host = args.ssh_host.strip() or DEFAULT_SSH_HOST
-        self.ssh_port = int(args.ssh_port)
-        self.ssh_username = args.ssh_username
-        self.ssh_password = args.ssh_password
-        self.auto_log_stream = args.auto_log_stream
+        self.log_refresh_seconds = max(float(args.log_refresh), 0.5)
+        self.auto_log_refresh = True
 
         self.log_queue: "queue.Queue[str]" = queue.Queue()
         self.event_queue: "queue.Queue[tuple]" = queue.Queue()
@@ -307,34 +220,29 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.users_error: Optional[str] = None
         self.validations_payload: List[Dict[str, Any]] = []
         self.validations_error: Optional[str] = None
+        self.server_logs_payload: List[Dict[str, Any]] = []
+        self.server_logs_error: Optional[str] = None
 
         self.controller = ServerController(self.server_dir, self.queue_log)
 
         self._load_preferences()
 
-        self.log_streamer = RemoteLogStreamer(
-            log_callback=self.queue_log,
-            status_callback=self._update_ssh_status,
-        )
-
         self._build_ui()
-        self._update_mode_ui()
         self._wire_timers()
 
     # UI BUILDING ---------------------------------------------------------
 
     def _build_ui(self) -> None:
-        central = QtWidgets.QWidget(self)
-        layout = QtWidgets.QVBoxLayout(central)
-        layout.setContentsMargins(12, 12, 12, 12)
-        layout.setSpacing(10)
+        scroll = QtWidgets.QScrollArea(self)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QtWidgets.QFrame.NoFrame)
+        form_container = QtWidgets.QWidget()
+        form_layout = QtWidgets.QVBoxLayout(form_container)
+        form_layout.setContentsMargins(12, 12, 12, 12)
+        form_layout.setSpacing(10)
 
-        # Config row
+        # Refresh + server controls
         config_row = QtWidgets.QHBoxLayout()
-        config_row.addWidget(QtWidgets.QLabel("Base URL:"))
-        self.base_edit = QtWidgets.QLineEdit(self.base_url)
-        config_row.addWidget(self.base_edit, 2)
-
         config_row.addWidget(QtWidgets.QLabel("Refresh (s):"))
         self.refresh_spin = QtWidgets.QDoubleSpinBox()
         self.refresh_spin.setDecimals(2)
@@ -342,34 +250,12 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.refresh_spin.setRange(MIN_REFRESH_SECONDS, 300)
         self.refresh_spin.setValue(self.refresh_seconds)
         config_row.addWidget(self.refresh_spin)
-        self.auto_refresh_checkbox = QtWidgets.QCheckBox("Auto refresh")
+        self.auto_refresh_checkbox = QtWidgets.QCheckBox("Auto refresh data")
         self.auto_refresh_checkbox.setChecked(self.auto_refresh_enabled)
         self.auto_refresh_checkbox.toggled.connect(self._toggle_auto_refresh)
         config_row.addWidget(self.auto_refresh_checkbox)
         config_row.addStretch()
-        layout.addLayout(config_row)
-
-        fallback_row = QtWidgets.QHBoxLayout()
-        fallback_row.addWidget(QtWidgets.QLabel("Fallback Base URL:"))
-        self.fallback_edit = QtWidgets.QLineEdit(self.fallback_base_url)
-        self.fallback_edit.setPlaceholderText("http://192.168.5.21")
-        fallback_row.addWidget(self.fallback_edit)
-        layout.addLayout(fallback_row)
-        self.fallback_row = fallback_row
-
-        mode_row = QtWidgets.QHBoxLayout()
-        mode_row.addWidget(QtWidgets.QLabel("Server mode:"))
-        self.mode_combo = QtWidgets.QComboBox()
-        self.mode_combo.addItem("Remote (turideserver.duckdns.org)", "remote")
-        self.mode_combo.addItem("Localhost (npm start)", "local")
-        idx = self.mode_combo.findData(self.server_mode)
-        if idx == -1:
-            idx = 0
-        self.mode_combo.setCurrentIndex(idx)
-        self.mode_combo.currentIndexChanged.connect(self._server_mode_changed)
-        mode_row.addWidget(self.mode_combo)
-        mode_row.addStretch()
-        layout.addLayout(mode_row)
+        form_layout.addLayout(config_row)
 
         local_row = QtWidgets.QHBoxLayout()
         local_row.addWidget(QtWidgets.QLabel("Local port:"))
@@ -378,54 +264,27 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.local_port_spin.setValue(self.local_port)
         self.local_port_spin.valueChanged.connect(self._local_port_changed)
         local_row.addWidget(self.local_port_spin)
-        self.start_local_btn = QtWidgets.QPushButton("Start local server")
+        self.start_local_btn = QtWidgets.QPushButton("Start server")
         self.start_local_btn.clicked.connect(self._start_local_server)
         local_row.addWidget(self.start_local_btn)
-        self.stop_local_btn = QtWidgets.QPushButton("Stop local server")
+        self.stop_local_btn = QtWidgets.QPushButton("Stop server")
         self.stop_local_btn.clicked.connect(self._stop_local_server)
         local_row.addWidget(self.stop_local_btn)
+        local_row.addWidget(QtWidgets.QLabel("Base URL:"))
+        self.base_display = QtWidgets.QLabel(self._local_base_url())
+        self.base_display.setTextInteractionFlags(QtCore.Qt.TextSelectableByMouse)
+        local_row.addWidget(self.base_display, 1)
         local_row.addStretch()
-        layout.addLayout(local_row)
-        self.local_controls = local_row
-
-        ssh_row = QtWidgets.QHBoxLayout()
-        ssh_row.addWidget(QtWidgets.QLabel("SSH host:"))
-        self.ssh_host_edit = QtWidgets.QLineEdit(self.ssh_host)
-        ssh_row.addWidget(self.ssh_host_edit)
-        ssh_row.addWidget(QtWidgets.QLabel("Port:"))
-        self.ssh_port_spin = QtWidgets.QSpinBox()
-        self.ssh_port_spin.setRange(1, 65535)
-        self.ssh_port_spin.setValue(self.ssh_port)
-        ssh_row.addWidget(self.ssh_port_spin)
-        ssh_row.addWidget(QtWidgets.QLabel("SSH user:"))
-        self.ssh_username_edit = QtWidgets.QLineEdit(self.ssh_username)
-        ssh_row.addWidget(self.ssh_username_edit)
-        ssh_row.addWidget(QtWidgets.QLabel("Password:"))
-        self.ssh_password_edit = QtWidgets.QLineEdit(self.ssh_password)
-        self.ssh_password_edit.setEchoMode(QtWidgets.QLineEdit.Password)
-        ssh_row.addWidget(self.ssh_password_edit)
-        self.ssh_connect_btn = QtWidgets.QPushButton("Connect logs")
-        self.ssh_connect_btn.setCheckable(True)
-        self.ssh_connect_btn.toggled.connect(self._toggle_log_stream)
-        ssh_row.addWidget(self.ssh_connect_btn)
-        layout.addLayout(ssh_row)
-
-        self.ssh_status = QtWidgets.QLabel("SSH logs: Disconnected")
-        layout.addWidget(self.ssh_status)
-
-        self.ssh_host_edit.textChanged.connect(self._ssh_config_changed)
-        self.ssh_port_spin.valueChanged.connect(self._ssh_config_changed)
-        self.ssh_username_edit.textChanged.connect(self._ssh_config_changed)
-        self.ssh_password_edit.textChanged.connect(self._ssh_config_changed)
+        form_layout.addLayout(local_row)
 
         # Status labels
         self.server_status = QtWidgets.QLabel("Server: —")
         self.server_status.setStyleSheet("font-weight: bold;")
         self.health_status = QtWidgets.QLabel("Health: —")
         self.users_status = QtWidgets.QLabel("Users: —")
-        layout.addWidget(self.server_status)
-        layout.addWidget(self.health_status)
-        layout.addWidget(self.users_status)
+        form_layout.addWidget(self.server_status)
+        form_layout.addWidget(self.health_status)
+        form_layout.addWidget(self.users_status)
 
         # Action buttons
         action_row = QtWidgets.QHBoxLayout()
@@ -448,7 +307,7 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.user_health_btn.clicked.connect(self._user_health)
         action_row.addWidget(self.user_health_btn)
         action_row.addStretch()
-        layout.addLayout(action_row)
+        form_layout.addLayout(action_row)
 
         add_group = QtWidgets.QGroupBox("Add User")
         add_layout = QtWidgets.QGridLayout(add_group)
@@ -506,11 +365,63 @@ class ControlPanel(QtWidgets.QMainWindow):
 
         self.add_status_label = QtWidgets.QLabel("Add user: —")
         add_layout.addWidget(self.add_status_label, 6, 0, 1, 4)
-        layout.addWidget(add_group)
+        form_layout.addWidget(add_group)
+
+        tools_section = CollapsibleSection("User Management Tools", expanded=True)
+        tools_layout = QtWidgets.QGridLayout()
+        tools_layout.setColumnStretch(1, 1)
+        tools_layout.addWidget(QtWidgets.QLabel("User ID:"), 0, 0)
+        self.manage_user_id_edit = QtWidgets.QLineEdit()
+        self.manage_user_id_edit.setPlaceholderText("Select a user or enter an id")
+        tools_layout.addWidget(self.manage_user_id_edit, 0, 1)
+        self.use_selected_btn = QtWidgets.QPushButton("Use selected row")
+        self.use_selected_btn.clicked.connect(self._use_selected_user_row)
+        tools_layout.addWidget(self.use_selected_btn, 0, 2)
+
+        self.toggle_sharing_btn = QtWidgets.QPushButton("Toggle sharing")
+        self.toggle_sharing_btn.clicked.connect(self._toggle_user_sharing)
+        tools_layout.addWidget(self.toggle_sharing_btn, 1, 0)
+        self.verify_user_btn = QtWidgets.QPushButton("Set verified")
+        self.verify_user_btn.clicked.connect(lambda: self._set_user_verified(True))
+        tools_layout.addWidget(self.verify_user_btn, 1, 1)
+        self.unverify_user_btn = QtWidgets.QPushButton("Set unverified")
+        self.unverify_user_btn.clicked.connect(lambda: self._set_user_verified(False))
+        tools_layout.addWidget(self.unverify_user_btn, 1, 2)
+
+        tools_layout.addWidget(QtWidgets.QLabel("Latitude:"), 2, 0)
+        self.manage_lat_edit = QtWidgets.QLineEdit()
+        tools_layout.addWidget(self.manage_lat_edit, 2, 1)
+        tools_layout.addWidget(QtWidgets.QLabel("Longitude:"), 2, 2)
+        self.manage_lon_edit = QtWidgets.QLineEdit()
+        tools_layout.addWidget(self.manage_lon_edit, 2, 3)
+        self.update_location_btn = QtWidgets.QPushButton("Update location")
+        self.update_location_btn.clicked.connect(self._update_user_location)
+        tools_layout.addWidget(self.update_location_btn, 2, 4)
+
+        self.user_tools_status_label = QtWidgets.QLabel("User tools: —")
+        tools_layout.addWidget(self.user_tools_status_label, 3, 0, 1, 5)
+        tools_section.setContentLayout(tools_layout)
+        form_layout.addWidget(tools_section)
+
+        login_section = CollapsibleSection("Login Tester", expanded=False)
+        login_layout = QtWidgets.QGridLayout()
+        login_layout.addWidget(QtWidgets.QLabel("TU Id:"), 0, 0)
+        self.login_tu_edit = QtWidgets.QLineEdit()
+        login_layout.addWidget(self.login_tu_edit, 0, 1)
+        login_layout.addWidget(QtWidgets.QLabel("Password:"), 0, 2)
+        self.login_password_edit = QtWidgets.QLineEdit()
+        self.login_password_edit.setEchoMode(QtWidgets.QLineEdit.Password)
+        login_layout.addWidget(self.login_password_edit, 0, 3)
+        self.login_btn = QtWidgets.QPushButton("Test /login")
+        self.login_btn.clicked.connect(self._login_test)
+        login_layout.addWidget(self.login_btn, 0, 4)
+        self.login_status_label = QtWidgets.QLabel("Login: —")
+        login_layout.addWidget(self.login_status_label, 1, 0, 1, 5)
+        login_section.setContentLayout(login_layout)
+        form_layout.addWidget(login_section)
 
         # Tabbed content area (Data + Logs)
         self.tabs = QtWidgets.QTabWidget()
-        layout.addWidget(self.tabs, 1)
 
         data_tab = QtWidgets.QWidget()
         data_tab_layout = QtWidgets.QVBoxLayout(data_tab)
@@ -621,6 +532,7 @@ class ControlPanel(QtWidgets.QMainWindow):
         header = self.user_table.horizontalHeader()
         header.setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
         self.user_table.setMinimumHeight(250)
+        self.user_table.itemSelectionChanged.connect(self._selected_user_changed)
         user_layout.addWidget(self.user_table)
 
         user_btn_row = QtWidgets.QHBoxLayout()
@@ -641,37 +553,76 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.data_splitter.setStretchFactor(1, 3)
         self.tabs.addTab(data_tab, "Data")
 
-        wipe_row = QtWidgets.QHBoxLayout()
+        danger_section = CollapsibleSection("Danger Zone", expanded=False)
+        danger_layout = QtWidgets.QHBoxLayout()
         self.wipe_btn = QtWidgets.QPushButton("Fresh wipe (reset seed data)")
         self.wipe_btn.setStyleSheet("color: red;")
         self.wipe_btn.clicked.connect(self._fresh_wipe)
-        wipe_row.addWidget(self.wipe_btn)
-        wipe_row.addStretch()
-        data_tab_layout.addLayout(wipe_row)
+        danger_layout.addWidget(self.wipe_btn)
+        danger_layout.addStretch()
+        danger_section.setContentLayout(danger_layout)
+        data_tab_layout.addWidget(danger_section)
 
         # Logs tab
         log_tab = QtWidgets.QWidget()
         log_layout = QtWidgets.QVBoxLayout(log_tab)
         log_layout.setContentsMargins(12, 12, 12, 12)
-        log_layout.setSpacing(6)
-        log_header = QtWidgets.QHBoxLayout()
-        log_label = QtWidgets.QLabel("Logs")
-        log_label.setStyleSheet("font-weight: bold;")
-        log_header.addWidget(log_label)
-        log_header.addStretch()
+        log_layout.setSpacing(10)
+
+        server_group = QtWidgets.QGroupBox("Server logs (/logs)")
+        server_layout = QtWidgets.QVBoxLayout(server_group)
+        server_controls = QtWidgets.QHBoxLayout()
+        self.server_log_refresh_btn = QtWidgets.QPushButton("Refresh logs")
+        self.server_log_refresh_btn.clicked.connect(
+            lambda: self._refresh_server_logs("manual")
+        )
+        server_controls.addWidget(self.server_log_refresh_btn)
+        server_controls.addWidget(QtWidgets.QLabel("Auto refresh (s):"))
+        self.server_log_interval = QtWidgets.QDoubleSpinBox()
+        self.server_log_interval.setDecimals(1)
+        self.server_log_interval.setSingleStep(0.5)
+        self.server_log_interval.setRange(0.5, 120)
+        self.server_log_interval.setValue(self.log_refresh_seconds)
+        self.server_log_interval.valueChanged.connect(
+            self._update_log_refresh_interval
+        )
+        server_controls.addWidget(self.server_log_interval)
+        self.server_log_auto_checkbox = QtWidgets.QCheckBox("Auto")
+        self.server_log_auto_checkbox.setChecked(self.auto_log_refresh)
+        self.server_log_auto_checkbox.toggled.connect(self._toggle_server_log_auto)
+        server_controls.addWidget(self.server_log_auto_checkbox)
+        server_controls.addStretch()
+        server_layout.addLayout(server_controls)
+        self.server_log_status = QtWidgets.QLabel("Server logs: —")
+        server_layout.addWidget(self.server_log_status)
+        self.server_log_view = QtWidgets.QPlainTextEdit()
+        self.server_log_view.setReadOnly(True)
+        self.server_log_view.setLineWrapMode(QtWidgets.QPlainTextEdit.NoWrap)
+        self.server_log_view.setCenterOnScroll(True)
+        server_layout.addWidget(self.server_log_view, 1)
+        log_layout.addWidget(server_group, 2)
+
+        client_group = QtWidgets.QGroupBox("Control panel activity")
+        client_layout = QtWidgets.QVBoxLayout(client_group)
+        client_controls = QtWidgets.QHBoxLayout()
+        client_controls.addStretch()
         self.log_pause_btn = QtWidgets.QPushButton("Pause Logs")
         self.log_pause_btn.setCheckable(True)
         self.log_pause_btn.toggled.connect(self._toggle_log_pause)
-        log_header.addWidget(self.log_pause_btn)
-        log_layout.addLayout(log_header)
+        client_controls.addWidget(self.log_pause_btn)
+        client_layout.addLayout(client_controls)
         self.log_output = QtWidgets.QPlainTextEdit()
         self.log_output.setReadOnly(True)
         self.log_output.setLineWrapMode(QtWidgets.QPlainTextEdit.NoWrap)
         self.log_output.setCenterOnScroll(True)
-        log_layout.addWidget(self.log_output, 1)
+        client_layout.addWidget(self.log_output, 1)
+        log_layout.addWidget(client_group, 1)
         self.tabs.addTab(log_tab, "Logs")
 
-        self.setCentralWidget(central)
+        form_layout.addWidget(self.tabs)
+        form_layout.addStretch()
+        scroll.setWidget(form_container)
+        self.setCentralWidget(scroll)
         self._sync_server_status()
 
     def _wire_timers(self) -> None:
@@ -692,19 +643,24 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.status_timer.start()
 
         self.refresh_spin.valueChanged.connect(self._update_refresh_interval)
-        self.base_edit.editingFinished.connect(self._base_url_changed)
-        self.fallback_edit.editingFinished.connect(self._fallback_url_changed)
+
+        self.server_log_timer = QtCore.QTimer(self)
+        self.server_log_timer.setInterval(int(self.log_refresh_seconds * 1000))
+        self.server_log_timer.timeout.connect(
+            lambda: self._refresh_server_logs("auto")
+        )
 
         if self.auto_refresh_enabled:
             self._toggle_auto_refresh(True)
 
-        if self.auto_log_stream:
-            QtCore.QTimer.singleShot(200, lambda: self._set_log_stream_button(True))
+        if self.auto_log_refresh:
+            self.server_log_timer.start()
 
         # Kick off initial fetch
         QtCore.QTimer.singleShot(100, lambda: self._refresh_health("manual"))
         QtCore.QTimer.singleShot(100, lambda: self._refresh_users("manual"))
         QtCore.QTimer.singleShot(100, lambda: self._refresh_validations("manual"))
+        QtCore.QTimer.singleShot(100, lambda: self._refresh_server_logs("manual"))
 
     # REFRESH HANDLERS ----------------------------------------------------
 
@@ -785,6 +741,30 @@ class ControlPanel(QtWidgets.QMainWindow):
                 self.event_queue.put(("validations_error", str(exc)))
                 if source != "auto":
                     self.queue_log(f"/validations failed: {exc}")
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _refresh_server_logs(self, source: str) -> None:
+        def task():
+            try:
+                data = self._fetch_json_any(
+                    "/logs", headers=self._request_headers(source)
+                )
+                if not isinstance(data, list):
+                    raise ValueError("Expected a JSON array.")
+                self.event_queue.put(("server_logs", data))
+                if source != "auto":
+                    self.queue_log(f"/logs returned {len(data)} entries.")
+            except error.URLError as exc:
+                self.event_queue.put(
+                    ("server_logs_error", f"Connection error: {exc.reason}")
+                )
+                if source != "auto":
+                    self.queue_log(f"/logs failed: {exc}")
+            except Exception as exc:  # pylint: disable=broad-except
+                self.event_queue.put(("server_logs_error", str(exc)))
+                if source != "auto":
+                    self.queue_log(f"/logs failed: {exc}")
 
         threading.Thread(target=task, daemon=True).start()
 
@@ -1030,6 +1010,190 @@ class ControlPanel(QtWidgets.QMainWindow):
 
         threading.Thread(target=task, daemon=True).start()
 
+    def _use_selected_user_row(self) -> None:
+        self._populate_user_tools_from_selection(warn_if_missing=True)
+
+    def _selected_user_changed(self) -> None:
+        self._populate_user_tools_from_selection(warn_if_missing=False)
+
+    def _populate_user_tools_from_selection(self, warn_if_missing: bool) -> bool:
+        if not hasattr(self, "user_table"):
+            return False
+        row = self.user_table.currentRow()
+        if row < 0 or row >= len(self.users_payload):
+            if warn_if_missing:
+                QtWidgets.QMessageBox.information(
+                    self, "User selection", "Select a user row first."
+                )
+            return False
+        user = self.users_payload[row]
+        user_id = user.get("id")
+        location = user.get("location") or {}
+        tu_id = user.get("tuId")
+        if user_id is not None and hasattr(self, "user_id_edit"):
+            self.user_id_edit.setText(str(user_id))
+        if user_id is not None and hasattr(self, "manage_user_id_edit"):
+            self.manage_user_id_edit.setText(str(user_id))
+        if hasattr(self, "manage_lat_edit"):
+            self.manage_lat_edit.setText(str(location.get("latitude", "")))
+        if hasattr(self, "manage_lon_edit"):
+            self.manage_lon_edit.setText(str(location.get("longitude", "")))
+        if tu_id and hasattr(self, "login_tu_edit"):
+            self.login_tu_edit.setText(str(tu_id))
+        return True
+
+    def _target_user_id(self, context: str) -> Optional[int]:
+        text = ""
+        if hasattr(self, "manage_user_id_edit"):
+            text = self.manage_user_id_edit.text().strip()
+        if not text and hasattr(self, "user_id_edit"):
+            text = self.user_id_edit.text().strip()
+        if text:
+            try:
+                return int(text)
+            except ValueError:
+                QtWidgets.QMessageBox.warning(
+                    self, context, "User ID must be a number."
+                )
+                return None
+        row = self.user_table.currentRow() if hasattr(self, "user_table") else -1
+        if 0 <= row < len(self.users_payload):
+            user_id = self.users_payload[row].get("id")
+            if user_id is not None:
+                return int(user_id)
+        QtWidgets.QMessageBox.information(
+            self, context, "Enter a user id or select a user first."
+        )
+        return None
+
+    def _toggle_user_sharing(self) -> None:
+        user_id = self._target_user_id("Toggle sharing")
+        if user_id is None:
+            return
+
+        def task():
+            try:
+                self._send_request_any(
+                    f"/users/{user_id}/toggle-sharing",
+                    "POST",
+                    headers=self._request_headers("manual"),
+                    data=b"",
+                )
+                self.queue_log(f"Toggled sharing for user {user_id}")
+                self.event_queue.put(("user_tools_status", f"Sharing toggled for {user_id}"))
+                self.event_queue.put(("users_refresh", None))
+            except Exception as exc:  # pylint: disable=broad-except
+                self.queue_log(f"Toggle sharing failed: {exc}")
+                self.event_queue.put(("user_tools_status", f"Sharing toggle failed: {exc}"))
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _set_user_verified(self, verified: bool) -> None:
+        user_id = self._target_user_id("Set verification")
+        if user_id is None:
+            return
+
+        def task():
+            try:
+                self._post_json_any(
+                    f"/users/{user_id}/validate",
+                    {"verified": verified},
+                    headers=self._request_headers("manual"),
+                )
+                state = "verified" if verified else "unverified"
+                self.queue_log(f"Marked user {user_id} as {state}")
+                self.event_queue.put(("user_tools_status", f"User {user_id} now {state}"))
+                self.event_queue.put(("users_refresh", None))
+                self.event_queue.put(("validation_refresh", None))
+            except Exception as exc:  # pylint: disable=broad-except
+                self.queue_log(f"Set verification failed: {exc}")
+                self.event_queue.put(("user_tools_status", f"Verification failed: {exc}"))
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _update_user_location(self) -> None:
+        user_id = self._target_user_id("Update location")
+        if user_id is None:
+            return
+        if not hasattr(self, "manage_lat_edit") or not hasattr(
+            self, "manage_lon_edit"
+        ):
+            return
+        lat_text = self.manage_lat_edit.text().strip()
+        lon_text = self.manage_lon_edit.text().strip()
+        try:
+            latitude = float(lat_text)
+            longitude = float(lon_text)
+        except ValueError:
+            QtWidgets.QMessageBox.warning(
+                self, "Update location", "Latitude and longitude must be numbers."
+            )
+            return
+
+        headers = self._request_headers("manual")
+        headers["Content-Type"] = "application/json"
+        payload = json.dumps({"latitude": latitude, "longitude": longitude}).encode(
+            "utf-8"
+        )
+
+        def task():
+            try:
+                self._send_request_any(
+                    f"/users/{user_id}/location",
+                    "PATCH",
+                    headers=headers,
+                    data=payload,
+                )
+                self.queue_log(
+                    f"Updated location for user {user_id} -> ({latitude}, {longitude})"
+                )
+                self.event_queue.put(("user_tools_status", f"Location updated for {user_id}"))
+                self.event_queue.put(("users_refresh", None))
+            except Exception as exc:  # pylint: disable=broad-except
+                self.queue_log(f"Update location failed: {exc}")
+                self.event_queue.put(("user_tools_status", f"Location update failed: {exc}"))
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _login_test(self) -> None:
+        tu_id = self.login_tu_edit.text().strip() if hasattr(self, "login_tu_edit") else ""
+        password = (
+            self.login_password_edit.text() if hasattr(self, "login_password_edit") else ""
+        )
+        if not tu_id or not password:
+            QtWidgets.QMessageBox.warning(
+                self, "Login test", "Enter both TU Id and password."
+            )
+            return
+
+        def task():
+            try:
+                response = self._post_json_any(
+                    "/login",
+                    {"tuId": tu_id, "password": password},
+                    headers=self._request_headers("manual"),
+                )
+                user = response.get("user") if isinstance(response, dict) else {}
+                name = user.get("fName") or tu_id
+                message = f"Success for {name}"
+                self.queue_log(f"/login success for {tu_id}")
+            except error.HTTPError as exc:
+                detail = exc.reason
+                try:
+                    body = exc.read().decode("utf-8")
+                    data = json.loads(body)
+                    detail = data.get("error", detail)
+                except Exception:
+                    pass
+                message = f"Failed: {detail}"
+                self.queue_log(f"/login failed for {tu_id}: {detail}")
+            except Exception as exc:  # pylint: disable=broad-except
+                message = f"Failed: {exc}"
+                self.queue_log(f"/login error for {tu_id}: {exc}")
+            self.event_queue.put(("login_status", message))
+
+        threading.Thread(target=task, daemon=True).start()
+
     def _delete_selected_user(self) -> None:
         row = self.user_table.currentRow()
         if row < 0 or row >= len(self.users_payload):
@@ -1239,30 +1403,8 @@ class ControlPanel(QtWidgets.QMainWindow):
     def _local_base_url(self) -> str:
         return f"http://127.0.0.1:{self.local_port}"
 
-    def _format_base(self, value: str, default: str) -> str:
-        raw = value.strip() if value else default
-        if not raw.startswith("http://") and not raw.startswith("https://"):
-            raw = "http://" + raw
-        return raw.rstrip("/")
-
-    def _get_base_url(self) -> str:
-        if self._is_local_mode():
-            return self._local_base_url()
-        return self._format_base(self.base_url, DEFAULT_BASE_URL)
-
-    def _get_fallback_base_url(self) -> str:
-        if self._is_local_mode() or not self.fallback_base_url:
-            return ""
-        return self._format_base(self.fallback_base_url, self.fallback_base_url)
-
     def _base_variants(self) -> List[str]:
-        if self._is_local_mode():
-            return [self._local_base_url()]
-        bases = [self._format_base(self.base_url, DEFAULT_BASE_URL)]
-        fallback = self._get_fallback_base_url()
-        if fallback and fallback not in bases:
-            bases.append(fallback)
-        return bases
+        return [self._local_base_url()]
 
     def _attempt_bases(self, func):
         last_exc = None
@@ -1317,38 +1459,25 @@ class ControlPanel(QtWidgets.QMainWindow):
             data = json.loads(PREFS_FILE.read_text(encoding="utf-8"))
         except Exception:
             return
-        self.base_url = data.get("base_url", self.base_url)
         self.refresh_seconds = max(
             float(data.get("refresh", self.refresh_seconds)), MIN_REFRESH_SECONDS
         )
         self.auto_refresh_enabled = data.get("auto_refresh", False)
-        self.auto_log_stream = data.get("auto_log_stream", self.auto_log_stream)
-        self.fallback_base_url = data.get("fallback_base_url", self.fallback_base_url)
-        self.server_mode = data.get("server_mode", self.server_mode)
         self.local_port = int(data.get("local_port", self.local_port))
-        ssh_data = data.get("ssh", {})
-        self.ssh_host = ssh_data.get("host", self.ssh_host)
-        self.ssh_port = int(ssh_data.get("port", self.ssh_port))
-        self.ssh_username = ssh_data.get("username", self.ssh_username)
-        self.ssh_password = ssh_data.get("password", self.ssh_password)
+        self.log_refresh_seconds = max(
+            float(data.get("log_refresh", self.log_refresh_seconds)), 0.5
+        )
+        self.auto_log_refresh = data.get("auto_log_refresh", self.auto_log_refresh)
 
     def _save_preferences(self) -> None:
         data = {
-            "base_url": self.base_url,
             "refresh": self.refresh_seconds,
             "auto_refresh": self.auto_refresh_checkbox.isChecked()
             if hasattr(self, "auto_refresh_checkbox")
             else self.auto_refresh_enabled,
-            "auto_log_stream": self.auto_log_stream,
-            "fallback_base_url": self.fallback_base_url,
-            "server_mode": self.server_mode,
             "local_port": self.local_port,
-            "ssh": {
-                "host": self.ssh_host,
-                "port": self.ssh_port,
-                "username": self.ssh_username,
-                "password": self.ssh_password,
-            },
+            "log_refresh": self.log_refresh_seconds,
+            "auto_log_refresh": self.auto_log_refresh,
         }
         try:
             PREFS_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
@@ -1366,32 +1495,13 @@ class ControlPanel(QtWidgets.QMainWindow):
             self.refresh_timer.stop()
         self._save_preferences()
 
-    def _is_local_mode(self) -> bool:
-        return self.server_mode == "local"
-
-    def _server_mode_changed(self, _index: int = 0) -> None:
-        mode = self.mode_combo.currentData()
-        if mode not in ("remote", "local"):
-            mode = "remote"
-        if mode == self.server_mode:
-            return
-        self.server_mode = mode
-        if not self._is_local_mode():
-            self.controller.ensure_stopped()
-        self._update_mode_ui()
-        self._save_preferences()
-
     def _local_port_changed(self, value: int) -> None:
         self.local_port = int(value)
+        self._update_base_label()
         self._save_preferences()
         self._sync_server_status()
 
     def _start_local_server(self) -> None:
-        if not self._is_local_mode():
-            QtWidgets.QMessageBox.information(
-                self, "Local server", "Switch to 'Localhost' mode first."
-            )
-            return
         self.controller.start(self.local_port)
         self._sync_server_status()
 
@@ -1399,104 +1509,41 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.controller.stop()
         self._sync_server_status()
 
-    def _update_mode_ui(self) -> None:
-        if not hasattr(self, "base_edit"):
-            return
-        is_local = self._is_local_mode()
-        self.base_edit.setEnabled(not is_local)
-        self.fallback_edit.setEnabled(not is_local)
-        self.local_port_spin.blockSignals(True)
-        self.local_port_spin.setValue(self.local_port)
-        self.local_port_spin.blockSignals(False)
-        self.local_port_spin.setEnabled(is_local)
-        if self.mode_combo.currentData() != self.server_mode:
-            self.mode_combo.blockSignals(True)
-            idx = self.mode_combo.findData(self.server_mode)
-            if idx == -1:
-                idx = 0
-            self.mode_combo.setCurrentIndex(idx)
-            self.mode_combo.blockSignals(False)
-        self._sync_server_status()
+    def _update_base_label(self) -> None:
+        if hasattr(self, "base_display"):
+            self.base_display.setText(self._local_base_url())
 
     def _sync_server_status(self) -> None:
         if not hasattr(self, "server_status"):
             return
-        if self._is_local_mode():
-            running = self.controller.is_running
-            base = self._local_base_url()
-            status = "running" if running else "stopped"
-            self.server_status.setText(f"Server: local {status} ({base})")
+        running = self.controller.is_running
+        base = self._local_base_url()
+        status = "running" if running else "stopped"
+        self.server_status.setText(f"Server: {status} ({base})")
+        if hasattr(self, "start_local_btn"):
             self.start_local_btn.setEnabled(not running)
+        if hasattr(self, "stop_local_btn"):
             self.stop_local_btn.setEnabled(running)
-        else:
-            base = self._format_base(self.base_url, DEFAULT_BASE_URL)
-            fallback = self._get_fallback_base_url()
-            extra = f" (fallback {fallback})" if fallback else ""
-            self.server_status.setText(f"Server: remote ({base}){extra}")
-            self.start_local_btn.setEnabled(False)
-            self.stop_local_btn.setEnabled(False)
-
-    def _set_log_stream_button(self, checked: bool) -> None:
-        if self.ssh_connect_btn.isChecked() == checked:
-            if checked:
-                self._start_log_stream()
-            return
-        self.ssh_connect_btn.blockSignals(True)
-        self.ssh_connect_btn.setChecked(checked)
-        self.ssh_connect_btn.blockSignals(False)
-        self._toggle_log_stream(checked)
-
-    def _toggle_log_stream(self, checked: bool) -> None:
-        self.auto_log_stream = checked
-        if checked:
-            self.ssh_connect_btn.setText("Disconnect logs")
-            self._start_log_stream()
-        else:
-            self.ssh_connect_btn.setText("Connect logs")
-            self.log_streamer.stop()
-        self._save_preferences()
-
-    def _start_log_stream(self) -> None:
-        host = (self.ssh_host_edit.text().strip() or DEFAULT_SSH_HOST)
-        port = max(1, int(self.ssh_port_spin.value()))
-        username = self.ssh_username_edit.text().strip() or DEFAULT_SSH_USERNAME
-        password = self.ssh_password_edit.text()
-        self.ssh_host = host
-        self.ssh_port = port
-        self.ssh_username = username
-        self.ssh_password = password
-        self.log_streamer.start(host, port, username, password)
-
-    def _restart_log_stream_if_needed(self) -> None:
-        if self.ssh_connect_btn.isChecked():
-            self.log_streamer.stop()
-            self._start_log_stream()
+        self._update_base_label()
 
     def _update_refresh_interval(self, value: float) -> None:
         self.refresh_seconds = max(float(value), MIN_REFRESH_SECONDS)
         self.refresh_timer.setInterval(int(self.refresh_seconds * 1000))
         self._save_preferences()
 
-    def _base_url_changed(self) -> None:
-        text = self.base_edit.text().strip()
-        self.base_url = text.rstrip("/") if text else ""
-        self._sync_server_status()
+    def _update_log_refresh_interval(self, value: float) -> None:
+        self.log_refresh_seconds = max(float(value), 0.5)
+        self.server_log_timer.setInterval(int(self.log_refresh_seconds * 1000))
         self._save_preferences()
 
-    def _fallback_url_changed(self) -> None:
-        text = self.fallback_edit.text().strip()
-        self.fallback_base_url = text.rstrip("/") if text else ""
+    def _toggle_server_log_auto(self, checked: bool) -> None:
+        self.auto_log_refresh = checked
+        if checked:
+            self.server_log_timer.start()
+            self._refresh_server_logs("manual")
+        else:
+            self.server_log_timer.stop()
         self._save_preferences()
-
-    def _ssh_config_changed(self) -> None:
-        self.ssh_host = self.ssh_host_edit.text().strip() or DEFAULT_SSH_HOST
-        self.ssh_port = int(self.ssh_port_spin.value())
-        self.ssh_username = (
-            self.ssh_username_edit.text().strip() or DEFAULT_SSH_USERNAME
-        )
-        self.ssh_password = self.ssh_password_edit.text()
-        self._save_preferences()
-        self._restart_log_stream_if_needed()
 
     def queue_log(self, message: str) -> None:
         timestamp = time.strftime("%H:%M:%S")
@@ -1519,6 +1566,7 @@ class ControlPanel(QtWidgets.QMainWindow):
         update_health = False
         update_users = False
         update_validations = False
+        update_server_logs = False
         while True:
             try:
                 event = self.event_queue.get_nowait()
@@ -1548,12 +1596,26 @@ class ControlPanel(QtWidgets.QMainWindow):
                 self.validations_error = payload
                 self.validations_payload = []
                 update_validations = True
+            elif kind == "server_logs":
+                self.server_logs_payload = payload
+                self.server_logs_error = None
+                update_server_logs = True
+            elif kind == "server_logs_error":
+                self.server_logs_error = payload
+                self.server_logs_payload = []
+                update_server_logs = True
             elif kind == "validation_refresh":
                 self._refresh_validations("manual")
             elif kind == "users_refresh":
                 self._refresh_users("manual")
             elif kind == "add_status":
                 self.add_status_label.setText(payload)
+            elif kind == "user_tools_status" and hasattr(
+                self, "user_tools_status_label"
+            ):
+                self.user_tools_status_label.setText(f"User tools: {payload}")
+            elif kind == "login_status" and hasattr(self, "login_status_label"):
+                self.login_status_label.setText(f"Login: {payload}")
 
         if update_health:
             self._update_health_label()
@@ -1561,6 +1623,8 @@ class ControlPanel(QtWidgets.QMainWindow):
             self._update_users_view()
         if update_validations:
             self._update_validations_view()
+        if update_server_logs:
+            self._update_server_logs_view()
 
     def _update_health_label(self) -> None:
         if self.health_payload:
@@ -1601,6 +1665,7 @@ class ControlPanel(QtWidgets.QMainWindow):
             for col, value in enumerate(data):
                 item = QtWidgets.QTableWidgetItem(value)
                 self.user_table.setItem(row, col, item)
+        self._selected_user_changed()
 
     def _update_validations_view(self) -> None:
         if self.validations_error:
@@ -1615,24 +1680,39 @@ class ControlPanel(QtWidgets.QMainWindow):
         )
         self.validation_table.setRowCount(len(self.validations_payload))
         for row, record in enumerate(self.validations_payload):
-            data = [
+            values = [
                 str(record.get("tuId", "")),
                 str(record.get("status", "")),
-                record.get("submittedAt", ""),
-                record.get("completedAt", ""),
-                record.get("imageUrl", ""),
+                record.get("submittedAt", "") or "",
+                record.get("completedAt", "") or "—",
+                "Yes" if record.get("imageUrl") else "No",
             ]
-            for col, value in enumerate(data):
-                item = QtWidgets.QTableWidgetItem(value or "")
+            for col, value in enumerate(values):
+                item = QtWidgets.QTableWidgetItem(value)
                 self.validation_table.setItem(row, col, item)
 
-    def _update_ssh_status(self, status: str) -> None:
-        label = status or "Disconnected"
-        if hasattr(self, "ssh_status"):
-            self.ssh_status.setText(f"SSH logs: {label}")
+    def _update_server_logs_view(self) -> None:
+        if not hasattr(self, "server_log_view"):
+            return
+        if self.server_logs_error:
+            self.server_log_status.setText(
+                f"Server logs error: {self.server_logs_error}"
+            )
+            self.server_log_view.setPlainText("")
+            return
+        count = len(self.server_logs_payload)
+        self.server_log_status.setText(f"Server logs: {count} entries")
+        lines = []
+        for entry in self.server_logs_payload[-SERVER_LOG_LIMIT:]:
+            timestamp = entry.get("timestamp", "")
+            message = entry.get("message", "")
+            lines.append(f"[{timestamp}] {message}")
+        self.server_log_view.setPlainText("\n".join(lines))
+        self.server_log_view.verticalScrollBar().setValue(
+            self.server_log_view.verticalScrollBar().maximum()
+        )
 
     def closeEvent(self, event):  # type: ignore[override]
-        self.log_streamer.stop()
         self.controller.ensure_stopped()
         self._save_preferences()
         event.accept()
@@ -1657,18 +1737,8 @@ class ControlPanel(QtWidgets.QMainWindow):
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="PyQt control panel for TURServer.")
-    parser.add_argument(
-        "--base-url",
-        default=DEFAULT_BASE_URL,
-        help="Base URL for TURServer (default: %(default)s).",
-    )
-    parser.add_argument(
-        "--fallback-base-url",
-        default=DEFAULT_FALLBACK_BASE_URL,
-        help=(
-            "Optional secondary base URL (e.g., http://192.168.5.21) to try if the primary fails."
-        ),
+    parser = argparse.ArgumentParser(
+        description="PyQt control panel for running TURServer locally."
     )
     parser.add_argument(
         "--refresh",
@@ -1680,37 +1750,16 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument(
-        "--ssh-host",
-        default=DEFAULT_SSH_HOST,
-        help="Host used for SSH log streaming (default: %(default)s).",
-    )
-    parser.add_argument(
-        "--ssh-port",
-        type=int,
-        default=DEFAULT_SSH_PORT,
-        help="SSH port for log streaming (default: %(default)s).",
-    )
-    parser.add_argument(
-        "--ssh-username",
-        default=DEFAULT_SSH_USERNAME,
-        help="SSH username for log streaming (default: %(default)s).",
-    )
-    parser.add_argument(
-        "--ssh-password",
-        default=DEFAULT_SSH_PASSWORD,
-        help="SSH password for log streaming (default: %(default)s).",
-    )
-    parser.add_argument(
-        "--server-mode",
-        choices=["remote", "local"],
-        default="remote",
-        help="Connect to the remote host or run npm start locally.",
+        "--log-refresh",
+        type=float,
+        default=DEFAULT_LOG_REFRESH_SECONDS,
+        help="Server log auto-refresh interval in seconds (default: %(default)s).",
     )
     parser.add_argument(
         "--server-dir",
         type=Path,
         default=DEFAULT_SERVER_DIR,
-        help="Directory containing package.json/server.js for local mode.",
+        help="Directory containing package.json/server.js (default: %(default)s).",
     )
     parser.add_argument(
         "--local-port",
@@ -1718,13 +1767,6 @@ def parse_args() -> argparse.Namespace:
         default=3000,
         help="Port to use when running the local server (default: %(default)s).",
     )
-    parser.add_argument(
-        "--no-auto-log-stream",
-        dest="auto_log_stream",
-        action="store_false",
-        help="Do not automatically connect to the remote logs on launch.",
-    )
-    parser.set_defaults(auto_log_stream=DEFAULT_AUTO_LOG_STREAM)
     return parser.parse_args()
 
 

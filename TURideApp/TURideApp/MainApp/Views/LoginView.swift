@@ -27,6 +27,9 @@ struct LoginView: View {
         NavigationStack{
             if !userManager.isLoading{
                 VStack{
+                    ZStack{
+                        Image("TowsonLogo").resizable().scaledToFit()
+                    }.frame(width: 100, height: 100)
                     if isLoggingIn{
                         VStack{
                             if userManager.currentUser.success {

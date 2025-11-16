@@ -10,7 +10,7 @@ import SwiftUI
 
 struct ContentView: View {
     
-    @State var devMode: Bool = false
+    @State var devMode: Bool = true
     @StateObject var userManager = UserManager()
     @State private var isLoggedIn = false
     
@@ -21,9 +21,10 @@ struct ContentView: View {
         NavigationStack{
             if !devMode {
                 if userManager.currentUser.success && userManager.currentUser.user != nil {
-                    LoginView(isLoggedIn: $isLoggedIn).environmentObject(userManager)
-                }else{
                     mainView().environmentObject(userManager)
+                }else{
+                    LoginView(isLoggedIn: $isLoggedIn).environmentObject(userManager)
+                    
                 }
             }else{
                 mainView().environmentObject(userManager)

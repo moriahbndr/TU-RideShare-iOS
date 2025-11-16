@@ -8,7 +8,7 @@ This reference is for anyone writing clients (Swift, Python, web, etc.) against 
 | --- | --- |
 | Production / remote teammates | `https://turideserver.duckdns.org` |
 | Local development (running `npm start` on your machine) | `http://localhost:3000` |
-| LAN testing (same Wi‑Fi as the Pi w/o hairpin NAT) | `https://192.168.5.21` or add `192.168.5.21 turideserver.duckdns.org` to `/etc/hosts` |
+| LAN testing (same Wi‑Fi as the Pi w/o hairpin NAT) | `https://<LAN_IP>` or add `<LAN_IP> turideserver.duckdns.org` to `/etc/hosts` |
 
 HTTPS uses a self-issued certificate; add an ATS exception (iOS) or pass `-k` to `curl` while testing on the LAN.
 

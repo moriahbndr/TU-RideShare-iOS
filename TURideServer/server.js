@@ -1,6 +1,29 @@
 const express = require("express");
 const { createHash } = require("crypto");
 
+const LOG_BUFFER_LIMIT = 400;
+const logBuffer = [];
+
+const serializeLogPart = (part) => {
+  if (typeof part === "string") {
+    return part;
+  }
+  try {
+    return JSON.stringify(part);
+  } catch (_err) {
+    return String(part);
+  }
+};
+
+const recordLog = (...parts) => {
+  const message = parts.map(serializeLogPart).join(" ");
+  logBuffer.push({ timestamp: new Date().toISOString(), message });
+  if (logBuffer.length > LOG_BUFFER_LIMIT) {
+    logBuffer.shift();
+  }
+  console.log(message);
+};
+
 /**
  * Represents a user within TURServer
  * @typedef {Object} User
@@ -21,7 +44,7 @@ app.use(express.json());
 app.use((req, _res, next) => {
   if (req.headers["x-tur-auto-refresh"] !== "1") {
     const timestamp = new Date().toISOString();
-    console.log(`[${timestamp}] ${req.method} ${req.originalUrl}`);
+    recordLog(`[${timestamp}] ${req.method} ${req.originalUrl}`);
   }
   next();
 });
@@ -153,7 +176,7 @@ const hashSecret = (value) => {
 const logLoginAttempt = (tuId, password, status) => {
   const timestamp = new Date().toISOString();
   const pwdHash = hashSecret(password);
-  console.log(
+  recordLog(
     `[${timestamp}] LOGIN ${status} tuId=${tuId || "<missing>"} passwordHash=${pwdHash}`
   );
 };
@@ -173,6 +196,10 @@ app.get("/users", (req, res) => {
   return res.json(result);
 });
 
+app.get("/users/next-id", (_req, res) => {
+  return res.json({ nextId: computeNextUserId() });
+});
+
 app.get("/users/:id", (req, res) => {
   const { error, user } = getUser(req.params.id);
   if (error) {
@@ -180,10 +207,6 @@ app.get("/users/:id", (req, res) => {
   }
 
   return res.json(user);
-});
-
-app.get("/users/next-id", (_req, res) => {
-  return res.json({ nextId: computeNextUserId() });
 });
 
 app.post("/users", (req, res) => {
@@ -244,6 +267,9 @@ app.post("/users", (req, res) => {
 
   users.set(id, newUser);
   const { password: _password, ...safeUser } = newUser;
+  recordLog(
+    `Created user ${safeUser.id} (${safeUser.fName} ${safeUser.lName}) verified=${safeUser.verified}`
+  );
   return res.status(201).json(safeUser);
 });
 
@@ -281,16 +307,21 @@ app.post("/requests", (req, res) => {
 
   const record = createValidationRecord(user.tuId, imageUrl);
   validations.set(user.tuId, record);
+  recordLog(`Validation request opened for ${user.tuId}`);
   return res.status(201).json(record);
 });
 
 app.delete("/requests/:tuId", (req, res) => {
   const deleted = validations.delete(req.params.tuId);
+  if (deleted) {
+    recordLog(`Validation request deleted for ${req.params.tuId}`);
+  }
   return res.status(deleted ? 204 : 404).end();
 });
 
 app.delete("/requests", (_req, res) => {
   validations.clear();
+  recordLog("All validation requests cleared");
   return res.status(204).end();
 });
 
@@ -319,7 +350,7 @@ app.post("/validations/:tuId/decision", (req, res) => {
   record.status = verified ? "approved" : "rejected";
   record.completedAt = new Date().toISOString();
   validations.set(tuId, record);
-
+  recordLog(`Validation ${tuId} decision -> ${record.status}`);
   return res.json({ user, validation: record });
 });
 
@@ -343,6 +374,7 @@ app.patch("/users/:id/location", (req, res) => {
 
   user.location = { latitude, longitude };
   users.set(user.id, user);
+  recordLog(`Updated location for user ${user.id} -> (${latitude}, ${longitude})`);
   return res.json(user);
 });
 
@@ -374,6 +406,7 @@ app.post("/users/:id/validate", (req, res) => {
 
   user.verified = verified;
   users.set(user.id, user);
+  recordLog(`User ${user.id} verification set to ${verified}`);
   return res.json(user);
 });
 
@@ -385,6 +418,7 @@ app.post("/users/:id/toggle-sharing", (req, res) => {
 
   user.isSharing = !user.isSharing;
   users.set(user.id, user);
+  recordLog(`User ${user.id} sharing toggled to ${user.isSharing}`);
   return res.json(user);
 });
 
@@ -395,17 +429,20 @@ app.delete("/users/:id", (req, res) => {
   }
   users.delete(user.id);
   validations.delete(user.tuId);
+  recordLog(`Deleted user ${user.id} (${user.fName} ${user.lName})`);
   return res.status(204).end();
 });
 
 app.delete("/users", (_req, res) => {
   users.clear();
   validations.clear();
+  recordLog("All users and validations deleted");
   return res.status(204).end();
 });
 
 app.post("/admin/reset", (_req, res) => {
   resetState();
+  recordLog("Server state reset to seed data");
   return res.status(200).json({ ok: true });
 });
 
@@ -442,7 +479,17 @@ app.post("/login", (req, res) => {
   return res.json({ success: true, user: safeUser });
 });
 
+app.get("/logs", (req, res) => {
+  const limitParam = Number(req.query.limit);
+  const limit =
+    Number.isFinite(limitParam) && limitParam > 0
+      ? Math.min(Math.floor(limitParam), LOG_BUFFER_LIMIT)
+      : LOG_BUFFER_LIMIT;
+  const recent = logBuffer.slice(-limit);
+  return res.json(recent);
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`TURServer running on port ${PORT}`);
+  recordLog(`TURServer running on port ${PORT}`);
 });

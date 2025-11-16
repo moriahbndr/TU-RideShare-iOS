@@ -62,7 +62,7 @@ This file captures the status, issues encountered, and next steps for hosting `t
    - `sudo tail -f /var/log/nginx/access.log` for inbound traffic.
 
 7. **Static IP + router alignment (2025-11-11)**
-   - Reserved the Pi at `192.168.5.21` inside the eero app and mirrored the same address in `/etc/dhcpcd.conf`.
+   - Reserved the Pi at `<LAN_IP>` inside the eero app and mirrored the same address in `/etc/dhcpcd.conf`.
    - Updated all port forwards (22/80/443) to the new reservation so nginx/SSH receive traffic again.
    - Noted that eero lacks hairpin NAT; local Macs/iOS devices must use `/etc/hosts` or the LAN IP directly when testing HTTPS.
 
