@@ -6,6 +6,7 @@
 //
 
 import Combine
+import Foundation
 
 //struct RideRequest: Identifiable, Codable {
 //    
