@@ -24,6 +24,7 @@ From the control panel:
 
 The control panel talks exclusively to `http://127.0.0.1:<PORT>`, so the server/client combo works the same way for everyone on the team.
 
+All server-side changes (users, validations, chat history, etc.) are persisted automatically to `TURideServer/data.json`, so when you restart `npm start` everything rehydrates from disk. Delete that file (or hit **Fresh wipe**) if you need a clean slate.
 ### Adding Users / Mock Data
 
 1. Launch the control panel and make sure **Server: running** is green. If not, click **Start server**.
@@ -34,6 +35,25 @@ The control panel talks exclusively to `http://127.0.0.1:<PORT>`, so the server/
 
 Everything you do via the UI hits the same REST endpoints your mobile/web clients use, so you can immediately try login, validation, or location updates against the newly created accounts.
 
+### Messaging Tab
+
+1. Choose two riders in the **Conversation** selector and click **Load conversation** to pull their history (messages are shown both directions).
+2. In the **Send Message** box, pick a sender/receiver (or click “Use A → B” to reuse the conversation pair), type your note, and press **Send message**.
+3. Messages expire automatically after 7 days, and wiping/resetting the server also clears the in-memory chat log.
+
+### Movement Simulation Tab
+
+1. Open the **Simulation** tab, set an interval (seconds between coordinate pushes), and click **Start simulation**.
+2. The control panel continuously generates random Baltimore-friendly coordinates for every user, PATCHes their location, and refreshes `/users` so the table shows simulated vs. server coordinates.
+3. The table highlights the lat/lon deltas and the lag (milliseconds) between when a simulated coordinate is sent and when the server reports it back, so you can visualize update latency or throttling.
+4. While the simulation is running, destructive UI actions (add/delete users, quick add, fresh wipe) are locked to keep state consistent—click **Stop simulation** to regain those controls. Deleting/wiping users also clears the simulation state.
+
+### Persistence Controls
+
+- The status row under the server/health counters now shows `Persistence: Saved / Pending / Saving…` based on the server’s `/admin/persistence` endpoint.
+- Use the **Auto-save** checkbox to toggle whether writes are flushed automatically (default on). When auto-save is disabled, changes accumulate until you click **Save now** (or re-enable auto-save).
+- The **Save now** button issues `/admin/save` so you can force a write whenever you’re about to quit or hand off the server.
+
 ### Control Panel Highlights
 
 - **Start/stop server** – wraps `npm start` in a subprocess and streams stdout into the client log pane.
@@ -42,6 +62,9 @@ Everything you do via the UI hits the same REST endpoints your mobile/web client
 - **Validation tools** – approve/reject pending requests, open ID images, or generate placeholder requests for every unverified rider.
 - **Danger zone** – one-click wipe/reset of users + validation queue.
 - **Server logs tab** – pulls `/logs` every N seconds (configurable) so you can review HTTP hits, login attempts, validation decisions, etc., directly inside the GUI.
+- **Messaging tab** – pick any two existing users, review their chat history, and fire off test messages (auto-purged after 7 days).
+- **Simulation tab** – drive auto-movement for every user inside the Baltimore geofence and monitor the lag between simulated positions and what the server reports.
+- **Persistence indicator** – watch auto-save status, toggle it on/off, or fire a manual save straight from the UI.
 - **Scroll-friendly layout** – the entire control surface lives inside a `QScrollArea`, so nothing gets clipped on smaller laptops.
 
 ### API Overview
@@ -66,11 +89,16 @@ All endpoints live under `http://127.0.0.1:<PORT>` (default `3000`). Everything 
 | `POST /requests` | `{ "tuId": string, "imageUrl"?: string }` | Create a validation request independent of user creation. |
 | `DELETE /requests/:tuId` | – | Remove a single validation request. |
 | `DELETE /requests` | – | Clear the entire validation queue. |
+| `GET /messages?userA=1&userB=2` | – | Returns every chat message between two users (both directions). |
+| `POST /messages` | `{ "senderId": number, "receiverId": number, "message": string }` | Sends a chat message (entries auto-delete after 7 days). |
+| `GET /admin/persistence` | – | Returns `{ autosave, pending, saving }` so the control panel can show status. |
+| `POST /admin/persistence` | `{ "autosave": boolean }` | Turns auto-save on/off. |
+| `POST /admin/save` | – | Forces an immediate disk write (same result as the **Save now** button). |
 | `POST /admin/reset` | – | Reset to the built-in Ada + Alan seed data. |
 | `POST /login` | `{ "tuId": string, "password": string }` | Verify credentials; useful for the mobile login flow. |
 | `GET /logs?limit=200` | – | Returns the most recent server log entries (timestamp + message). This powers the control panel’s log viewer. |
 
-> ⚠️ The server stores everything in memory (maps + arrays). Don’t expect persistence across restarts.
+> ⚠️ The server stores everything in memory (maps + arrays). Don’t expect persistence across restarts, and remember that chat messages automatically disappear seven days after they’re created.
 
 ### Example Curl Session
 
@@ -103,3 +131,4 @@ curl http://127.0.0.1:3000/logs
 - **Port already in use** – pick a new port in the control panel before clicking **Start server**.
 - **No log output** – make sure the Node server is running; `/logs` only contains entries generated by the running process.
 - **State stuck** – use the “Fresh wipe” button to reset to the Ada/Alan seed or restart the Node server to clear everything.
+- **Reset persistence** – remove `TURideServer/data.json` (or use Fresh wipe) if you want to drop every saved user/validation/message.

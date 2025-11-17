@@ -1,8 +1,22 @@
 const express = require("express");
 const { createHash } = require("crypto");
+const fs = require("fs");
+const path = require("path");
 
 const LOG_BUFFER_LIMIT = 400;
 const logBuffer = [];
+const CHAT_RETENTION_MS = 1000 * 60 * 60 * 24 * 7;
+const DATA_FILE = path.join(__dirname, "data.json");
+const DATA_VERSION = 1;
+const PERSIST_DEBOUNCE_MS = 250;
+let nextMessageId = 1;
+let persistTimer = null;
+let pendingPersist = false;
+let changeCounter = 0;
+let autosaveEnabled = true;
+let isSaving = false;
+/** @type {Array<{id:number, senderId:number, receiverId:number, message:string, timestamp:string}>} */
+const chatMessages = [];
 
 const serializeLogPart = (part) => {
   if (typeof part === "string") {
@@ -22,6 +36,42 @@ const recordLog = (...parts) => {
     logBuffer.shift();
   }
   console.log(message);
+};
+
+const purgeOldMessages = () => {
+  if (chatMessages.length === 0) {
+    return;
+  }
+  const cutoff = Date.now() - CHAT_RETENTION_MS;
+  const filtered = chatMessages.filter((entry) => {
+    const stamp = Date.parse(entry.timestamp);
+    if (Number.isNaN(stamp)) {
+      return false;
+    }
+    return stamp >= cutoff;
+  });
+  if (filtered.length !== chatMessages.length) {
+    chatMessages.length = 0;
+    chatMessages.push(...filtered);
+    markDirty();
+  }
+};
+
+const clearAllMessages = () => {
+  chatMessages.length = 0;
+  nextMessageId = 1;
+  markDirty();
+};
+
+const removeMessagesForUser = (userId) => {
+  const filtered = chatMessages.filter(
+    (entry) => entry.senderId !== userId && entry.receiverId !== userId
+  );
+  if (filtered.length !== chatMessages.length) {
+    chatMessages.length = 0;
+    chatMessages.push(...filtered);
+    markDirty();
+  }
 };
 
 /**
@@ -118,6 +168,169 @@ const seedValidations = () => [
 
 /** @type {Map<string, ValidationRequest>} */
 const validations = new Map(seedValidations());
+
+const ensureDataFileDir = () => {
+  const dir = path.dirname(DATA_FILE);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+};
+
+const persistStateToDisk = (forced = false, callback) => {
+  if (!forced && !pendingPersist && !isSaving) {
+    if (typeof callback === "function") {
+      callback(null);
+    }
+    return;
+  }
+  if (isSaving) {
+    setTimeout(() => persistStateToDisk(forced, callback), 100);
+    return;
+  }
+  const snapshot = changeCounter;
+  isSaving = true;
+  ensureDataFileDir();
+  const payload = {
+    version: DATA_VERSION,
+    users: Array.from(users.values()),
+    validations: Array.from(validations.values()),
+    messages: chatMessages,
+    nextMessageId,
+  };
+  fs.writeFile(DATA_FILE, JSON.stringify(payload, null, 2), "utf-8", (err) => {
+    isSaving = false;
+    if (err) {
+      console.error("Failed to persist state:", err);
+    } else if (snapshot === changeCounter) {
+      pendingPersist = false;
+    }
+    if (typeof callback === "function") {
+      callback(err);
+    }
+    if (pendingPersist && autosaveEnabled && !persistTimer) {
+      schedulePersist();
+    }
+  });
+};
+
+const schedulePersist = () => {
+  if (!autosaveEnabled || persistTimer) {
+    return;
+  }
+  persistTimer = setTimeout(() => {
+    persistTimer = null;
+    persistStateToDisk();
+  }, PERSIST_DEBOUNCE_MS);
+};
+
+const markDirty = () => {
+  changeCounter += 1;
+  pendingPersist = true;
+  if (autosaveEnabled) {
+    schedulePersist();
+  }
+};
+
+const coerceUser = (raw) => {
+  const id = Number(raw?.id);
+  if (!Number.isFinite(id)) {
+    return null;
+  }
+  return {
+    id,
+    tuId: String(raw?.tuId ?? ""),
+    fName: String(raw?.fName ?? ""),
+    lName: String(raw?.lName ?? ""),
+    password: String(raw?.password ?? ""),
+    isSharing: Boolean(raw?.isSharing),
+    verified: Boolean(raw?.verified),
+    location: {
+      latitude: Number(raw?.location?.latitude) || 0,
+      longitude: Number(raw?.location?.longitude) || 0,
+    },
+    profileImage:
+      typeof raw?.profileImage === "string" ? raw.profileImage : null,
+  };
+};
+
+const loadPersistentState = () => {
+  if (!fs.existsSync(DATA_FILE)) {
+    persistStateToDisk(true);
+    return;
+  }
+  try {
+    const text = fs.readFileSync(DATA_FILE, "utf-8");
+    const data = JSON.parse(text);
+    if (Array.isArray(data.users)) {
+      users.clear();
+      data.users.forEach((entry) => {
+        const user = coerceUser(entry);
+        if (user) {
+          users.set(user.id, user);
+        }
+      });
+      if (users.size === 0) {
+        seedUsers().forEach(([id, user]) => users.set(id, user));
+      }
+    }
+    if (Array.isArray(data.validations)) {
+      validations.clear();
+      data.validations.forEach((entry) => {
+        if (!entry || !entry.tuId) {
+          return;
+        }
+        validations.set(String(entry.tuId), {
+          tuId: String(entry.tuId),
+          imageUrl:
+            typeof entry.imageUrl === "string" ? entry.imageUrl : entry.imageUrl ?? null,
+          status:
+            entry.status === "approved" ||
+            entry.status === "rejected" ||
+            entry.status === "pending"
+              ? entry.status
+              : "pending",
+          submittedAt: entry.submittedAt || new Date().toISOString(),
+          completedAt: entry.completedAt || undefined,
+        });
+      });
+      if (validations.size === 0) {
+        seedValidations().forEach(([key, record]) => validations.set(key, record));
+      }
+    }
+    chatMessages.length = 0;
+    if (Array.isArray(data.messages)) {
+      data.messages.forEach((entry) => {
+        const senderId = Number(entry?.senderId);
+        const receiverId = Number(entry?.receiverId);
+        if (!Number.isFinite(senderId) || !Number.isFinite(receiverId)) {
+          return;
+        }
+        const id = Number(entry?.id);
+        chatMessages.push({
+          id: Number.isFinite(id) && id > 0 ? id : chatMessages.length + 1,
+          senderId,
+          receiverId,
+          message: String(entry?.message ?? ""),
+          timestamp: entry?.timestamp || new Date().toISOString(),
+        });
+      });
+    }
+    purgeOldMessages();
+    if (chatMessages.length > 0) {
+      nextMessageId =
+        Math.max(...chatMessages.map((entry) => Number(entry.id) || 0)) + 1;
+    } else {
+      nextMessageId = 1;
+    }
+    pendingPersist = false;
+    changeCounter = 0;
+  } catch (err) {
+    console.error("Failed to load persistent state:", err);
+    persistStateToDisk(true);
+  }
+};
+
+loadPersistentState();
 
 const resetState = () => {
   users.clear();
@@ -270,6 +483,7 @@ app.post("/users", (req, res) => {
   recordLog(
     `Created user ${safeUser.id} (${safeUser.fName} ${safeUser.lName}) verified=${safeUser.verified}`
   );
+  markDirty();
   return res.status(201).json(safeUser);
 });
 
@@ -308,6 +522,7 @@ app.post("/requests", (req, res) => {
   const record = createValidationRecord(user.tuId, imageUrl);
   validations.set(user.tuId, record);
   recordLog(`Validation request opened for ${user.tuId}`);
+  markDirty();
   return res.status(201).json(record);
 });
 
@@ -315,6 +530,7 @@ app.delete("/requests/:tuId", (req, res) => {
   const deleted = validations.delete(req.params.tuId);
   if (deleted) {
     recordLog(`Validation request deleted for ${req.params.tuId}`);
+    markDirty();
   }
   return res.status(deleted ? 204 : 404).end();
 });
@@ -322,6 +538,7 @@ app.delete("/requests/:tuId", (req, res) => {
 app.delete("/requests", (_req, res) => {
   validations.clear();
   recordLog("All validation requests cleared");
+  markDirty();
   return res.status(204).end();
 });
 
@@ -351,6 +568,7 @@ app.post("/validations/:tuId/decision", (req, res) => {
   record.completedAt = new Date().toISOString();
   validations.set(tuId, record);
   recordLog(`Validation ${tuId} decision -> ${record.status}`);
+  markDirty();
   return res.json({ user, validation: record });
 });
 
@@ -375,6 +593,7 @@ app.patch("/users/:id/location", (req, res) => {
   user.location = { latitude, longitude };
   users.set(user.id, user);
   recordLog(`Updated location for user ${user.id} -> (${latitude}, ${longitude})`);
+  markDirty();
   return res.json(user);
 });
 
@@ -407,6 +626,7 @@ app.post("/users/:id/validate", (req, res) => {
   user.verified = verified;
   users.set(user.id, user);
   recordLog(`User ${user.id} verification set to ${verified}`);
+  markDirty();
   return res.json(user);
 });
 
@@ -419,6 +639,7 @@ app.post("/users/:id/toggle-sharing", (req, res) => {
   user.isSharing = !user.isSharing;
   users.set(user.id, user);
   recordLog(`User ${user.id} sharing toggled to ${user.isSharing}`);
+  markDirty();
   return res.json(user);
 });
 
@@ -429,20 +650,26 @@ app.delete("/users/:id", (req, res) => {
   }
   users.delete(user.id);
   validations.delete(user.tuId);
+  removeMessagesForUser(user.id);
   recordLog(`Deleted user ${user.id} (${user.fName} ${user.lName})`);
+  markDirty();
   return res.status(204).end();
 });
 
 app.delete("/users", (_req, res) => {
   users.clear();
   validations.clear();
+  clearAllMessages();
   recordLog("All users and validations deleted");
+  markDirty();
   return res.status(204).end();
 });
 
 app.post("/admin/reset", (_req, res) => {
   resetState();
+  clearAllMessages();
   recordLog("Server state reset to seed data");
+  markDirty();
   return res.status(200).json({ ok: true });
 });
 
@@ -477,6 +704,122 @@ app.post("/login", (req, res) => {
   logLoginAttempt(tuId, password, "success");
   const { password: _password, ...safeUser } = user;
   return res.json({ success: true, user: safeUser });
+});
+
+app.get("/messages", (req, res) => {
+  purgeOldMessages();
+  const userA = Number(req.query.userA);
+  const userB = Number(req.query.userB);
+  if (!Number.isFinite(userA) || !Number.isFinite(userB)) {
+    return res
+      .status(400)
+      .json({ error: "userA and userB query params are required." });
+  }
+  if (userA === userB) {
+    return res
+      .status(400)
+      .json({ error: "Choose two different users for a conversation." });
+  }
+  const first = getUser(userA);
+  const second = getUser(userB);
+  if (first.error || second.error) {
+    return res.status(404).json({ error: "Both users must exist." });
+  }
+
+  const conversation = chatMessages
+    .filter(
+      (entry) =>
+        (entry.senderId === userA && entry.receiverId === userB) ||
+        (entry.senderId === userB && entry.receiverId === userA)
+    )
+    .sort((a, b) => {
+      const aTime = Date.parse(a.timestamp);
+      const bTime = Date.parse(b.timestamp);
+      return (Number.isNaN(aTime) ? 0 : aTime) - (Number.isNaN(bTime) ? 0 : bTime);
+    });
+
+  return res.json(conversation);
+});
+
+app.post("/messages", (req, res) => {
+  purgeOldMessages();
+  const senderId = Number(req.body?.senderId ?? req.query?.senderId);
+  const receiverId = Number(req.body?.receiverId ?? req.query?.receiverId);
+  const content = String(req.body?.message ?? req.query?.message ?? "").trim();
+
+  if (
+    !Number.isFinite(senderId) ||
+    !Number.isFinite(receiverId) ||
+    !content.length
+  ) {
+    return res.status(400).json({
+      error: "senderId, receiverId, and non-empty message are required.",
+    });
+  }
+
+  if (senderId === receiverId) {
+    return res
+      .status(400)
+      .json({ error: "Cannot send a message to the same user." });
+  }
+
+  const sender = getUser(senderId);
+  const receiver = getUser(receiverId);
+  if (sender.error || receiver.error) {
+    return res.status(404).json({ error: "Both users must exist." });
+  }
+
+  const message = {
+    id: nextMessageId++,
+    senderId,
+    receiverId,
+    message: content,
+    timestamp: new Date().toISOString(),
+  };
+  chatMessages.push(message);
+  recordLog(`Message ${message.id} ${senderId} -> ${receiverId}`);
+  markDirty();
+  return res.status(201).json(message);
+});
+
+app.get("/admin/persistence", (_req, res) => {
+  return res.json({
+    autosave: autosaveEnabled,
+    pending: pendingPersist,
+    saving: isSaving,
+  });
+});
+
+app.post("/admin/persistence", (req, res) => {
+  if (typeof req.body?.autosave === "undefined" && typeof req.query?.autosave === "undefined") {
+    return res.status(400).json({ error: "autosave is required." });
+  }
+  const raw = typeof req.body?.autosave !== "undefined" ? req.body.autosave : req.query.autosave;
+  const desired =
+    raw === true || raw === "true" || raw === 1 || raw === "1" || raw === "on";
+  autosaveEnabled = Boolean(desired);
+  if (autosaveEnabled && pendingPersist) {
+    schedulePersist();
+  }
+  return res.json({
+    autosave: autosaveEnabled,
+    pending: pendingPersist,
+    saving: isSaving,
+  });
+});
+
+app.post("/admin/save", (_req, res) => {
+  persistStateToDisk(true, (err) => {
+    if (err) {
+      return res.status(500).json({ error: "Failed to persist state." });
+    }
+    return res.json({
+      ok: true,
+      autosave: autosaveEnabled,
+      pending: pendingPersist,
+      saving: isSaving,
+    });
+  });
 });
 
 app.get("/logs", (req, res) => {
