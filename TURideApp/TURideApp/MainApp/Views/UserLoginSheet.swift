@@ -19,40 +19,80 @@ struct UserLoginSheet : View {
 
     var body : some View {
         
-        Spacer()
 
         HStack{
             Text("Welcome Back!")
-                .padding()
+                .padding(.top, 150)
+                .font(.largeTitle)
+                .bold()
+                .padding(.bottom, 50)
         }
-
+        
         VStack{
             if userManager.currentUser.success {
                 Text("success")
             }
-            TextField("TU ID: ", text: $TUid)
-                .padding()
+            HStack{
+                Text("TOWSON ID: ")
+                    .padding(10)
+                TextField("", text: $TUid)
+                    .frame(height: 5)
+                    .padding()
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .stroke(Color.gray, lineWidth: 1)
+                    )
+                    .padding(.trailing, 10)
 
-            SecureField("Password: ", text: $password)
-                .padding()
+            }
+            .padding(.vertical, 2)
+            
+            HStack{
+                Text("PASSWORD: ")
+                    .padding(10)
+
+                SecureField("", text: $password)
+                    .frame(height: 5)
+                    .padding()
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .stroke(Color.gray, lineWidth: 1)
+                    )
+                    .padding(.trailing, 10)
+
+            }
+
 
             HStack{
+                
                 Button{
-                    attemptingLogin.toggle()
+                    Task {
+                        let success = await userManager.attemptLogin(tuId: TUid, password: password)
+                        if success {
+                            isLoggedIn = true
+                        } else {
+                            // will put an error message here
+                        }
+                    }
                 } label: {
                     Text("Login")
+                        .bold()
+                        .font(.headline)
+                        .foregroundColor(.black)
+                        .padding(15)
+                        .frame(maxWidth: .infinity)
+                        .background(Color.tuGold)
+                        .cornerRadius(9)
+                        
                 }
+                .padding(20)
+                .buttonStyle(.plain)
                 
             }
 
             .onChange(of: attemptingLogin) { _, newValue in
                 guard newValue == true else { return }
-                Task {
-                    let success = await userManager.attemptLogin(tuId: TUid, password: password)
-                    if success {
-                        isLoggedIn = true
-                    }
-                }
+                
             }
         }
         Spacer()
