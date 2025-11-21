@@ -33,10 +33,10 @@ struct ContentView: View {
         
         NavigationStack{
             if devMode {
-                mainView().environmentObject(userManager)
+                MainView().environmentObject(userManager)
             } else {
                 if isLoggedIn{
-                    mainView()
+                    MainView()
                         .environmentObject(userManager)
                 } else {
                     LoginView(isLoggedIn: $isLoggedIn)
@@ -46,7 +46,7 @@ struct ContentView: View {
         }
     }
 }
-
+/* moved to its own file
 struct mainView : View{
     
     @EnvironmentObject var userManager: UserManager
@@ -54,14 +54,43 @@ struct mainView : View{
     
     var body: some View{
         
-        VStack(spacing: 25){
-            HeaderContainer(shareMode: $shareMode).environmentObject(userManager)
-            MapRoot().onAppear(){
-                userManager.pullUsers()
+        TabView{
+            
+            // first tab - Map and Home View
+            VStack(spacing: 25){
+                HeaderContainer(shareMode: $shareMode).environmentObject(userManager)
+                MapRoot().onAppear(){
+                    userManager.pullUsers()
+                }
             }
+            .tabItem{
+                Image(systemName: "map.fill")
+                Text("Home")
+            }
+            
+            // 2nd tab - Events page
+            EventsView()
+                .tabItem {
+                    Image(systemName: "calendar")
+                    Text("Events")
+                }
+            
+            // 3rd tab - Chat
+            ChatView()
+                .tabItem{
+                    Image(systemName: "bubble.left.and.bubble.right")
+                    Text("Chat")
+                }
+            
+            // 4th tab - User account
+            AccountView()
+                .tabItem{
+                    Image(systemName: "person.circle")
+                    Text("Account")
+                }
         }
     }
-}
+}*/
 
 struct HeaderContainer: View {
     
