@@ -10,11 +10,10 @@ import SwiftUI
 @main
 struct TURideAppApp: App {
     @StateObject private var userManager = UserManager()
+    
     var body: some Scene {
         WindowGroup {
-            //ContentView().preferredColorScheme(.dark)
-            LoginView(isLoggedIn: .constant(false)).preferredColorScheme(.dark)
-                .environmentObject(userManager)
+            ContentView().preferredColorScheme(.dark)
         }
     }
 }

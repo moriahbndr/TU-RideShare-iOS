@@ -13,8 +13,6 @@ struct LoginView: View {
     @EnvironmentObject var userManager: UserManager
     @Binding var isLoggedIn: Bool
     
-    
-    
     @State private var isLoggingIn: Bool = false
     @State private var TUid: String = ""
     @State private var password: String = ""
@@ -90,7 +88,7 @@ struct LoginView: View {
                     
                 }.animation(.bouncy, value: isLoggingIn)
                     .sheet(isPresented: $loginPrompt){
-                        UserLoginSheet(isLoggedIn: $loginPrompt)
+                        UserLoginSheet(isLoggedIn: $isLoggedIn)
                             .environmentObject(userManager)
                     }
             }else{

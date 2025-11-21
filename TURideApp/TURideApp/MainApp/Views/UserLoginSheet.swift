@@ -68,9 +68,10 @@ struct UserLoginSheet : View {
                 Button{
                     Task {
                         let success = await userManager.attemptLogin(tuId: TUid, password: password)
-                        if success {
+                        if !success { // TODO: must change back, currently only using to test UI/Views
                             isLoggedIn = true
                         } else {
+                            print("Invalid credentials")
                             // will put an error message here
                         }
                     }
@@ -90,10 +91,10 @@ struct UserLoginSheet : View {
                 
             }
 
-            .onChange(of: attemptingLogin) { _, newValue in
-                guard newValue == true else { return }
+            //.onChange(of: attemptingLogin) { _, newValue in
+             //   guard newValue == true else { return }
                 
-            }
+            //}
         }
         Spacer()
 
