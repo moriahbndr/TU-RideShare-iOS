@@ -250,6 +250,7 @@ const coerceUser = (raw) => {
     },
     profileImage:
       typeof raw?.profileImage === "string" ? raw.profileImage : null,
+    userType: raw?.userType || "RIDER"
   };
 };
 
@@ -266,12 +267,14 @@ const loadPersistentState = () => {
       data.users.forEach((entry) => {
         const user = coerceUser(entry);
         if (user) {
+          user.userType = user.userType || "RIDER";
           users.set(user.id, user);
         }
       });
       if (users.size === 0) {
         seedUsers().forEach(([id, user]) => users.set(id, user));
       }
+      markDirty();
     }
     if (Array.isArray(data.validations)) {
       validations.clear();
@@ -476,6 +479,7 @@ app.post("/users", (req, res) => {
     verified: Boolean(body.verified),
     location: safeLocation,
     profileImage: body.profileImage ? String(body.profileImage) : null,
+    userType: body.userType || "RIDER"
   };
 
   users.set(id, newUser);

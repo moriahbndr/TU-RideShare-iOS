@@ -15,13 +15,17 @@ struct MainView : View{
     var body: some View{
         
         TabView{
-            
             // first tab - Map and Home View
             VStack(spacing: 25){
                 HeaderContainer(shareMode: $shareMode).environmentObject(userManager)
-                MapRoot().onAppear(){
-                    userManager.pullUsers()
-                }
+                
+                //ScrollView{
+                   
+                    MapRoot().onAppear(){
+                        userManager.pullUsers()
+                    }
+                //}
+               
             }
             .tabItem{
                 Image(systemName: "map.fill")

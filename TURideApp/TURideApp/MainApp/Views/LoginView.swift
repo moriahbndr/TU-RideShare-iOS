@@ -33,13 +33,11 @@ struct LoginView: View {
                         Text("Ride")
                             .font(.largeTitle)
                             .bold()
-                            .foregroundColor(.yellow)
+                            .foregroundColor(.tuGold)
                         
                         Text("Share")
                             .font(.largeTitle)
                             .bold()
-                            
-                        
                     }
                     if isLoggingIn{
                         /*VStack{

@@ -11,16 +11,23 @@
 import SwiftUI
 import CoreLocation
 import Combine
+ 
+enum AccountType: String, Codable {
+    case DRIVER
+    case RIDER
+    case BOTH
+}
 
 struct User: Identifiable, Codable {
-     let id: Int                // server sends numbers
-     let fName: String
-     let lName: String
-     let tuId: String
-     let password: String?      // optional because some responses omit it
-     var isSharing: Bool
-     var verified: Bool
-     var location: Coordinate
+    let id: Int                // server sends numbers
+    let fName: String
+    let lName: String
+    let tuId: String
+    let password: String?      // optional because some responses omit it
+    var isSharing: Bool
+    var verified: Bool
+    var location: Coordinate
+    var userType: AccountType
  }
 
  struct Coordinate: Codable {

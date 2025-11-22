@@ -16,21 +16,6 @@ struct ContentView: View {
     
     
     var body: some View {
-        
-        /*NavigationStack{
-            if !devMode {
-                if userManager.currentUser.success && userManager.currentUser.user != nil {
-                    mainView().environmentObject(userManager)
-                }else{
-                    LoginView(isLoggedIn: $isLoggedIn).environmentObject(userManager)
-                    
-                }
-            }else{
-                mainView().environmentObject(userManager)
-            }
-                
-        }*/
-        
         NavigationStack{
             if devMode {
                 MainView().environmentObject(userManager)
@@ -46,52 +31,8 @@ struct ContentView: View {
         }
     }
 }
-/* moved to its own file
-struct mainView : View{
-    
-    @EnvironmentObject var userManager: UserManager
-    @State var shareMode: Bool = false
-    
-    var body: some View{
-        
-        TabView{
-            
-            // first tab - Map and Home View
-            VStack(spacing: 25){
-                HeaderContainer(shareMode: $shareMode).environmentObject(userManager)
-                MapRoot().onAppear(){
-                    userManager.pullUsers()
-                }
-            }
-            .tabItem{
-                Image(systemName: "map.fill")
-                Text("Home")
-            }
-            
-            // 2nd tab - Events page
-            EventsView()
-                .tabItem {
-                    Image(systemName: "calendar")
-                    Text("Events")
-                }
-            
-            // 3rd tab - Chat
-            ChatView()
-                .tabItem{
-                    Image(systemName: "bubble.left.and.bubble.right")
-                    Text("Chat")
-                }
-            
-            // 4th tab - User account
-            AccountView()
-                .tabItem{
-                    Image(systemName: "person.circle")
-                    Text("Account")
-                }
-        }
-    }
-}*/
 
+// TODO: headerContainer should change depending on if the user is a driver OR rider
 struct HeaderContainer: View {
     
     @Binding var shareMode: Bool
@@ -141,15 +82,13 @@ struct TitleAndModeSelector: View {
 }
 
 struct RiderInfo: View {
-    
-   
     @EnvironmentObject var userManager: UserManager
     
     var body: some View{
         HStack{
             if userManager.isLookingForRides{
                 VStack{
-                    ProgressView("finding Towson students")
+                    ProgressView("searching for current ride requests")
                     Button{
                         userManager.isLookingForRides.toggle()
                     } label: {
@@ -157,7 +96,7 @@ struct RiderInfo: View {
                     }.buttonStyle(.borderedProminent)
                 }
             }else{
-                Button{
+                Button{ // TODO: make this button appear only if user has a driver account / driver mode on
                     userManager.isLookingForRides.toggle()
                 } label: {
                     Text("Start Ride Sharing")
@@ -166,6 +105,15 @@ struct RiderInfo: View {
         }
     }
 }
+
+// Moriah Bender added struct
+struct DriverInfo: View {
+    var body : some View {
+        
+    }
+}
+
+// TODO: for drivers only
 struct RegionInfo: View {
     // Number of riders in region (demo value)
     var numOfRider: Int = 12
@@ -189,11 +137,14 @@ struct RegionInfo: View {
                 Image(systemName: "person.3.fill")
                     .imageScale(.large)
                 Text("\(numOfRider)").font(.title).bold()
+                
+                // TODO: if(user == driver)
                 Text("riders near you").font(.caption)
+                // TODO: if(user == rider){ "drivers near you"}
             }
             
             
-            
+            // TODO: show for riders only
             VStack(alignment: .center) {
                 Image(systemName: "clock.fill")
                     .imageScale(.large)
@@ -203,7 +154,7 @@ struct RegionInfo: View {
             }
             
             
-            
+            // TODO: show for Riders only
             VStack(alignment: .center) {
                 Image(systemName: "dollarsign.circle.fill")
                     .imageScale(.large)

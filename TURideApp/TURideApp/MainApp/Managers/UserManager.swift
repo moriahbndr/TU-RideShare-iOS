@@ -176,7 +176,8 @@ class UserManager: ObservableObject {
           password: String,
           isSharing: Bool = false,
           verified: Bool = false,
-          location: Coordinate
+          location: Coordinate,
+          userType: AccountType = .RIDER // all accounts start off as a rider
       ) async {
           error = nil
           isLoading = true
@@ -192,7 +193,8 @@ class UserManager: ObservableObject {
                   password: password,
                   isSharing: isSharing,
                   verified: verified,
-                  location: location
+                  location: location,
+                  userType: userType
               )
 
               guard let url = URL(string: "\(address)/users") else {
@@ -241,6 +243,7 @@ class UserManager: ObservableObject {
                         
                         Text("\(user.fullname) tuId: \(user.tuId)")
                         Text("password: \(user.password!)")
+                        Text("account Type: \(user.userType)")
                         Button{
                             Task {
                                 await userManager.attemptLogin(tuId: user.tuId, password: user.password!)
