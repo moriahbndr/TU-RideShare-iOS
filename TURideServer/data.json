@@ -13,7 +13,8 @@
         "latitude": 39.35130763583067,
         "longitude": -76.50029501335624
       },
-      "profileImage": "https://example.com/avatars/ada.png"
+      "profileImage": "https://example.com/avatars/ada.png",
+      "userType": "RIDER"
     },
     {
       "id": 2,
@@ -27,7 +28,8 @@
         "latitude": 39.30321143784184,
         "longitude": -76.57017563754037
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 3,
@@ -41,7 +43,8 @@
         "latitude": 39.325445869548545,
         "longitude": -76.61397316037521
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 4,
@@ -55,7 +58,8 @@
         "latitude": 39.29663395967235,
         "longitude": -76.56866839412199
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 5,
@@ -69,7 +73,8 @@
         "latitude": 39.35873915999799,
         "longitude": -76.49424704413771
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 6,
@@ -83,7 +88,8 @@
         "latitude": 39.2081063709977,
         "longitude": -76.6217734876721
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 7,
@@ -97,7 +103,8 @@
         "latitude": 39.36848284569858,
         "longitude": -76.70053248899121
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 8,
@@ -111,7 +118,8 @@
         "latitude": 39.32365059369407,
         "longitude": -76.67904094846824
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 9,
@@ -125,7 +133,8 @@
         "latitude": 39.21197811527304,
         "longitude": -76.45576955877388
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 10,
@@ -139,7 +148,8 @@
         "latitude": 39.203680393252746,
         "longitude": -76.61738303666519
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 11,
@@ -153,7 +163,8 @@
         "latitude": 39.33913398827304,
         "longitude": -76.56492063495513
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 12,
@@ -167,7 +178,8 @@
         "latitude": 39.30125250468013,
         "longitude": -76.71135162966368
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 13,
@@ -181,7 +193,8 @@
         "latitude": 39.30377106428073,
         "longitude": -76.67317630131724
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 14,
@@ -195,7 +208,8 @@
         "latitude": 39.2,
         "longitude": -76.74723843246443
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 15,
@@ -209,7 +223,8 @@
         "latitude": 39.345628344599945,
         "longitude": -76.66586235267313
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 16,
@@ -223,7 +238,8 @@
         "latitude": 39.3471251446892,
         "longitude": -76.71545021105025
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 17,
@@ -237,7 +253,8 @@
         "latitude": 39.240853391285995,
         "longitude": -76.57311891377066
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 18,
@@ -251,7 +268,8 @@
         "latitude": 39.26623596569921,
         "longitude": -76.63345310641311
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 19,
@@ -265,7 +283,8 @@
         "latitude": 39.36654471551606,
         "longitude": -76.64935194286014
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 20,
@@ -279,7 +298,8 @@
         "latitude": 39.365848728054075,
         "longitude": -76.71980074833264
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 21,
@@ -293,7 +313,8 @@
         "latitude": 39.28118369634391,
         "longitude": -76.58042515900486
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 22,
@@ -307,7 +328,8 @@
         "latitude": 39.27707350554205,
         "longitude": -76.73308629025698
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 23,
@@ -321,7 +343,8 @@
         "latitude": 39.28259217895486,
         "longitude": -76.63776641993996
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 24,
@@ -335,7 +358,8 @@
         "latitude": 39.36616058508775,
         "longitude": -76.5879488127339
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 25,
@@ -349,7 +373,8 @@
         "latitude": 39.26798026252408,
         "longitude": -76.69915608364221
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 26,
@@ -363,7 +388,8 @@
         "latitude": 39.238522442285145,
         "longitude": -76.5777409025444
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 27,
@@ -377,7 +403,8 @@
         "latitude": 39.364160770984284,
         "longitude": -76.5157722563949
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 28,
@@ -391,7 +418,8 @@
         "latitude": 39.204874703033106,
         "longitude": -76.72301235774695
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 29,
@@ -405,7 +433,8 @@
         "latitude": 39.365266165218216,
         "longitude": -76.5089628157333
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 30,
@@ -419,7 +448,8 @@
         "latitude": 39.32320979774409,
         "longitude": -76.67081966452683
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 31,
@@ -433,7 +463,8 @@
         "latitude": 39.218146079487624,
         "longitude": -76.6886818414574
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 32,
@@ -447,7 +478,8 @@
         "latitude": 39.33790666338583,
         "longitude": -76.59746912781142
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 33,
@@ -461,7 +493,8 @@
         "latitude": 39.2676459660474,
         "longitude": -76.57802486850625
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 34,
@@ -475,7 +508,8 @@
         "latitude": 39.298684361535344,
         "longitude": -76.67578618900978
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 35,
@@ -489,7 +523,8 @@
         "latitude": 39.30229352837823,
         "longitude": -76.45065052019072
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 36,
@@ -503,7 +538,8 @@
         "latitude": 39.30746441773077,
         "longitude": -76.57265139272182
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 37,
@@ -517,7 +553,8 @@
         "latitude": 39.20613180190735,
         "longitude": -76.70572907277658
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 38,
@@ -531,7 +568,8 @@
         "latitude": 39.25566275538785,
         "longitude": -76.57838329140702
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 39,
@@ -545,7 +583,8 @@
         "latitude": 39.34922143254909,
         "longitude": -76.62484644169608
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 40,
@@ -559,7 +598,8 @@
         "latitude": 39.36081544346906,
         "longitude": -76.70482843012734
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 41,
@@ -573,7 +613,8 @@
         "latitude": 39.31565462822594,
         "longitude": -76.5953103381675
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 42,
@@ -587,7 +628,8 @@
         "latitude": 39.28814603650837,
         "longitude": -76.48287888148725
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 43,
@@ -601,7 +643,8 @@
         "latitude": 39.26282131639504,
         "longitude": -76.66287693208842
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 44,
@@ -615,7 +658,8 @@
         "latitude": 39.26088355095737,
         "longitude": -76.57146774753062
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 45,
@@ -629,7 +673,8 @@
         "latitude": 39.36850586148898,
         "longitude": -76.69980782002544
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 46,
@@ -643,7 +688,8 @@
         "latitude": 39.202785842644744,
         "longitude": -76.70248008359381
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 47,
@@ -657,7 +703,8 @@
         "latitude": 39.370293892316276,
         "longitude": -76.67767432528993
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 48,
@@ -671,7 +718,8 @@
         "latitude": 39.24400947007188,
         "longitude": -76.62187232224173
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 49,
@@ -685,7 +733,8 @@
         "latitude": 39.22772407963488,
         "longitude": -76.56119465929437
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 50,
@@ -699,7 +748,8 @@
         "latitude": 39.24890926524539,
         "longitude": -76.6350073204521
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 51,
@@ -713,7 +763,8 @@
         "latitude": 39.2284601124359,
         "longitude": -76.65716936826055
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 52,
@@ -727,7 +778,8 @@
         "latitude": 39.27951055359774,
         "longitude": -76.7332844288508
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 53,
@@ -741,7 +793,8 @@
         "latitude": 39.35431227139779,
         "longitude": -76.63012716150303
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 54,
@@ -755,7 +808,8 @@
         "latitude": 39.20791281215321,
         "longitude": -76.6394976949086
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 55,
@@ -769,7 +823,8 @@
         "latitude": 39.35779652303695,
         "longitude": -76.69885621273806
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 56,
@@ -783,7 +838,8 @@
         "latitude": 39.24009504120791,
         "longitude": -76.70151656971453
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 57,
@@ -797,7 +853,8 @@
         "latitude": 39.258069881203966,
         "longitude": -76.67638898812578
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 58,
@@ -811,7 +868,8 @@
         "latitude": 39.36358664525757,
         "longitude": -76.74571976704256
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 59,
@@ -825,7 +883,8 @@
         "latitude": 39.351428618555786,
         "longitude": -76.6320185424222
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 60,
@@ -839,7 +898,8 @@
         "latitude": 39.3374101414534,
         "longitude": -76.53322224060356
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 61,
@@ -853,7 +913,8 @@
         "latitude": 39.366460777871225,
         "longitude": -76.65358772068984
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 62,
@@ -867,7 +928,8 @@
         "latitude": 39.24085142603734,
         "longitude": -76.73076741557
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 63,
@@ -881,7 +943,8 @@
         "latitude": 39.21510582841152,
         "longitude": -76.63655717331797
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 64,
@@ -895,7 +958,8 @@
         "latitude": 39.30528555368939,
         "longitude": -76.46717922488243
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 65,
@@ -909,7 +973,8 @@
         "latitude": 39.21454947106253,
         "longitude": -76.6101646648261
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 66,
@@ -923,7 +988,8 @@
         "latitude": 39.34698262973002,
         "longitude": -76.59107977818329
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 67,
@@ -937,7 +1003,8 @@
         "latitude": 39.24006697526291,
         "longitude": -76.64558727030479
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 68,
@@ -951,7 +1018,8 @@
         "latitude": 39.338749156812796,
         "longitude": -76.49306683432633
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 69,
@@ -965,7 +1033,8 @@
         "latitude": 39.34562504477197,
         "longitude": -76.64109858983187
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 70,
@@ -979,7 +1048,8 @@
         "latitude": 39.3746038932331,
         "longitude": -76.53243240488452
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 71,
@@ -993,7 +1063,8 @@
         "latitude": 39.23547449543132,
         "longitude": -76.74524283310654
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 72,
@@ -1007,7 +1078,8 @@
         "latitude": 39.20030830620884,
         "longitude": -76.6560221887369
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 73,
@@ -1021,7 +1093,8 @@
         "latitude": 39.285917287358515,
         "longitude": -76.51394213717539
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 74,
@@ -1035,7 +1108,8 @@
         "latitude": 39.23893919735563,
         "longitude": -76.47878377365967
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 75,
@@ -1049,7 +1123,8 @@
         "latitude": 39.3720510811499,
         "longitude": -76.66311187080831
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 76,
@@ -1063,7 +1138,8 @@
         "latitude": 39.2,
         "longitude": -76.73713461435628
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 77,
@@ -1077,7 +1153,8 @@
         "latitude": 39.35752442560251,
         "longitude": -76.45
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 78,
@@ -1091,7 +1168,8 @@
         "latitude": 39.29574789115058,
         "longitude": -76.74410867133655
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 79,
@@ -1105,7 +1183,8 @@
         "latitude": 39.24224954853273,
         "longitude": -76.63864575254625
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 80,
@@ -1119,7 +1198,8 @@
         "latitude": 39.3096204901495,
         "longitude": -76.72413038490676
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 81,
@@ -1133,7 +1213,8 @@
         "latitude": 39.305726251511516,
         "longitude": -76.57631117301298
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 82,
@@ -1147,7 +1228,8 @@
         "latitude": 39.28954924077728,
         "longitude": -76.59672784756145
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 83,
@@ -1161,7 +1243,8 @@
         "latitude": 39.32320536736459,
         "longitude": -76.56571999623417
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 84,
@@ -1175,7 +1258,8 @@
         "latitude": 39.365784619379276,
         "longitude": -76.52439461326729
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 85,
@@ -1189,7 +1273,8 @@
         "latitude": 39.2,
         "longitude": -76.54041055895117
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 86,
@@ -1203,7 +1288,8 @@
         "latitude": 39.368812885842885,
         "longitude": -76.63335553655656
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 87,
@@ -1217,7 +1303,8 @@
         "latitude": 39.2183816783235,
         "longitude": -76.6074168143405
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 88,
@@ -1231,7 +1318,8 @@
         "latitude": 39.25863619465748,
         "longitude": -76.6862554234938
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 89,
@@ -1245,7 +1333,8 @@
         "latitude": 39.21813898124791,
         "longitude": -76.63493494676402
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 90,
@@ -1259,7 +1348,8 @@
         "latitude": 39.34744945120488,
         "longitude": -76.53104613193078
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 91,
@@ -1273,7 +1363,8 @@
         "latitude": 39.309272126154355,
         "longitude": -76.7408194209111
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 92,
@@ -1287,7 +1378,8 @@
         "latitude": 39.365450796292784,
         "longitude": -76.65551841143022
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 93,
@@ -1301,7 +1393,8 @@
         "latitude": 39.37245320681801,
         "longitude": -76.47927326042249
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 94,
@@ -1315,7 +1408,8 @@
         "latitude": 39.24797379841893,
         "longitude": -76.69935292836331
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 95,
@@ -1329,7 +1423,8 @@
         "latitude": 39.20357137772175,
         "longitude": -76.70238527946638
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 96,
@@ -1343,7 +1438,8 @@
         "latitude": 39.228401765112395,
         "longitude": -76.63344169498322
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 97,
@@ -1357,7 +1453,8 @@
         "latitude": 39.31555741648139,
         "longitude": -76.46539576871072
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 98,
@@ -1371,7 +1468,8 @@
         "latitude": 39.30204697362469,
         "longitude": -76.61815095317621
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 99,
@@ -1385,7 +1483,8 @@
         "latitude": 39.206874112918825,
         "longitude": -76.46434175603189
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 100,
@@ -1399,7 +1498,8 @@
         "latitude": 39.323862602023326,
         "longitude": -76.47323545122413
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 101,
@@ -1413,7 +1513,8 @@
         "latitude": 39.2880780919526,
         "longitude": -76.7479959057559
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 102,
@@ -1427,7 +1528,8 @@
         "latitude": 39.27771988013194,
         "longitude": -76.55217883107896
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 103,
@@ -1441,7 +1543,8 @@
         "latitude": 39.246267,
         "longitude": -76.631277
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 104,
@@ -1455,7 +1558,8 @@
         "latitude": 39.244157,
         "longitude": -76.576013
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 105,
@@ -1469,7 +1573,8 @@
         "latitude": 39.239026,
         "longitude": -76.688527
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 106,
@@ -1483,7 +1588,8 @@
         "latitude": 39.202649,
         "longitude": -76.469974
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 107,
@@ -1497,7 +1603,8 @@
         "latitude": 39.249233,
         "longitude": -76.691491
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 108,
@@ -1511,7 +1618,8 @@
         "latitude": 39.231373,
         "longitude": -76.558019
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 109,
@@ -1525,7 +1633,8 @@
         "latitude": 39.206738,
         "longitude": -76.697159
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 110,
@@ -1539,7 +1648,8 @@
         "latitude": 39.328529,
         "longitude": -76.715702
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 111,
@@ -1553,7 +1663,8 @@
         "latitude": 39.371173,
         "longitude": -76.506175
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 112,
@@ -1567,7 +1678,8 @@
         "latitude": 39.276024,
         "longitude": -76.673125
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 113,
@@ -1581,7 +1693,8 @@
         "latitude": 39.268453,
         "longitude": -76.554654
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 114,
@@ -1595,7 +1708,8 @@
         "latitude": 39.254256,
         "longitude": -76.585898
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 115,
@@ -1609,7 +1723,8 @@
         "latitude": 39.290321,
         "longitude": -76.468908
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 116,
@@ -1623,7 +1738,8 @@
         "latitude": 39.282966,
         "longitude": -76.542772
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 117,
@@ -1637,7 +1753,8 @@
         "latitude": 39.206481,
         "longitude": -76.672265
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 118,
@@ -1651,7 +1768,8 @@
         "latitude": 39.279147,
         "longitude": -76.612668
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 119,
@@ -1665,7 +1783,8 @@
         "latitude": 39.293623,
         "longitude": -76.727581
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 120,
@@ -1679,7 +1798,8 @@
         "latitude": 39.373833,
         "longitude": -76.525174
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 121,
@@ -1693,7 +1813,8 @@
         "latitude": 39.225712,
         "longitude": -76.703099
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 122,
@@ -1707,7 +1828,8 @@
         "latitude": 39.256825,
         "longitude": -76.484623
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 123,
@@ -1721,7 +1843,8 @@
         "latitude": 39.208594,
         "longitude": -76.735222
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 124,
@@ -1735,7 +1858,8 @@
         "latitude": 39.349985,
         "longitude": -76.580607
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 125,
@@ -1749,7 +1873,8 @@
         "latitude": 39.204051,
         "longitude": -76.587677
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 126,
@@ -1763,7 +1888,8 @@
         "latitude": 39.22859,
         "longitude": -76.712784
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 127,
@@ -1777,7 +1903,8 @@
         "latitude": 39.296858,
         "longitude": -76.725561
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 128,
@@ -1791,7 +1918,8 @@
         "latitude": 39.283713,
         "longitude": -76.542259
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 129,
@@ -1805,7 +1933,8 @@
         "latitude": 39.202708,
         "longitude": -76.498497
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 130,
@@ -1819,7 +1948,8 @@
         "latitude": 39.208077,
         "longitude": -76.599647
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 131,
@@ -1833,7 +1963,8 @@
         "latitude": 39.201875,
         "longitude": -76.610973
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 132,
@@ -1847,7 +1978,8 @@
         "latitude": 39.292665,
         "longitude": -76.457287
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 133,
@@ -1861,7 +1993,8 @@
         "latitude": 39.365345,
         "longitude": -76.606756
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 134,
@@ -1875,7 +2008,8 @@
         "latitude": 39.379584,
         "longitude": -76.521981
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 135,
@@ -1889,7 +2023,8 @@
         "latitude": 39.379029,
         "longitude": -76.48946
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 136,
@@ -1903,7 +2038,8 @@
         "latitude": 39.276937,
         "longitude": -76.540923
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 137,
@@ -1917,7 +2053,8 @@
         "latitude": 39.229477,
         "longitude": -76.699143
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 138,
@@ -1931,7 +2068,8 @@
         "latitude": 39.272225,
         "longitude": -76.557167
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 139,
@@ -1945,7 +2083,8 @@
         "latitude": 39.363364,
         "longitude": -76.521646
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 140,
@@ -1959,7 +2098,8 @@
         "latitude": 39.358242,
         "longitude": -76.703541
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 141,
@@ -1973,7 +2113,8 @@
         "latitude": 39.265678,
         "longitude": -76.633307
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 142,
@@ -1987,7 +2128,8 @@
         "latitude": 39.207745,
         "longitude": -76.574419
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 143,
@@ -2001,7 +2143,8 @@
         "latitude": 39.203552,
         "longitude": -76.552375
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 144,
@@ -2015,7 +2158,8 @@
         "latitude": 39.238079,
         "longitude": -76.523754
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 145,
@@ -2029,7 +2173,8 @@
         "latitude": 39.274308,
         "longitude": -76.606613
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 146,
@@ -2043,7 +2188,8 @@
         "latitude": 39.218387,
         "longitude": -76.740581
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 147,
@@ -2057,7 +2203,8 @@
         "latitude": 39.209838,
         "longitude": -76.461347
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 148,
@@ -2071,7 +2218,8 @@
         "latitude": 39.333927,
         "longitude": -76.687863
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 149,
@@ -2085,7 +2233,8 @@
         "latitude": 39.292446,
         "longitude": -76.467078
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 150,
@@ -2099,7 +2248,8 @@
         "latitude": 39.283948,
         "longitude": -76.587509
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 151,
@@ -2113,7 +2263,8 @@
         "latitude": 39.28985,
         "longitude": -76.737477
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 152,
@@ -2127,7 +2278,8 @@
         "latitude": 39.312756,
         "longitude": -76.663131
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 153,
@@ -2141,7 +2293,8 @@
         "latitude": 39.299036,
         "longitude": -76.550227
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 154,
@@ -2155,7 +2308,8 @@
         "latitude": 39.314294,
         "longitude": -76.514503
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 155,
@@ -2169,7 +2323,8 @@
         "latitude": 39.230288,
         "longitude": -76.597621
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 156,
@@ -2183,7 +2338,8 @@
         "latitude": 39.340304,
         "longitude": -76.686178
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 157,
@@ -2197,7 +2353,8 @@
         "latitude": 39.327331,
         "longitude": -76.487298
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 158,
@@ -2211,7 +2368,8 @@
         "latitude": 39.360791,
         "longitude": -76.450429
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 159,
@@ -2225,7 +2383,8 @@
         "latitude": 39.238694,
         "longitude": -76.662569
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 160,
@@ -2239,7 +2398,8 @@
         "latitude": 39.318448,
         "longitude": -76.639423
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 161,
@@ -2253,7 +2413,8 @@
         "latitude": 39.346705,
         "longitude": -76.494055
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 162,
@@ -2267,7 +2428,8 @@
         "latitude": 39.264472,
         "longitude": -76.630856
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 163,
@@ -2281,7 +2443,8 @@
         "latitude": 39.279991,
         "longitude": -76.643315
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 164,
@@ -2295,7 +2458,8 @@
         "latitude": 39.20891,
         "longitude": -76.748252
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 165,
@@ -2309,7 +2473,8 @@
         "latitude": 39.347889,
         "longitude": -76.664276
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 166,
@@ -2323,7 +2488,8 @@
         "latitude": 39.245205,
         "longitude": -76.708114
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 167,
@@ -2337,7 +2503,8 @@
         "latitude": 39.281896,
         "longitude": -76.737098
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 168,
@@ -2351,7 +2518,8 @@
         "latitude": 39.248177,
         "longitude": -76.728323
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 169,
@@ -2365,7 +2533,8 @@
         "latitude": 39.36663,
         "longitude": -76.526612
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 170,
@@ -2379,7 +2548,8 @@
         "latitude": 39.32914,
         "longitude": -76.590923
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 171,
@@ -2393,7 +2563,8 @@
         "latitude": 39.300841,
         "longitude": -76.489068
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 172,
@@ -2407,7 +2578,8 @@
         "latitude": 39.279729,
         "longitude": -76.684546
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 173,
@@ -2421,7 +2593,8 @@
         "latitude": 39.318941,
         "longitude": -76.555822
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 174,
@@ -2435,7 +2608,8 @@
         "latitude": 39.347039,
         "longitude": -76.568118
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 175,
@@ -2449,7 +2623,8 @@
         "latitude": 39.359251,
         "longitude": -76.684212
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 176,
@@ -2463,7 +2638,8 @@
         "latitude": 39.247713,
         "longitude": -76.486784
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 177,
@@ -2477,7 +2653,8 @@
         "latitude": 39.326236,
         "longitude": -76.499643
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 178,
@@ -2491,7 +2668,8 @@
         "latitude": 39.332443,
         "longitude": -76.680289
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 179,
@@ -2505,7 +2683,8 @@
         "latitude": 39.27582,
         "longitude": -76.547007
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 180,
@@ -2519,7 +2698,8 @@
         "latitude": 39.284433,
         "longitude": -76.598052
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 181,
@@ -2533,7 +2713,8 @@
         "latitude": 39.25957,
         "longitude": -76.681706
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 182,
@@ -2547,7 +2728,8 @@
         "latitude": 39.276901,
         "longitude": -76.703585
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 183,
@@ -2561,7 +2743,8 @@
         "latitude": 39.283905,
         "longitude": -76.534455
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 184,
@@ -2575,7 +2758,8 @@
         "latitude": 39.346035,
         "longitude": -76.456307
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 185,
@@ -2589,7 +2773,8 @@
         "latitude": 39.29174,
         "longitude": -76.731424
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 186,
@@ -2603,7 +2788,8 @@
         "latitude": 39.337759,
         "longitude": -76.464018
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 187,
@@ -2617,7 +2803,8 @@
         "latitude": 39.200217,
         "longitude": -76.71581
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 188,
@@ -2631,7 +2818,8 @@
         "latitude": 39.274917,
         "longitude": -76.676629
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 189,
@@ -2645,7 +2833,8 @@
         "latitude": 39.362105,
         "longitude": -76.662862
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 190,
@@ -2659,7 +2848,8 @@
         "latitude": 39.320944,
         "longitude": -76.704296
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 191,
@@ -2673,7 +2863,8 @@
         "latitude": 39.360954,
         "longitude": -76.462544
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 192,
@@ -2687,7 +2878,8 @@
         "latitude": 39.282132,
         "longitude": -76.571309
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 193,
@@ -2701,7 +2893,8 @@
         "latitude": 39.212259,
         "longitude": -76.684148
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 194,
@@ -2715,7 +2908,8 @@
         "latitude": 39.275367,
         "longitude": -76.708277
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 195,
@@ -2729,7 +2923,8 @@
         "latitude": 39.242541,
         "longitude": -76.458706
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 196,
@@ -2743,7 +2938,8 @@
         "latitude": 39.315133,
         "longitude": -76.468853
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 197,
@@ -2757,7 +2953,8 @@
         "latitude": 39.378468,
         "longitude": -76.737362
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 198,
@@ -2771,7 +2968,8 @@
         "latitude": 39.340074,
         "longitude": -76.656967
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 199,
@@ -2785,7 +2983,8 @@
         "latitude": 39.349981,
         "longitude": -76.456381
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 200,
@@ -2799,7 +2998,8 @@
         "latitude": 39.207719,
         "longitude": -76.577763
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 201,
@@ -2813,7 +3013,8 @@
         "latitude": 39.377311,
         "longitude": -76.49993
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 202,
@@ -2827,7 +3028,8 @@
         "latitude": 39.265358,
         "longitude": -76.570224
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 203,
@@ -2841,7 +3043,8 @@
         "latitude": 39.355261,
         "longitude": -76.721231
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 204,
@@ -2855,7 +3058,8 @@
         "latitude": 39.320466,
         "longitude": -76.732809
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 205,
@@ -2869,7 +3073,8 @@
         "latitude": 39.357,
         "longitude": -76.647141
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 206,
@@ -2883,7 +3088,8 @@
         "latitude": 39.206274,
         "longitude": -76.52244
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 207,
@@ -2897,7 +3103,8 @@
         "latitude": 39.258565,
         "longitude": -76.520381
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 208,
@@ -2911,7 +3118,8 @@
         "latitude": 39.272451,
         "longitude": -76.593121
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 209,
@@ -2925,7 +3133,8 @@
         "latitude": 39.230261,
         "longitude": -76.534076
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 210,
@@ -2939,7 +3148,8 @@
         "latitude": 39.32267,
         "longitude": -76.606522
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 211,
@@ -2953,7 +3163,8 @@
         "latitude": 39.226793,
         "longitude": -76.749715
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 212,
@@ -2967,7 +3178,8 @@
         "latitude": 39.344017,
         "longitude": -76.726928
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 213,
@@ -2981,7 +3193,8 @@
         "latitude": 39.347939,
         "longitude": -76.474915
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 214,
@@ -2995,7 +3208,8 @@
         "latitude": 39.376603,
         "longitude": -76.529782
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 215,
@@ -3009,7 +3223,8 @@
         "latitude": 39.321679,
         "longitude": -76.642704
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 216,
@@ -3023,7 +3238,8 @@
         "latitude": 39.251187,
         "longitude": -76.496174
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 217,
@@ -3037,7 +3253,8 @@
         "latitude": 39.311314,
         "longitude": -76.676076
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 218,
@@ -3051,7 +3268,8 @@
         "latitude": 39.236294,
         "longitude": -76.586771
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 219,
@@ -3065,7 +3283,8 @@
         "latitude": 39.28686,
         "longitude": -76.581848
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 220,
@@ -3079,7 +3298,8 @@
         "latitude": 39.360343,
         "longitude": -76.657623
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 221,
@@ -3093,7 +3313,8 @@
         "latitude": 39.213046,
         "longitude": -76.74813
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 222,
@@ -3107,7 +3328,8 @@
         "latitude": 39.251832,
         "longitude": -76.543803
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 223,
@@ -3121,7 +3343,8 @@
         "latitude": 39.357081,
         "longitude": -76.527312
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 224,
@@ -3135,7 +3358,8 @@
         "latitude": 39.310492,
         "longitude": -76.530167
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 225,
@@ -3149,7 +3373,8 @@
         "latitude": 39.24585,
         "longitude": -76.659985
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 226,
@@ -3163,7 +3388,8 @@
         "latitude": 39.346455,
         "longitude": -76.62944
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 227,
@@ -3177,7 +3403,8 @@
         "latitude": 39.324414,
         "longitude": -76.732519
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 228,
@@ -3191,7 +3418,8 @@
         "latitude": 39.290262,
         "longitude": -76.639632
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 229,
@@ -3205,7 +3433,8 @@
         "latitude": 39.36551,
         "longitude": -76.623789
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 230,
@@ -3219,7 +3448,8 @@
         "latitude": 39.221219,
         "longitude": -76.561357
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 231,
@@ -3233,7 +3463,8 @@
         "latitude": 39.28203,
         "longitude": -76.727163
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 232,
@@ -3247,7 +3478,8 @@
         "latitude": 39.319633,
         "longitude": -76.651606
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 233,
@@ -3261,7 +3493,8 @@
         "latitude": 39.268294,
         "longitude": -76.587051
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 234,
@@ -3275,7 +3508,8 @@
         "latitude": 39.229566,
         "longitude": -76.69189
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 235,
@@ -3289,7 +3523,8 @@
         "latitude": 39.21859,
         "longitude": -76.48443
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 236,
@@ -3303,7 +3538,8 @@
         "latitude": 39.370262,
         "longitude": -76.496964
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 237,
@@ -3317,7 +3553,8 @@
         "latitude": 39.217604,
         "longitude": -76.585142
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 238,
@@ -3331,7 +3568,8 @@
         "latitude": 39.357583,
         "longitude": -76.621525
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 239,
@@ -3345,7 +3583,8 @@
         "latitude": 39.310319,
         "longitude": -76.456662
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 240,
@@ -3359,7 +3598,8 @@
         "latitude": 39.29495,
         "longitude": -76.556962
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 241,
@@ -3373,7 +3613,8 @@
         "latitude": 39.320559,
         "longitude": -76.4908
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 242,
@@ -3387,7 +3628,8 @@
         "latitude": 39.262023,
         "longitude": -76.713394
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 243,
@@ -3401,7 +3643,8 @@
         "latitude": 39.267762,
         "longitude": -76.596752
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 244,
@@ -3415,7 +3658,8 @@
         "latitude": 39.233588,
         "longitude": -76.737226
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 245,
@@ -3429,7 +3673,8 @@
         "latitude": 39.257386,
         "longitude": -76.575974
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 246,
@@ -3443,7 +3688,8 @@
         "latitude": 39.272776,
         "longitude": -76.676907
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 247,
@@ -3457,7 +3703,8 @@
         "latitude": 39.369246,
         "longitude": -76.559846
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 248,
@@ -3471,7 +3718,8 @@
         "latitude": 39.324716,
         "longitude": -76.671875
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 249,
@@ -3485,7 +3733,8 @@
         "latitude": 39.26819,
         "longitude": -76.651734
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 250,
@@ -3499,7 +3748,8 @@
         "latitude": 39.291153,
         "longitude": -76.665615
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 251,
@@ -3513,7 +3763,8 @@
         "latitude": 39.315042,
         "longitude": -76.621023
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 252,
@@ -3527,7 +3778,8 @@
         "latitude": 39.345646,
         "longitude": -76.552719
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 253,
@@ -3541,7 +3793,8 @@
         "latitude": 39.309188,
         "longitude": -76.531844
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 254,
@@ -3555,7 +3808,8 @@
         "latitude": 39.326314,
         "longitude": -76.464068
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 255,
@@ -3569,7 +3823,8 @@
         "latitude": 39.375653,
         "longitude": -76.466229
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 256,
@@ -3583,7 +3838,8 @@
         "latitude": 39.355922,
         "longitude": -76.689702
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 257,
@@ -3597,7 +3853,8 @@
         "latitude": 39.269433,
         "longitude": -76.5095
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 258,
@@ -3611,7 +3868,8 @@
         "latitude": 39.309597,
         "longitude": -76.621625
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 259,
@@ -3625,7 +3883,8 @@
         "latitude": 39.231324,
         "longitude": -76.687303
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 260,
@@ -3639,7 +3898,8 @@
         "latitude": 39.319368,
         "longitude": -76.635925
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 261,
@@ -3653,7 +3913,8 @@
         "latitude": 39.206416,
         "longitude": -76.704831
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 262,
@@ -3667,7 +3928,8 @@
         "latitude": 39.378188,
         "longitude": -76.617603
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 263,
@@ -3681,7 +3943,8 @@
         "latitude": 39.360814,
         "longitude": -76.656974
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 264,
@@ -3695,7 +3958,8 @@
         "latitude": 39.354909,
         "longitude": -76.487216
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 265,
@@ -3709,7 +3973,8 @@
         "latitude": 39.33681,
         "longitude": -76.638712
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 266,
@@ -3723,7 +3988,8 @@
         "latitude": 39.282101,
         "longitude": -76.546347
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 267,
@@ -3737,7 +4003,8 @@
         "latitude": 39.209967,
         "longitude": -76.548764
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 268,
@@ -3751,7 +4018,8 @@
         "latitude": 39.35632,
         "longitude": -76.55769
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 269,
@@ -3765,7 +4033,8 @@
         "latitude": 39.210683,
         "longitude": -76.549001
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 270,
@@ -3779,7 +4048,8 @@
         "latitude": 39.239263,
         "longitude": -76.571953
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 271,
@@ -3793,7 +4063,8 @@
         "latitude": 39.331946,
         "longitude": -76.749033
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 272,
@@ -3807,7 +4078,8 @@
         "latitude": 39.318853,
         "longitude": -76.669169
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 273,
@@ -3821,7 +4093,8 @@
         "latitude": 39.228984,
         "longitude": -76.706314
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 274,
@@ -3835,7 +4108,8 @@
         "latitude": 39.312715,
         "longitude": -76.503121
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 275,
@@ -3849,7 +4123,8 @@
         "latitude": 39.217913,
         "longitude": -76.69304
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 276,
@@ -3863,7 +4138,8 @@
         "latitude": 39.332043,
         "longitude": -76.734052
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 277,
@@ -3877,7 +4153,8 @@
         "latitude": 39.218333,
         "longitude": -76.61598
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 278,
@@ -3891,7 +4168,8 @@
         "latitude": 39.351073,
         "longitude": -76.562041
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 279,
@@ -3905,7 +4183,8 @@
         "latitude": 39.212262,
         "longitude": -76.553615
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 280,
@@ -3919,7 +4198,8 @@
         "latitude": 39.251836,
         "longitude": -76.68037
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 281,
@@ -3933,7 +4213,8 @@
         "latitude": 39.229922,
         "longitude": -76.491842
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 282,
@@ -3947,7 +4228,8 @@
         "latitude": 39.278551,
         "longitude": -76.623453
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 283,
@@ -3961,7 +4243,8 @@
         "latitude": 39.327396,
         "longitude": -76.504054
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 284,
@@ -3975,7 +4258,8 @@
         "latitude": 39.262822,
         "longitude": -76.687227
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 285,
@@ -3989,7 +4273,8 @@
         "latitude": 39.206383,
         "longitude": -76.479551
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 286,
@@ -4003,7 +4288,8 @@
         "latitude": 39.357094,
         "longitude": -76.696431
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 287,
@@ -4017,7 +4303,8 @@
         "latitude": 39.24725,
         "longitude": -76.451282
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 288,
@@ -4031,7 +4318,8 @@
         "latitude": 39.242184,
         "longitude": -76.588734
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 289,
@@ -4045,7 +4333,8 @@
         "latitude": 39.306406,
         "longitude": -76.485539
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 290,
@@ -4059,7 +4348,8 @@
         "latitude": 39.238465,
         "longitude": -76.678788
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 291,
@@ -4073,7 +4363,8 @@
         "latitude": 39.28189,
         "longitude": -76.710904
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 292,
@@ -4087,7 +4378,8 @@
         "latitude": 39.338751,
         "longitude": -76.515753
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 293,
@@ -4101,7 +4393,8 @@
         "latitude": 39.305472,
         "longitude": -76.530757
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 294,
@@ -4115,7 +4408,8 @@
         "latitude": 39.229185,
         "longitude": -76.462519
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 295,
@@ -4129,7 +4423,8 @@
         "latitude": 39.303433,
         "longitude": -76.672093
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 296,
@@ -4143,7 +4438,8 @@
         "latitude": 39.22184,
         "longitude": -76.601896
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 297,
@@ -4157,7 +4453,8 @@
         "latitude": 39.326687,
         "longitude": -76.704675
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 298,
@@ -4171,7 +4468,8 @@
         "latitude": 39.329678,
         "longitude": -76.667546
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 299,
@@ -4185,7 +4483,8 @@
         "latitude": 39.209671,
         "longitude": -76.556351
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 300,
@@ -4199,7 +4498,8 @@
         "latitude": 39.353277,
         "longitude": -76.742216
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 301,
@@ -4213,7 +4513,8 @@
         "latitude": 39.238617,
         "longitude": -76.515321
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 302,
@@ -4227,7 +4528,8 @@
         "latitude": 39.314877,
         "longitude": -76.583936
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 303,
@@ -4241,7 +4543,8 @@
         "latitude": 39.212745,
         "longitude": -76.560579
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 304,
@@ -4255,7 +4558,8 @@
         "latitude": 39.212384,
         "longitude": -76.631563
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 305,
@@ -4269,7 +4573,8 @@
         "latitude": 39.373281,
         "longitude": -76.634689
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 306,
@@ -4283,7 +4588,8 @@
         "latitude": 39.23564,
         "longitude": -76.535672
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 307,
@@ -4297,7 +4603,8 @@
         "latitude": 39.358423,
         "longitude": -76.699266
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 308,
@@ -4311,7 +4618,8 @@
         "latitude": 39.215583,
         "longitude": -76.525773
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 309,
@@ -4325,7 +4633,8 @@
         "latitude": 39.325625,
         "longitude": -76.59468
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 310,
@@ -4339,7 +4648,8 @@
         "latitude": 39.239474,
         "longitude": -76.598456
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 311,
@@ -4353,7 +4663,8 @@
         "latitude": 39.244732,
         "longitude": -76.537907
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 312,
@@ -4367,7 +4678,8 @@
         "latitude": 39.325462,
         "longitude": -76.596505
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 313,
@@ -4381,7 +4693,8 @@
         "latitude": 39.316962,
         "longitude": -76.685875
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 314,
@@ -4395,7 +4708,8 @@
         "latitude": 39.363076,
         "longitude": -76.518717
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 315,
@@ -4409,7 +4723,8 @@
         "latitude": 39.324125,
         "longitude": -76.70976
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 316,
@@ -4423,7 +4738,8 @@
         "latitude": 39.298181,
         "longitude": -76.464693
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 317,
@@ -4437,7 +4753,8 @@
         "latitude": 39.265135,
         "longitude": -76.585897
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 318,
@@ -4451,7 +4768,8 @@
         "latitude": 39.362954,
         "longitude": -76.543667
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 319,
@@ -4465,7 +4783,8 @@
         "latitude": 39.209342,
         "longitude": -76.618683
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 320,
@@ -4479,7 +4798,8 @@
         "latitude": 39.250836,
         "longitude": -76.485748
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 321,
@@ -4493,7 +4813,8 @@
         "latitude": 39.223191,
         "longitude": -76.732032
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 322,
@@ -4507,7 +4828,8 @@
         "latitude": 39.257291,
         "longitude": -76.606253
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 323,
@@ -4521,7 +4843,8 @@
         "latitude": 39.266251,
         "longitude": -76.473887
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 324,
@@ -4535,7 +4858,8 @@
         "latitude": 39.302741,
         "longitude": -76.495837
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 325,
@@ -4549,7 +4873,8 @@
         "latitude": 39.206843,
         "longitude": -76.656306
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 326,
@@ -4563,7 +4888,8 @@
         "latitude": 39.324157,
         "longitude": -76.725368
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 327,
@@ -4577,7 +4903,8 @@
         "latitude": 39.351758,
         "longitude": -76.653465
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 328,
@@ -4591,7 +4918,8 @@
         "latitude": 39.233937,
         "longitude": -76.469504
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 329,
@@ -4605,7 +4933,8 @@
         "latitude": 39.350073,
         "longitude": -76.56606
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 330,
@@ -4619,7 +4948,8 @@
         "latitude": 39.378744,
         "longitude": -76.505873
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 331,
@@ -4633,7 +4963,8 @@
         "latitude": 39.352637,
         "longitude": -76.649349
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 332,
@@ -4647,7 +4978,8 @@
         "latitude": 39.222075,
         "longitude": -76.711728
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 333,
@@ -4661,7 +4993,8 @@
         "latitude": 39.34479,
         "longitude": -76.482765
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 334,
@@ -4675,7 +5008,8 @@
         "latitude": 39.243494,
         "longitude": -76.72229
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 335,
@@ -4689,7 +5023,8 @@
         "latitude": 39.224182,
         "longitude": -76.606779
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 336,
@@ -4703,7 +5038,8 @@
         "latitude": 39.324604,
         "longitude": -76.733692
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 337,
@@ -4717,7 +5053,8 @@
         "latitude": 39.304365,
         "longitude": -76.495478
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 338,
@@ -4731,7 +5068,8 @@
         "latitude": 39.283829,
         "longitude": -76.516632
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 339,
@@ -4745,7 +5083,8 @@
         "latitude": 39.337644,
         "longitude": -76.686284
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 340,
@@ -4759,7 +5098,8 @@
         "latitude": 39.298945,
         "longitude": -76.573183
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 341,
@@ -4773,7 +5113,8 @@
         "latitude": 39.28622,
         "longitude": -76.592817
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 342,
@@ -4787,7 +5128,8 @@
         "latitude": 39.348783,
         "longitude": -76.569242
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 343,
@@ -4801,7 +5143,8 @@
         "latitude": 39.217892,
         "longitude": -76.706006
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 344,
@@ -4815,7 +5158,8 @@
         "latitude": 39.349842,
         "longitude": -76.557655
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 345,
@@ -4829,7 +5173,8 @@
         "latitude": 39.289476,
         "longitude": -76.731198
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 346,
@@ -4843,7 +5188,8 @@
         "latitude": 39.348403,
         "longitude": -76.652737
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 347,
@@ -4857,7 +5203,8 @@
         "latitude": 39.375827,
         "longitude": -76.647192
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 348,
@@ -4871,7 +5218,8 @@
         "latitude": 39.373233,
         "longitude": -76.673687
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 349,
@@ -4885,7 +5233,8 @@
         "latitude": 39.201972,
         "longitude": -76.740519
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 350,
@@ -4899,7 +5248,8 @@
         "latitude": 39.274889,
         "longitude": -76.674817
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 351,
@@ -4913,7 +5263,8 @@
         "latitude": 39.223783,
         "longitude": -76.692892
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 352,
@@ -4927,7 +5278,8 @@
         "latitude": 39.230073,
         "longitude": -76.730438
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 353,
@@ -4941,7 +5293,8 @@
         "latitude": 39.309112,
         "longitude": -76.668171
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 354,
@@ -4955,7 +5308,8 @@
         "latitude": 39.357932,
         "longitude": -76.692754
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 355,
@@ -4969,7 +5323,8 @@
         "latitude": 39.278264,
         "longitude": -76.727022
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 356,
@@ -4983,7 +5338,8 @@
         "latitude": 39.248501,
         "longitude": -76.538772
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 357,
@@ -4997,7 +5353,8 @@
         "latitude": 39.316144,
         "longitude": -76.562691
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 358,
@@ -5011,7 +5368,8 @@
         "latitude": 39.364158,
         "longitude": -76.654222
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 359,
@@ -5025,7 +5383,8 @@
         "latitude": 39.326577,
         "longitude": -76.478867
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 360,
@@ -5039,7 +5398,8 @@
         "latitude": 39.298394,
         "longitude": -76.47502
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 361,
@@ -5053,7 +5413,8 @@
         "latitude": 39.305581,
         "longitude": -76.635091
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 362,
@@ -5067,7 +5428,8 @@
         "latitude": 39.338077,
         "longitude": -76.534677
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 363,
@@ -5081,7 +5443,8 @@
         "latitude": 39.214968,
         "longitude": -76.478371
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 364,
@@ -5095,7 +5458,8 @@
         "latitude": 39.318734,
         "longitude": -76.651436
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 365,
@@ -5109,7 +5473,8 @@
         "latitude": 39.284701,
         "longitude": -76.5978
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 366,
@@ -5123,7 +5488,8 @@
         "latitude": 39.252708,
         "longitude": -76.527876
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 367,
@@ -5137,7 +5503,8 @@
         "latitude": 39.358314,
         "longitude": -76.617282
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 368,
@@ -5151,7 +5518,8 @@
         "latitude": 39.370121,
         "longitude": -76.643548
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 369,
@@ -5165,7 +5533,8 @@
         "latitude": 39.278164,
         "longitude": -76.724397
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 370,
@@ -5179,7 +5548,8 @@
         "latitude": 39.309285,
         "longitude": -76.613043
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 371,
@@ -5193,7 +5563,8 @@
         "latitude": 39.214014,
         "longitude": -76.589812
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 372,
@@ -5207,7 +5578,8 @@
         "latitude": 39.212006,
         "longitude": -76.564955
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 373,
@@ -5221,7 +5593,8 @@
         "latitude": 39.267458,
         "longitude": -76.561436
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 374,
@@ -5235,7 +5608,8 @@
         "latitude": 39.291787,
         "longitude": -76.613082
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 375,
@@ -5249,7 +5623,8 @@
         "latitude": 39.320638,
         "longitude": -76.618135
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 376,
@@ -5263,7 +5638,8 @@
         "latitude": 39.258907,
         "longitude": -76.618538
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 377,
@@ -5277,7 +5653,8 @@
         "latitude": 39.28083,
         "longitude": -76.629234
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 378,
@@ -5291,7 +5668,8 @@
         "latitude": 39.275622,
         "longitude": -76.654307
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 379,
@@ -5305,7 +5683,8 @@
         "latitude": 39.216672,
         "longitude": -76.613036
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 380,
@@ -5319,7 +5698,8 @@
         "latitude": 39.258004,
         "longitude": -76.581523
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 381,
@@ -5333,7 +5713,8 @@
         "latitude": 39.367668,
         "longitude": -76.607921
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 382,
@@ -5347,7 +5728,8 @@
         "latitude": 39.232066,
         "longitude": -76.457287
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 383,
@@ -5361,7 +5743,8 @@
         "latitude": 39.301368,
         "longitude": -76.617173
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 384,
@@ -5375,7 +5758,8 @@
         "latitude": 39.346633,
         "longitude": -76.573715
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 385,
@@ -5389,7 +5773,8 @@
         "latitude": 39.30553,
         "longitude": -76.700213
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 386,
@@ -5403,7 +5788,8 @@
         "latitude": 39.26632,
         "longitude": -76.72495
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 387,
@@ -5417,7 +5803,8 @@
         "latitude": 39.271541,
         "longitude": -76.582501
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 388,
@@ -5431,7 +5818,8 @@
         "latitude": 39.280052,
         "longitude": -76.467398
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 389,
@@ -5445,7 +5833,8 @@
         "latitude": 39.283478,
         "longitude": -76.62346
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 390,
@@ -5459,7 +5848,8 @@
         "latitude": 39.298427,
         "longitude": -76.672007
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 391,
@@ -5473,7 +5863,8 @@
         "latitude": 39.248741,
         "longitude": -76.641818
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 392,
@@ -5487,7 +5878,8 @@
         "latitude": 39.358194,
         "longitude": -76.454368
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 393,
@@ -5501,7 +5893,8 @@
         "latitude": 39.234303,
         "longitude": -76.532875
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 394,
@@ -5515,7 +5908,8 @@
         "latitude": 39.363893,
         "longitude": -76.56807
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 395,
@@ -5529,7 +5923,8 @@
         "latitude": 39.340325,
         "longitude": -76.704139
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 396,
@@ -5543,7 +5938,8 @@
         "latitude": 39.365849,
         "longitude": -76.677173
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 397,
@@ -5557,7 +5953,8 @@
         "latitude": 39.304279,
         "longitude": -76.669716
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 398,
@@ -5571,7 +5968,8 @@
         "latitude": 39.303356,
         "longitude": -76.728388
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 399,
@@ -5585,7 +5983,8 @@
         "latitude": 39.298033,
         "longitude": -76.496667
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 400,
@@ -5599,7 +5998,8 @@
         "latitude": 39.252528,
         "longitude": -76.742657
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 401,
@@ -5613,7 +6013,8 @@
         "latitude": 39.207007,
         "longitude": -76.516998
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 402,
@@ -5627,7 +6028,8 @@
         "latitude": 39.250053,
         "longitude": -76.668555
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 403,
@@ -5641,7 +6043,8 @@
         "latitude": 39.239434,
         "longitude": -76.686811
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 404,
@@ -5655,7 +6058,8 @@
         "latitude": 39.279307,
         "longitude": -76.4547
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 405,
@@ -5669,7 +6073,8 @@
         "latitude": 39.354429,
         "longitude": -76.644677
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 406,
@@ -5683,7 +6088,8 @@
         "latitude": 39.279233,
         "longitude": -76.459341
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 407,
@@ -5697,7 +6103,8 @@
         "latitude": 39.255371,
         "longitude": -76.632598
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 408,
@@ -5711,7 +6118,8 @@
         "latitude": 39.346519,
         "longitude": -76.46313
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 409,
@@ -5725,7 +6133,8 @@
         "latitude": 39.318421,
         "longitude": -76.565977
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 410,
@@ -5739,7 +6148,8 @@
         "latitude": 39.248461,
         "longitude": -76.686741
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 411,
@@ -5753,7 +6163,8 @@
         "latitude": 39.208299,
         "longitude": -76.481755
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 412,
@@ -5767,7 +6178,8 @@
         "latitude": 39.211448,
         "longitude": -76.722881
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 413,
@@ -5781,7 +6193,8 @@
         "latitude": 39.239786,
         "longitude": -76.599343
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 414,
@@ -5795,7 +6208,8 @@
         "latitude": 39.340931,
         "longitude": -76.737583
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 415,
@@ -5809,7 +6223,8 @@
         "latitude": 39.356344,
         "longitude": -76.530698
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 416,
@@ -5823,7 +6238,8 @@
         "latitude": 39.345877,
         "longitude": -76.529924
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 417,
@@ -5837,7 +6253,8 @@
         "latitude": 39.23315,
         "longitude": -76.594624
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 418,
@@ -5851,7 +6268,8 @@
         "latitude": 39.354306,
         "longitude": -76.547828
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 419,
@@ -5865,7 +6283,8 @@
         "latitude": 39.303312,
         "longitude": -76.601365
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 420,
@@ -5879,7 +6298,8 @@
         "latitude": 39.283416,
         "longitude": -76.48943
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 421,
@@ -5893,7 +6313,8 @@
         "latitude": 39.253736,
         "longitude": -76.548431
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 422,
@@ -5907,7 +6328,8 @@
         "latitude": 39.233593,
         "longitude": -76.716642
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 423,
@@ -5921,7 +6343,8 @@
         "latitude": 39.290617,
         "longitude": -76.453464
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 424,
@@ -5935,7 +6358,8 @@
         "latitude": 39.337042,
         "longitude": -76.547429
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 425,
@@ -5949,7 +6373,8 @@
         "latitude": 39.296179,
         "longitude": -76.682762
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 426,
@@ -5963,7 +6388,8 @@
         "latitude": 39.271304,
         "longitude": -76.545679
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 427,
@@ -5977,7 +6403,8 @@
         "latitude": 39.337275,
         "longitude": -76.585596
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 428,
@@ -5991,7 +6418,8 @@
         "latitude": 39.342746,
         "longitude": -76.717078
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 429,
@@ -6005,7 +6433,8 @@
         "latitude": 39.289487,
         "longitude": -76.667905
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 430,
@@ -6019,7 +6448,8 @@
         "latitude": 39.285054,
         "longitude": -76.713466
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 431,
@@ -6033,7 +6463,8 @@
         "latitude": 39.33537,
         "longitude": -76.737306
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 432,
@@ -6047,7 +6478,8 @@
         "latitude": 39.252164,
         "longitude": -76.604574
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 433,
@@ -6061,7 +6493,8 @@
         "latitude": 39.358287,
         "longitude": -76.451315
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 434,
@@ -6075,7 +6508,8 @@
         "latitude": 39.37198,
         "longitude": -76.727237
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 435,
@@ -6089,7 +6523,8 @@
         "latitude": 39.269873,
         "longitude": -76.570429
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 436,
@@ -6103,7 +6538,8 @@
         "latitude": 39.315686,
         "longitude": -76.607665
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 437,
@@ -6117,7 +6553,8 @@
         "latitude": 39.289312,
         "longitude": -76.63762
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 438,
@@ -6131,7 +6568,8 @@
         "latitude": 39.371515,
         "longitude": -76.738394
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 439,
@@ -6145,7 +6583,8 @@
         "latitude": 39.379715,
         "longitude": -76.679407
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 440,
@@ -6159,7 +6598,8 @@
         "latitude": 39.307169,
         "longitude": -76.48137
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 441,
@@ -6173,7 +6613,8 @@
         "latitude": 39.357869,
         "longitude": -76.638502
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 442,
@@ -6187,7 +6628,8 @@
         "latitude": 39.289681,
         "longitude": -76.464744
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 443,
@@ -6201,7 +6643,8 @@
         "latitude": 39.282637,
         "longitude": -76.596784
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 444,
@@ -6215,7 +6658,8 @@
         "latitude": 39.212267,
         "longitude": -76.581495
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 445,
@@ -6229,7 +6673,8 @@
         "latitude": 39.237942,
         "longitude": -76.534537
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 446,
@@ -6243,7 +6688,8 @@
         "latitude": 39.332768,
         "longitude": -76.508055
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 447,
@@ -6257,7 +6703,8 @@
         "latitude": 39.297902,
         "longitude": -76.464766
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 448,
@@ -6271,7 +6718,8 @@
         "latitude": 39.269612,
         "longitude": -76.62293
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 449,
@@ -6285,7 +6733,8 @@
         "latitude": 39.31265,
         "longitude": -76.665377
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 450,
@@ -6299,7 +6748,8 @@
         "latitude": 39.301663,
         "longitude": -76.701046
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 451,
@@ -6313,7 +6763,8 @@
         "latitude": 39.200549,
         "longitude": -76.488226
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 452,
@@ -6327,7 +6778,8 @@
         "latitude": 39.351447,
         "longitude": -76.599656
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 453,
@@ -6341,7 +6793,8 @@
         "latitude": 39.277989,
         "longitude": -76.475559
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 454,
@@ -6355,7 +6808,8 @@
         "latitude": 39.2502,
         "longitude": -76.545908
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 455,
@@ -6369,7 +6823,8 @@
         "latitude": 39.218647,
         "longitude": -76.686414
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 456,
@@ -6383,7 +6838,8 @@
         "latitude": 39.259243,
         "longitude": -76.715553
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 457,
@@ -6397,7 +6853,8 @@
         "latitude": 39.314458,
         "longitude": -76.457263
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 458,
@@ -6411,7 +6868,8 @@
         "latitude": 39.321767,
         "longitude": -76.660161
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 459,
@@ -6425,7 +6883,8 @@
         "latitude": 39.34518,
         "longitude": -76.633088
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 460,
@@ -6439,7 +6898,8 @@
         "latitude": 39.243951,
         "longitude": -76.693635
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 461,
@@ -6453,7 +6913,8 @@
         "latitude": 39.264357,
         "longitude": -76.665105
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 462,
@@ -6467,7 +6928,8 @@
         "latitude": 39.326242,
         "longitude": -76.591191
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 463,
@@ -6481,7 +6943,8 @@
         "latitude": 39.208259,
         "longitude": -76.7459
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 464,
@@ -6495,7 +6958,8 @@
         "latitude": 39.324985,
         "longitude": -76.489497
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 465,
@@ -6509,7 +6973,8 @@
         "latitude": 39.287819,
         "longitude": -76.74319
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 466,
@@ -6523,7 +6988,8 @@
         "latitude": 39.288399,
         "longitude": -76.629945
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 467,
@@ -6537,7 +7003,8 @@
         "latitude": 39.243673,
         "longitude": -76.603628
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 468,
@@ -6551,7 +7018,8 @@
         "latitude": 39.320251,
         "longitude": -76.452779
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 469,
@@ -6565,7 +7033,8 @@
         "latitude": 39.365208,
         "longitude": -76.481092
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 470,
@@ -6579,7 +7048,8 @@
         "latitude": 39.244709,
         "longitude": -76.649402
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 471,
@@ -6593,7 +7063,8 @@
         "latitude": 39.210179,
         "longitude": -76.551262
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 472,
@@ -6607,7 +7078,8 @@
         "latitude": 39.220006,
         "longitude": -76.666977
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 473,
@@ -6621,7 +7093,8 @@
         "latitude": 39.296005,
         "longitude": -76.52194
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 474,
@@ -6635,7 +7108,8 @@
         "latitude": 39.272649,
         "longitude": -76.631479
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 475,
@@ -6649,7 +7123,8 @@
         "latitude": 39.307562,
         "longitude": -76.603012
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 476,
@@ -6663,7 +7138,8 @@
         "latitude": 39.254499,
         "longitude": -76.51604
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 477,
@@ -6677,7 +7153,8 @@
         "latitude": 39.236242,
         "longitude": -76.500481
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 478,
@@ -6691,7 +7168,8 @@
         "latitude": 39.374045,
         "longitude": -76.555785
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 479,
@@ -6705,7 +7183,8 @@
         "latitude": 39.366818,
         "longitude": -76.452443
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 480,
@@ -6719,7 +7198,8 @@
         "latitude": 39.271709,
         "longitude": -76.651319
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 481,
@@ -6733,7 +7213,8 @@
         "latitude": 39.249376,
         "longitude": -76.689623
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 482,
@@ -6747,7 +7228,8 @@
         "latitude": 39.206574,
         "longitude": -76.559251
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 483,
@@ -6761,7 +7243,8 @@
         "latitude": 39.365432,
         "longitude": -76.50183
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 484,
@@ -6775,7 +7258,8 @@
         "latitude": 39.376555,
         "longitude": -76.452775
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 485,
@@ -6789,7 +7273,8 @@
         "latitude": 39.340978,
         "longitude": -76.540602
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 486,
@@ -6803,7 +7288,8 @@
         "latitude": 39.339999,
         "longitude": -76.616291
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 487,
@@ -6817,7 +7303,8 @@
         "latitude": 39.236778,
         "longitude": -76.746836
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 488,
@@ -6831,7 +7318,8 @@
         "latitude": 39.232708,
         "longitude": -76.700993
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 489,
@@ -6845,7 +7333,8 @@
         "latitude": 39.221892,
         "longitude": -76.492439
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 490,
@@ -6859,7 +7348,8 @@
         "latitude": 39.310911,
         "longitude": -76.476998
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 491,
@@ -6873,7 +7363,8 @@
         "latitude": 39.333407,
         "longitude": -76.667834
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 492,
@@ -6887,7 +7378,8 @@
         "latitude": 39.311393,
         "longitude": -76.589535
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 493,
@@ -6901,7 +7393,8 @@
         "latitude": 39.23755,
         "longitude": -76.530713
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 494,
@@ -6915,7 +7408,8 @@
         "latitude": 39.368924,
         "longitude": -76.663576
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 495,
@@ -6929,7 +7423,8 @@
         "latitude": 39.205075,
         "longitude": -76.563887
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 496,
@@ -6943,7 +7438,8 @@
         "latitude": 39.35633,
         "longitude": -76.591899
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 497,
@@ -6957,7 +7453,8 @@
         "latitude": 39.251734,
         "longitude": -76.708248
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 498,
@@ -6971,7 +7468,8 @@
         "latitude": 39.240964,
         "longitude": -76.472405
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 499,
@@ -6985,7 +7483,8 @@
         "latitude": 39.373074,
         "longitude": -76.690927
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 500,
@@ -6999,7 +7498,8 @@
         "latitude": 39.356624,
         "longitude": -76.540275
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 501,
@@ -7013,7 +7513,8 @@
         "latitude": 39.366312,
         "longitude": -76.605744
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 502,
@@ -7027,7 +7528,8 @@
         "latitude": 39.236827,
         "longitude": -76.521703
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 503,
@@ -7041,7 +7543,8 @@
         "latitude": 39.317911,
         "longitude": -76.551151
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 504,
@@ -7055,7 +7558,8 @@
         "latitude": 39.282435,
         "longitude": -76.47161
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 505,
@@ -7069,7 +7573,8 @@
         "latitude": 39.208487,
         "longitude": -76.685459
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 506,
@@ -7083,7 +7588,8 @@
         "latitude": 39.353385,
         "longitude": -76.501199
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 507,
@@ -7097,7 +7603,8 @@
         "latitude": 39.209261,
         "longitude": -76.724163
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 508,
@@ -7111,7 +7618,8 @@
         "latitude": 39.275085,
         "longitude": -76.668899
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 509,
@@ -7125,7 +7633,8 @@
         "latitude": 39.227121,
         "longitude": -76.690011
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 510,
@@ -7139,7 +7648,8 @@
         "latitude": 39.279581,
         "longitude": -76.673768
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 511,
@@ -7153,7 +7663,8 @@
         "latitude": 39.316134,
         "longitude": -76.557045
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 512,
@@ -7167,7 +7678,8 @@
         "latitude": 39.335181,
         "longitude": -76.534185
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 513,
@@ -7181,7 +7693,8 @@
         "latitude": 39.378922,
         "longitude": -76.620609
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 514,
@@ -7195,7 +7708,8 @@
         "latitude": 39.258185,
         "longitude": -76.742098
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 515,
@@ -7209,7 +7723,8 @@
         "latitude": 39.353978,
         "longitude": -76.455782
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 516,
@@ -7223,7 +7738,8 @@
         "latitude": 39.272878,
         "longitude": -76.599698
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 517,
@@ -7237,7 +7753,8 @@
         "latitude": 39.273137,
         "longitude": -76.506296
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 518,
@@ -7251,7 +7768,8 @@
         "latitude": 39.362358,
         "longitude": -76.622844
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 519,
@@ -7265,7 +7783,8 @@
         "latitude": 39.200845,
         "longitude": -76.501289
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 520,
@@ -7279,7 +7798,8 @@
         "latitude": 39.32182,
         "longitude": -76.481219
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 521,
@@ -7293,7 +7813,8 @@
         "latitude": 39.376241,
         "longitude": -76.654259
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 522,
@@ -7307,7 +7828,8 @@
         "latitude": 39.3468,
         "longitude": -76.620165
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 523,
@@ -7321,7 +7843,8 @@
         "latitude": 39.290634,
         "longitude": -76.654159
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 524,
@@ -7335,7 +7858,8 @@
         "latitude": 39.360489,
         "longitude": -76.533006
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 525,
@@ -7349,7 +7873,8 @@
         "latitude": 39.322315,
         "longitude": -76.593809
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 526,
@@ -7363,7 +7888,8 @@
         "latitude": 39.290288,
         "longitude": -76.452179
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 527,
@@ -7377,7 +7903,8 @@
         "latitude": 39.323369,
         "longitude": -76.543307
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 528,
@@ -7391,7 +7918,8 @@
         "latitude": 39.356241,
         "longitude": -76.714306
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 529,
@@ -7405,7 +7933,8 @@
         "latitude": 39.363628,
         "longitude": -76.452886
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 530,
@@ -7419,7 +7948,8 @@
         "latitude": 39.319217,
         "longitude": -76.743574
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 531,
@@ -7433,7 +7963,8 @@
         "latitude": 39.358923,
         "longitude": -76.686361
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 532,
@@ -7447,7 +7978,8 @@
         "latitude": 39.316676,
         "longitude": -76.594125
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 533,
@@ -7461,7 +7993,8 @@
         "latitude": 39.323211,
         "longitude": -76.568625
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 534,
@@ -7475,7 +8008,8 @@
         "latitude": 39.27134,
         "longitude": -76.703915
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 535,
@@ -7489,7 +8023,8 @@
         "latitude": 39.240432,
         "longitude": -76.685197
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 536,
@@ -7503,7 +8038,8 @@
         "latitude": 39.352268,
         "longitude": -76.646549
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 537,
@@ -7517,7 +8053,8 @@
         "latitude": 39.280257,
         "longitude": -76.590703
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 538,
@@ -7531,7 +8068,8 @@
         "latitude": 39.317368,
         "longitude": -76.532482
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 539,
@@ -7545,7 +8083,8 @@
         "latitude": 39.232313,
         "longitude": -76.481248
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 540,
@@ -7559,7 +8098,8 @@
         "latitude": 39.345538,
         "longitude": -76.706338
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 541,
@@ -7573,7 +8113,8 @@
         "latitude": 39.220346,
         "longitude": -76.636481
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 542,
@@ -7587,7 +8128,8 @@
         "latitude": 39.270461,
         "longitude": -76.581567
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 543,
@@ -7601,7 +8143,8 @@
         "latitude": 39.368926,
         "longitude": -76.484204
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 544,
@@ -7615,7 +8158,8 @@
         "latitude": 39.357255,
         "longitude": -76.649002
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 545,
@@ -7629,7 +8173,8 @@
         "latitude": 39.335947,
         "longitude": -76.532153
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 546,
@@ -7643,7 +8188,8 @@
         "latitude": 39.257128,
         "longitude": -76.465069
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 547,
@@ -7657,7 +8203,8 @@
         "latitude": 39.274152,
         "longitude": -76.637918
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 548,
@@ -7671,7 +8218,8 @@
         "latitude": 39.275293,
         "longitude": -76.655958
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 549,
@@ -7685,7 +8233,8 @@
         "latitude": 39.276003,
         "longitude": -76.629533
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 550,
@@ -7699,7 +8248,8 @@
         "latitude": 39.316025,
         "longitude": -76.658432
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 551,
@@ -7713,7 +8263,8 @@
         "latitude": 39.300133,
         "longitude": -76.489514
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     },
     {
       "id": 552,
@@ -7727,7 +8278,8 @@
         "latitude": 39.258188,
         "longitude": -76.531283
       },
-      "profileImage": null
+      "profileImage": null,
+      "userType": "RIDER"
     }
   ],
   "validations": [

@@ -13,30 +13,43 @@ struct LoginView: View {
     @EnvironmentObject var userManager: UserManager
     @Binding var isLoggedIn: Bool
     
-    
-    
     @State private var isLoggingIn: Bool = false
     @State private var TUid: String = ""
     @State private var password: String = ""
     @State private var attemptingLogin: Bool = false
     @State private var errorMessage: String = ""
     @State private var showErrorBanner: Bool = false
+    @State private var loginPrompt: Bool = false
     
     var body: some View{
         
         NavigationStack{
             if !userManager.isLoading{
                 VStack{
-                    ZStack{
+                    
+                    HStack{
                         Image("TowsonLogo").resizable().scaledToFit()
-                    }.frame(width: 100, height: 100)
+                            .frame(width: 120, height: 120)
+                        Text("Ride")
+                            .font(.largeTitle)
+                            .bold()
+                            .foregroundColor(.tuGold)
+                        
+                        Text("Share")
+                            .font(.largeTitle)
+                            .bold()
+                    }
                     if isLoggingIn{
-                        VStack{
+                        /*VStack{
                             if userManager.currentUser.success {
                                 Text("success")
                             }
                             TextField("TU ID: ", text: $TUid)
+                                .padding()
+
                             SecureField("Password: ", text: $password)
+                                .padding()
+
                             HStack{
                                 if !TUid.isEmpty && !password.isEmpty{
                                     Button{
@@ -55,21 +68,27 @@ struct LoginView: View {
                                     }
                                 }
                             }
-                        }
+                        }*/
                     }
                 }
                 
-                HStack{
+                VStack{
                     Button {
                         isLoggingIn.toggle()
+                        loginPrompt = true
                     } label: {
                         Text("Login")
                     }
-                    NavigationLink("create account") {
+                    .padding()
+                    NavigationLink("Create Account") {
                         CreateAccount()
                     }
                     
                 }.animation(.bouncy, value: isLoggingIn)
+                    .sheet(isPresented: $loginPrompt){
+                        UserLoginSheet(isLoggedIn: $isLoggedIn)
+                            .environmentObject(userManager)
+                    }
             }else{
                 ProgressView()
             }
@@ -354,3 +373,7 @@ struct PhotoLibraryPicker: UIViewControllerRepresentable {
     }
 }
 
+#Preview{
+    LoginView(isLoggedIn: .constant(false))
+        .environmentObject(UserManager())
+}

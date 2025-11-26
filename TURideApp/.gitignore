@@ -1,0 +1,30 @@
+# Xcode
+DerivedData/
+build/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcuserstate
+
+# SwiftPM
+.swiftpm/
+.build/
+
+# CocoaPods
+Pods/
+Podfile.lock
+
+# macOS system files
+*.DS_Store
+
+# Xcode Archives
+*.xcarchive
+
+# Ignore Xcode user data (optional)
+*.xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+
+# Xcode automatic signing
+TURideApp.xcodeproj/project.pbxproj
+
