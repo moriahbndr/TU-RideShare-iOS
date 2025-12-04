@@ -47,7 +47,7 @@ struct EventsView: View {
                             .frame(maxWidth: .infinity)
                     } else {
                         ForEach(userEvents){ event in
-                            eventButton(for: event)
+                            eventButton(event: event)
                         }
                         .onDelete { indexSet in
                             userEvents.remove(atOffsets: indexSet)
@@ -81,9 +81,11 @@ struct EventsView: View {
     private func eventButton( event: TUEvent)-> some View {
         Button {
             let request = RideRequest(
+                id: Int.random(in: 1...9999), // added the missing argument here, also not sure how you wanted to assign this so please modify to how you see fit
                 from: "Off-campus",
                 to: event.location,
                 when: event.date,
+                requestId: UUID().uuidString, // added the missing argument here, not sure how you wanted to implement the requestId - modify if this doesn't align with that you were trying to do
                 notes: "Ride for \(event.title)"
             )
             activeSheet = .request(event: event, request: request)
@@ -115,6 +117,7 @@ struct EventsView: View {
             .padding()
         }
     }
+    
     struct RideRequestSheet: View {
         let event: TUEvent
         @State var request: RideRequest
