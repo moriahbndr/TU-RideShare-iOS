@@ -53,6 +53,7 @@ struct MainView : View{
                     Text("Account")
                 }
         }
+        .tint(.tuGold)
     }
 }
 
