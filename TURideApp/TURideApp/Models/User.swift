@@ -15,7 +15,6 @@ import Combine
 enum AccountType: String, Codable {
     case DRIVER
     case RIDER
-    case BOTH
 }
 
 struct User: Identifiable, Codable {
@@ -28,6 +27,7 @@ struct User: Identifiable, Codable {
     var verified: Bool
     var location: Coordinate
     var userType: AccountType
+    var profileImage: String?
  }
 
  struct Coordinate: Codable {

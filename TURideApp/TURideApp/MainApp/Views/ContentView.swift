@@ -69,10 +69,10 @@ struct TitleAndModeSelector: View {
             HStack{
                 Text("TU").font(.largeTitle).bold()
                 Text("Ride").font(shareMode ? .title : .largeTitle).bold().opacity(shareMode ? 0.7 : 1.0).foregroundColor(shareMode ? .primary : .yellow)
-                Text("Share").font(shareMode ? .largeTitle : .title).bold().opacity(shareMode ? 1.0 : 0.7).foregroundColor(shareMode ? .blue : .primary)
+                Text("Share").font(shareMode ? .largeTitle : .title).bold().opacity(shareMode ? 1.0 : 0.7).foregroundColor(shareMode ? .tuGold : .primary)
                 Spacer()
                 Button{ shareMode.toggle() } label: {
-                    Image(systemName: !shareMode ? "figure.seated.seatbelt" :  "steeringwheel").font(.title2).padding(10).foregroundColor(shareMode ? .blue : .yellow)
+                    Image(systemName: !shareMode ? "figure.seated.seatbelt" :  "steeringwheel").font(.title2).padding(10).foregroundColor(shareMode ? .tuGold : .yellow)
                     
                 }
                 
@@ -94,6 +94,7 @@ struct RiderInfo: View {
                     } label: {
                         Text("cancel")
                     }.buttonStyle(.borderedProminent)
+                        .tint(.black)
                 }
             }else{
                 Button{ // TODO: make this button appear only if user has a driver account / driver mode on
@@ -101,6 +102,8 @@ struct RiderInfo: View {
                 } label: {
                     Text("Start Ride Sharing")
                 }.buttonStyle(.borderedProminent)
+                    .tint(.tuGold)
+                    
             }
         }
     }
