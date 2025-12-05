@@ -16,7 +16,8 @@ struct UserLoginSheet : View {
     @State private var password: String = ""
     @State private var attemptingLogin: Bool = false
     @Binding var isLoggedIn: Bool
-
+    @State var loginError: String?
+    @State var loginSuccess: String?
     var body : some View {
         
 
@@ -26,6 +27,12 @@ struct UserLoginSheet : View {
                 .font(.largeTitle)
                 .bold()
                 .padding(.bottom, 50)
+            if let error = loginError {
+                Text("\(error)").foregroundColor(.red)
+                
+            } else if let success = loginSuccess {
+                Text("\(success)").foregroundColor(.green)
+            }
         }
         
         VStack{
@@ -70,9 +77,14 @@ struct UserLoginSheet : View {
                         let success = await userManager.attemptLogin(tuId: TUid, password: password)
                         if success { 
                             isLoggedIn = true
+                            loginSuccess = "Success"
+                            
                         } else {
                             print("Invalid credentials")
                             // will put an error message here
+                            loginError = "ERROR" + "TUID: \(TUid)" + "Pasword: \(password)"
+                            print(loginError ?? "")
+                            
                         }
                     }
                 } label: {
@@ -96,6 +108,7 @@ struct UserLoginSheet : View {
                 
             //}
         }
+        
         Spacer()
 
     }

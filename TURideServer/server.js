@@ -10,6 +10,7 @@ const DATA_FILE = path.join(__dirname, "data.json");
 const DATA_VERSION = 1;
 const PERSIST_DEBOUNCE_MS = 250;
 let nextMessageId = 1;
+let nextRideId = 1;
 let persistTimer = null;
 let pendingPersist = false;
 let changeCounter = 0;
@@ -17,6 +18,8 @@ let autosaveEnabled = true;
 let isSaving = false;
 /** @type {Array<{id:number, senderId:number, receiverId:number, message:string, timestamp:string}>} */
 const chatMessages = [];
+/** @type {Array<{id:number,riderId:number,sharerId:number|null,pickup:{latitude:number,longitude:number},destination:{latitude:number,longitude:number},price:number,status:"searching"|"offered"|"accepted"|"sharing"|"enroute"|"complete"|"canceled",createdAt:string,updatedAt:string}>} */
+const rides = [];
 
 const serializeLogPart = (part) => {
   if (typeof part === "string") {
@@ -86,6 +89,7 @@ const removeMessagesForUser = (userId) => {
  * @property {{ latitude: number, longitude: number }} location
  * @property {boolean} verified
  * @property {string | null} [profileImage]
+ * @property {boolean} [simulated]
  */
 
 const app = express();
@@ -113,6 +117,7 @@ const seedUsers = () => [
       location: { latitude: 51.5007, longitude: -0.1246 },
       verified: true,
       profileImage: "https://example.com/avatars/ada.png",
+      simulated: false,
     },
   ],
   [
@@ -127,6 +132,7 @@ const seedUsers = () => [
       location: { latitude: 52.2053, longitude: 0.1218 },
       verified: false,
       profileImage: null,
+      simulated: false,
     },
   ],
 ];
@@ -195,7 +201,9 @@ const persistStateToDisk = (forced = false, callback) => {
     users: Array.from(users.values()),
     validations: Array.from(validations.values()),
     messages: chatMessages,
+    rides,
     nextMessageId,
+    nextRideId,
   };
   fs.writeFile(DATA_FILE, JSON.stringify(payload, null, 2), "utf-8", (err) => {
     isSaving = false;
@@ -231,6 +239,16 @@ const markDirty = () => {
   }
 };
 
+const deleteDataFile = () => {
+  try {
+    fs.unlinkSync(DATA_FILE);
+  } catch (err) {
+    if (err?.code !== "ENOENT") {
+      console.error("Failed to delete data file:", err);
+    }
+  }
+};
+
 const coerceUser = (raw) => {
   const id = Number(raw?.id);
   if (!Number.isFinite(id)) {
@@ -250,7 +268,7 @@ const coerceUser = (raw) => {
     },
     profileImage:
       typeof raw?.profileImage === "string" ? raw.profileImage : null,
-    userType: raw?.userType || "RIDER"
+    simulated: Boolean(raw?.simulated),
   };
 };
 
@@ -267,14 +285,12 @@ const loadPersistentState = () => {
       data.users.forEach((entry) => {
         const user = coerceUser(entry);
         if (user) {
-          user.userType = user.userType || "RIDER";
           users.set(user.id, user);
         }
       });
       if (users.size === 0) {
         seedUsers().forEach(([id, user]) => users.set(id, user));
       }
-      markDirty();
     }
     if (Array.isArray(data.validations)) {
       validations.clear();
@@ -325,6 +341,47 @@ const loadPersistentState = () => {
     } else {
       nextMessageId = 1;
     }
+    rides.length = 0;
+    if (Array.isArray(data.rides)) {
+      data.rides.forEach((entry) => {
+        const rideId = Number(entry?.id);
+        const riderId = Number(entry?.riderId);
+        const sharerId = entry?.sharerId === null ? null : Number(entry?.sharerId);
+        if (!Number.isFinite(rideId) || !Number.isFinite(riderId)) {
+          return;
+        }
+        rides.push({
+          id: rideId,
+          riderId,
+          sharerId: Number.isFinite(sharerId) ? sharerId : null,
+          pickup: {
+            latitude: Number(entry?.pickup?.latitude) || 0,
+            longitude: Number(entry?.pickup?.longitude) || 0,
+          },
+          destination: {
+            latitude: Number(entry?.destination?.latitude) || 0,
+            longitude: Number(entry?.destination?.longitude) || 0,
+          },
+          price: Number.isFinite(entry?.price) ? Number(entry.price) : 0,
+          status:
+            entry?.status === "offered" ||
+            entry?.status === "accepted" ||
+            entry?.status === "sharing" ||
+            entry?.status === "enroute" ||
+            entry?.status === "complete" ||
+            entry?.status === "canceled"
+              ? entry.status
+              : "searching",
+          createdAt: entry?.createdAt || new Date().toISOString(),
+          updatedAt: entry?.updatedAt || new Date().toISOString(),
+        });
+      });
+    }
+    if (rides.length > 0) {
+      nextRideId = Math.max(...rides.map((entry) => Number(entry.id) || 0)) + 1;
+    } else {
+      nextRideId = 1;
+    }
     pendingPersist = false;
     changeCounter = 0;
   } catch (err) {
@@ -340,6 +397,8 @@ const resetState = () => {
   seedUsers().forEach(([id, user]) => users.set(id, user));
   validations.clear();
   seedValidations().forEach(([key, record]) => validations.set(key, record));
+  rides.length = 0;
+  nextRideId = 1;
 };
 
 const computeNextUserId = () => {
@@ -351,6 +410,25 @@ const computeNextUserId = () => {
       ...Array.from(users.values()).map((user) => Number(user.id) || 0)
     ) + 1
   );
+};
+
+const computeNextRideId = () => {
+  if (rides.length === 0) {
+    return 1;
+  }
+  return Math.max(...rides.map((ride) => Number(ride.id) || 0)) + 1;
+};
+
+const getRide = (id) => {
+  const parsedId = Number(id);
+  if (Number.isNaN(parsedId)) {
+    return { error: `Invalid ride id '${id}'.` };
+  }
+  const ride = rides.find((entry) => entry.id === parsedId);
+  if (!ride) {
+    return { error: `Ride with id '${parsedId}' not found.` };
+  }
+  return { ride };
 };
 
 const getUser = (id) => {
@@ -391,14 +469,39 @@ const hashSecret = (value) => {
 
 const logLoginAttempt = (tuId, password, status) => {
   const timestamp = new Date().toISOString();
-  const pwdHash = hashSecret(password);
   recordLog(
-    `[${timestamp}] LOGIN ${status} tuId=${tuId || "<missing>"} passwordHash=${pwdHash}`
+    `[${timestamp}] LOGIN ${status} tuId=${tuId || "<missing>"} password=${password ?? "<missing>"}`
   );
+};
+
+const isUserBusy = (userId) => {
+  return rides.some(
+    (ride) =>
+      (ride.riderId === userId || ride.sharerId === userId) &&
+      ["offered", "accepted", "enroute"].includes(ride.status)
+  );
+};
+
+const distanceMeters = (a, b) => {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const R = 6371e3;
+  const dLat = toRad(b.latitude - a.latitude);
+  const dLon = toRad(b.longitude - a.longitude);
+  const lat1 = toRad(a.latitude);
+  const lat2 = toRad(b.latitude);
+  const h =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+  return R * c;
 };
 
 app.get("/users", (req, res) => {
   let result = Array.from(users.values());
+  const includeSimulated = req.query.includeSimulated === "true";
+  if (!includeSimulated) {
+    result = result.filter((user) => !user.simulated);
+  }
   if (typeof req.query.verified !== "undefined") {
     const shouldBeVerified = req.query.verified === "true";
     result = result.filter((user) => user.verified === shouldBeVerified);
@@ -479,7 +582,7 @@ app.post("/users", (req, res) => {
     verified: Boolean(body.verified),
     location: safeLocation,
     profileImage: body.profileImage ? String(body.profileImage) : null,
-    userType: body.userType || "RIDER"
+    simulated: Boolean(body.simulated),
   };
 
   users.set(id, newUser);
@@ -652,10 +755,19 @@ app.delete("/users/:id", (req, res) => {
   if (error) {
     return res.status(404).json({ error });
   }
+  // Remove rides involving this user
+  const before = rides.length;
+  for (let i = rides.length - 1; i >= 0; i -= 1) {
+    if (rides[i].riderId === user.id || rides[i].sharerId === user.id) {
+      rides.splice(i, 1);
+    }
+  }
   users.delete(user.id);
   validations.delete(user.tuId);
   removeMessagesForUser(user.id);
-  recordLog(`Deleted user ${user.id} (${user.fName} ${user.lName})`);
+  recordLog(
+    `Deleted user ${user.id} (${user.fName} ${user.lName}); removed ${before - rides.length} ride(s)`
+  );
   markDirty();
   return res.status(204).end();
 });
@@ -664,16 +776,20 @@ app.delete("/users", (_req, res) => {
   users.clear();
   validations.clear();
   clearAllMessages();
-  recordLog("All users and validations deleted");
+  rides.splice(0, rides.length);
+  nextRideId = 1;
+  recordLog("All users, validations, and rides deleted");
   markDirty();
   return res.status(204).end();
 });
 
 app.post("/admin/reset", (_req, res) => {
+  deleteDataFile();
   resetState();
   clearAllMessages();
   recordLog("Server state reset to seed data");
   markDirty();
+  persistStateToDisk(true, () => {});
   return res.status(200).json({ ok: true });
 });
 
@@ -697,6 +813,10 @@ app.post("/login", (req, res) => {
   const { error, user } = getUserByTuId(tuId);
   if (error) {
     logLoginAttempt(tuId, password, "invalid-user");
+    return res.status(401).json({ error: "Invalid credentials." });
+  }
+  if (user.simulated) {
+    logLoginAttempt(tuId, password, "simulated-user");
     return res.status(401).json({ error: "Invalid credentials." });
   }
 
@@ -784,6 +904,199 @@ app.post("/messages", (req, res) => {
   recordLog(`Message ${message.id} ${senderId} -> ${receiverId}`);
   markDirty();
   return res.status(201).json(message);
+});
+
+app.post("/rides/search", (req, res) => {
+  const riderId = Number(req.body?.riderId ?? req.query?.riderId);
+  const rawPrice = req.body?.price ?? req.query?.price;
+  let price = Number(rawPrice);
+  if (rawPrice === "free" || rawPrice === "0" || rawPrice === 0) {
+    price = 0;
+  }
+  if (!Number.isFinite(price) || price < 0) {
+    price = 0;
+  }
+  const pickup = {
+    latitude: Number(req.body?.pickup?.latitude),
+    longitude: Number(req.body?.pickup?.longitude),
+  };
+  const destination = {
+    latitude: Number(req.body?.destination?.latitude),
+    longitude: Number(req.body?.destination?.longitude),
+  };
+
+  if (!Number.isFinite(riderId)) {
+    return res.status(400).json({ error: "riderId is required." });
+  }
+  const rider = getUser(riderId);
+  if (rider.error) {
+    return res.status(404).json({ error: "Rider not found." });
+  }
+  if (
+    !Number.isFinite(pickup.latitude) ||
+    !Number.isFinite(pickup.longitude) ||
+    !Number.isFinite(destination.latitude) ||
+    !Number.isFinite(destination.longitude)
+  ) {
+    return res.status(400).json({ error: "pickup and destination coordinates are required." });
+  }
+  if (isUserBusy(riderId)) {
+    return res.status(409).json({ error: "Rider already has an active ride." });
+  }
+
+  const candidates = Array.from(users.values()).filter(
+    (u) => u.isSharing && u.verified && !isUserBusy(u.id)
+  );
+  let chosen = null;
+  if (candidates.length > 0) {
+    candidates.sort(
+      (a, b) =>
+        distanceMeters(a.location, pickup) - distanceMeters(b.location, pickup)
+    );
+    chosen = candidates[0];
+  }
+
+  const ride = {
+    id: nextRideId++,
+    riderId,
+    sharerId: chosen ? chosen.id : null,
+    pickup,
+    destination,
+    price,
+    status: chosen ? "accepted" : "searching",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+  rides.push(ride);
+  recordLog(
+    `Ride ${ride.id} created for rider ${riderId} -> sharer ${ride.sharerId ?? "pending"} (${ride.status})`
+  );
+  markDirty();
+  return res.status(201).json(ride);
+});
+
+app.get("/rides/:id", (req, res) => {
+  const { error, ride } = getRide(req.params.id);
+  if (error) {
+    return res.status(404).json({ error });
+  }
+  return res.json(ride);
+});
+
+app.get("/rides", (req, res) => {
+  let result = rides.slice();
+  if (req.query.userId) {
+    const userId = Number(req.query.userId);
+    if (!Number.isFinite(userId)) {
+      return res.status(400).json({ error: "userId must be numeric." });
+    }
+    const role = req.query.role;
+    result = result.filter((ride) =>
+      role === "rider"
+        ? ride.riderId === userId
+        : role === "sharer"
+        ? ride.sharerId === userId
+        : ride.riderId === userId || ride.sharerId === userId
+    );
+  }
+  if (req.query.active === "true") {
+    result = result.filter((ride) =>
+      ["searching", "offered", "accepted", "sharing", "enroute"].includes(ride.status)
+    );
+  }
+  return res.json(result);
+});
+
+app.post("/rides/:id/accept", (req, res) => {
+  const { error, ride } = getRide(req.params.id);
+  if (error) {
+    return res.status(404).json({ error });
+  }
+  const sharerId = Number(req.body?.sharerId ?? req.query?.sharerId);
+  if (!Number.isFinite(sharerId)) {
+    return res.status(400).json({ error: "sharerId is required." });
+  }
+  const sharer = getUser(sharerId);
+  if (sharer.error) {
+    return res.status(404).json({ error: "Sharer not found." });
+  }
+  if (ride.status !== "offered" && ride.status !== "searching") {
+    return res.status(409).json({ error: `Ride is ${ride.status} and cannot be accepted.` });
+  }
+  if (isUserBusy(sharerId) && ride.sharerId !== sharerId) {
+    return res.status(409).json({ error: "Sharer already has an active ride." });
+  }
+  ride.sharerId = sharerId;
+  ride.status = "accepted";
+  ride.updatedAt = new Date().toISOString();
+  recordLog(`Ride ${ride.id} accepted by sharer ${sharerId}`);
+  markDirty();
+  return res.json(ride);
+});
+
+app.post("/rides/:id/pickup", (req, res) => {
+  const { error, ride } = getRide(req.params.id);
+  if (error) {
+    return res.status(404).json({ error });
+  }
+  if (!ride.sharerId) {
+    return res.status(409).json({ error: "Ride has no sharer assigned." });
+  }
+  if (ride.status !== "accepted" && ride.status !== "offered" && ride.status !== "searching") {
+    return res.status(409).json({ error: `Ride is ${ride.status} and cannot be marked picked up.` });
+  }
+  ride.status = "sharing";
+  ride.updatedAt = new Date().toISOString();
+  recordLog(`Ride ${ride.id} picked up (sharing)`);
+  markDirty();
+  return res.json(ride);
+});
+
+app.post("/rides/:id/complete", (req, res) => {
+  const { error, ride } = getRide(req.params.id);
+  if (error) {
+    return res.status(404).json({ error });
+  }
+  ride.status = "complete";
+  ride.updatedAt = new Date().toISOString();
+  recordLog(`Ride ${ride.id} marked complete`);
+  markDirty();
+  return res.json(ride);
+});
+
+app.post("/rides/:id/cancel", (req, res) => {
+  const { error, ride } = getRide(req.params.id);
+  if (error) {
+    return res.status(404).json({ error });
+  }
+  ride.status = "canceled";
+  ride.updatedAt = new Date().toISOString();
+  recordLog(`Ride ${ride.id} canceled`);
+  markDirty();
+  return res.json(ride);
+});
+
+app.delete("/rides/:id", (req, res) => {
+  const parsedId = Number(req.params.id);
+  if (Number.isNaN(parsedId)) {
+    return res.status(400).json({ error: "Invalid ride id." });
+  }
+  const idx = rides.findIndex((r) => r.id === parsedId);
+  if (idx === -1) {
+    return res.status(404).json({ error: "Ride not found." });
+  }
+  const [removed] = rides.splice(idx, 1);
+  recordLog(`Ride ${parsedId} deleted`);
+  markDirty();
+  return res.json(removed);
+});
+
+app.delete("/rides", (_req, res) => {
+  rides.splice(0, rides.length);
+  nextRideId = 1;
+  recordLog("All rides deleted");
+  markDirty();
+  return res.status(204).end();
 });
 
 app.get("/admin/persistence", (_req, res) => {

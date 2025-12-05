@@ -26,7 +26,7 @@ struct LoginView: View {
         NavigationStack{
             if !userManager.isLoading{
                 VStack{
-                    
+                    ServerHealthIndicator().environmentObject(userManager)
                     HStack{
                         Image("TowsonLogo").resizable().scaledToFit()
                             .frame(width: 120, height: 120)

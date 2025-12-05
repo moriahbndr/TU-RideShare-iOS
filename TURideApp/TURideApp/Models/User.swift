@@ -26,9 +26,29 @@ struct User: Identifiable, Codable {
     var isSharing: Bool
     var verified: Bool
     var location: Coordinate
-    var userType: AccountType
+    var userType: AccountType // type is needed user is either a driver or a rider. Automatically assigned driver on sign up, this is set in the Json.data under userType
     var profileImage: String?
  }
+
+struct NewUserPayload: Codable {
+    var id: Int?
+    let tuId: String
+    let fName: String
+    let lName: String
+    let password: String
+    var isSharing: Bool
+    var verified: Bool
+    var profileImage: String?
+    var location: Coordinate
+}
+
+struct Validation: Codable {
+      let tuId: String
+      let status: String
+      let imageUrl: String?
+      let submittedAt: String
+      let completedAt: String?
+  }
 
  struct Coordinate: Codable {
      var longitude: Double
@@ -44,9 +64,6 @@ extension User {
 }
 
 
-
-
-
 struct Ride: Decodable {
     
     let driver: String
@@ -58,6 +75,7 @@ struct LoginResponse: Decodable {
       let success: Bool
       var user: User?
   }
+
 
 
 
