@@ -20,7 +20,7 @@ This file captures the status, issues encountered, and next steps for hosting `t
 
 4. **Nginx Reverse Proxy**
    - Installed Nginx, created `/etc/nginx/sites-available/turserver`, and linked it in `sites-enabled`.
-   - Config proxies `turideserver.duckdns.org` → `http://127.0.0.1:3000`.
+   - Config proxies `turideserver.duckdns.org` → `http://localhost:3000`.
    - `sudo nginx -t` succeeds; Nginx reloads cleanly.
 
 5. **Node Service**

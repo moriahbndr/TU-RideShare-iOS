@@ -1,13 +1,13 @@
 # Swift Guide for TURServer
 
-This guide collects ready-to-use Swift snippets for the production API at `https://turideserver.duckdns.org`.
+This guide collects ready-to-use Swift snippets for the local dev API at `http://localhost:3000` (matches the current app code).
 
 ## Core Helpers
 
 ```swift
 import Foundation
 
-let baseURL = URL(string: "https://turideserver.duckdns.org")!
+let baseURL = URL(string: "http://localhost:3000")!
 let session = URLSession.shared
 
 func request(_ path: String, method: String = "GET", body: Data? = nil) -> URLRequest {
@@ -24,15 +24,19 @@ func request(_ path: String, method: String = "GET", body: Data? = nil) -> URLRe
 ## Users
 
 ```swift
-struct Coordinate: Codable { let latitude: Double; let longitude: Double }
+struct Coordinate: Codable { var longitude: Double; var latitude: Double }
+enum AccountType: String, Codable { case DRIVER, RIDER, BOTH }
+
 struct User: Codable, Identifiable {
     let id: Int
     let tuId: String
     let fName: String
     let lName: String
+    let password: String?
     var isSharing: Bool
     var verified: Bool
     var location: Coordinate
+    var userType: AccountType
     var profileImage: String?
 }
 
@@ -46,6 +50,11 @@ struct NewUserPayload: Codable {
     var verified: Bool
     var profileImage: String?
     var location: Coordinate
+}
+
+struct LoginResponse: Decodable {
+    let success: Bool
+    var user: User?
 }
 ```
 
@@ -128,3 +137,19 @@ func generateMissingRequests(users: [User], validations: [Validation]) async {
 ```
 
 Use these snippets inside your SwiftUI view models to keep the app aligned with the current server contract.
+
+## Login
+
+```swift
+struct LoginPayload: Codable { let tuId: String; let password: String }
+
+@MainActor
+func attemptLogin(tuId: String, password: String) async throws -> LoginResponse {
+    let req = request("/login", method: "POST", body: try JSONEncoder().encode(LoginPayload(tuId: tuId, password: password)))
+    let (data, response) = try await session.data(for: req)
+    guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+        throw URLError(.badServerResponse)
+    }
+    return try JSONDecoder().decode(LoginResponse.self, from: data)
+}
+```

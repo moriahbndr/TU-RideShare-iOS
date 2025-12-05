@@ -17,16 +17,22 @@ struct ContentView: View {
     
     var body: some View {
         NavigationStack{
+            
             if devMode {
                 MainView().environmentObject(userManager)
             } else {
-                if isLoggedIn{
+                if isLoggedIn {
                     MainView()
                         .environmentObject(userManager)
                 } else {
                     LoginView(isLoggedIn: $isLoggedIn)
                         .environmentObject(userManager)
                 }
+            }
+        }.onAppear {
+            userManager.restoreSessionIfAvailable()
+            if userManager.currentUser.success{
+                isLoggedIn = true
             }
         }
     }
