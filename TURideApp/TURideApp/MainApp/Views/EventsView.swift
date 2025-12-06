@@ -112,7 +112,7 @@ struct EventsView: View {
                 }
                 Spacer()
                 Image(systemName: "car.fill")
-                    .foregroundStyle(.blue)
+                    .foregroundColor(.tuGold)
             }
             .padding()
         }
