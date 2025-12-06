@@ -30,6 +30,7 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     
     func requestLocation() {
         manager.requestLocation()
+        startContinuousUpdatesIfAuthorized()
     }
     
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
@@ -38,8 +39,10 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
             // Upgrade to Always if needed
             manager.requestAlwaysAuthorization()
             manager.requestLocation()
+            startContinuousUpdatesIfAuthorized()
         case .authorizedAlways:
             manager.requestLocation()
+            startContinuousUpdatesIfAuthorized()
         case .denied, .restricted, .notDetermined:
             break
         @unknown default:
@@ -52,6 +55,12 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         guard manager.authorizationStatus == .authorizedAlways else { return }
         manager.allowsBackgroundLocationUpdates = true
         manager.pausesLocationUpdatesAutomatically = false
+        manager.startUpdatingLocation()
+    }
+    
+    private func startContinuousUpdatesIfAuthorized() {
+        let status = manager.authorizationStatus
+        guard status == .authorizedAlways || status == .authorizedWhenInUse else { return }
         manager.startUpdatingLocation()
     }
     

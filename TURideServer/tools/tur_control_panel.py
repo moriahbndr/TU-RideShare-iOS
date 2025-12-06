@@ -22,7 +22,7 @@ import subprocess
 import sys
 from collections import deque
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 from urllib import error, request
 
 from PyQt5 import QtCore, QtGui, QtWidgets
@@ -249,6 +249,9 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.persistence_error: Optional[str] = None
         self.selected_ride_id: Optional[int] = None
         self.ride_playbacks: Dict[int, Dict[str, Any]] = {}
+        self.sharer_wander_state: Dict[int, Dict[str, Any]] = {}
+        self.sharer_wander_stop = threading.Event()
+        self.sharer_wander_thread: Optional[threading.Thread] = None
         self._table_widgets: List[QtWidgets.QTableWidget] = []
         self.tables_expanded = False
         self.table_rows_compact = 10
@@ -262,7 +265,7 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.server_logs_enabled = False
 
         self.controller = ServerController(self.server_dir, self.queue_log)
-        self.auto_start_server = False
+        self.auto_start_server = True
         self._first_sync = True
 
         self._load_preferences()
@@ -382,7 +385,7 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.login_btn = QtWidgets.QPushButton("Test /login")
         self.login_btn.clicked.connect(self._login_test)
         self.login_status_label = QtWidgets.QLabel("Login: —")
-        self.auto_start_server = False
+        self.auto_start_server = True
 
         # Wire common signals
         self.validation_status_combo.currentIndexChanged.connect(
@@ -1421,20 +1424,23 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.auto_sim_btn = QtWidgets.QPushButton("Quick auto ride")
         self.auto_sim_btn.clicked.connect(self._start_random_ride_sim)
         actions_layout.addWidget(self.auto_sim_btn, 4, 0, 1, 4)
+        self.waiter_btn = QtWidgets.QPushButton("Create waiting sharer")
+        self.waiter_btn.clicked.connect(self._create_waiting_sharer)
+        actions_layout.addWidget(self.waiter_btn, 5, 0, 1, 4)
         self.play_all_btn = QtWidgets.QPushButton("▶ Play all")
         self.play_all_btn.clicked.connect(self._play_all_active_routes)
-        actions_layout.addWidget(self.play_all_btn, 5, 0, 1, 2)
+        actions_layout.addWidget(self.play_all_btn, 6, 0, 1, 2)
         self.pause_all_btn = QtWidgets.QPushButton("‖ Pause all")
         self.pause_all_btn.clicked.connect(lambda: self._stop_ride_playback())
-        actions_layout.addWidget(self.pause_all_btn, 5, 2, 1, 2)
+        actions_layout.addWidget(self.pause_all_btn, 6, 2, 1, 2)
         self.delete_ride_btn = QtWidgets.QPushButton("Delete ride")
         self.delete_ride_btn.setStyleSheet("color:#e74c3c;")
         self.delete_ride_btn.clicked.connect(self._delete_ride)
-        actions_layout.addWidget(self.delete_ride_btn, 6, 0, 1, 4)
+        actions_layout.addWidget(self.delete_ride_btn, 7, 0, 1, 4)
         self.delete_all_rides_btn = QtWidgets.QPushButton("Delete all rides")
         self.delete_all_rides_btn.setStyleSheet("color:#e74c3c; font-weight:bold;")
         self.delete_all_rides_btn.clicked.connect(self._delete_all_rides)
-        actions_layout.addWidget(self.delete_all_rides_btn, 7, 0, 1, 4)
+        actions_layout.addWidget(self.delete_all_rides_btn, 8, 0, 1, 4)
 
         paired_row = QtWidgets.QHBoxLayout()
         paired_row.addWidget(self.ride_search_group, 1)
@@ -2065,22 +2071,38 @@ class ControlPanel(QtWidgets.QMainWindow):
 
     def _start_random_ride_sim(self) -> None:
         if not self.users_payload:
-            QtWidgets.QMessageBox.warning(self, "Ride", "Load users first.")
+            QtWidgets.QMessageBox.information(
+                self,
+                "Ride",
+                "No users loaded. Refresh users or create rider/sharer first.",
+            )
             return
         active = self._active_user_ids()
         riders = [
             u
             for u in self.users_payload
-            if u.get("id") not in active
+            if u.get("id") not in active and not u.get("simulated")
         ]
         sharers = [
             u
             for u in self.users_payload
-            if u.get("id") not in active and u.get("isSharing") and u.get("verified")
+            if u.get("id") not in active
+            and u.get("isSharing")
+            and u.get("verified")
+            and not u.get("simulated")
         ]
-        if not riders or not sharers:
-            QtWidgets.QMessageBox.warning(
-                self, "Ride", "Need at least one available rider and sharer."
+        if not riders:
+            QtWidgets.QMessageBox.information(
+                self,
+                "Ride",
+                "No riders available. Create a rider (Users tab) or end active rides, then try again.",
+            )
+            return
+        if not sharers:
+            QtWidgets.QMessageBox.information(
+                self,
+                "Ride",
+                "No sharers available. Create a verified sharing user (Users tab) or free one from an active ride.",
             )
             return
         rider = random.choice(riders)
@@ -2136,6 +2158,48 @@ class ControlPanel(QtWidgets.QMainWindow):
 
         threading.Thread(target=task, daemon=True).start()
 
+    def _create_waiting_sharer(self) -> None:
+        """Create a ready-to-accept sharer user for client-side testing."""
+        if self.controller.is_running is False:
+            QtWidgets.QMessageBox.information(
+                self, "Create waiting sharer", "Start the server first."
+            )
+            return
+
+        def task():
+            try:
+                next_id = self._fetch_next_user_id("manual")
+                tu_suffix = random.randint(1000000, 9999999)
+                payload = {
+                    "id": next_id,
+                    "tuId": f"WAIT{tu_suffix}",
+                    "fName": "Waiting",
+                    "lName": "Sharer",
+                    "password": "waiter",
+                    "isSharing": True,
+                    "verified": True,
+                    "profileImage": None,
+                    "location": {
+                        "latitude": round(random.uniform(*BALTIMORE_LAT_RANGE), 6),
+                        "longitude": round(random.uniform(*BALTIMORE_LON_RANGE), 6),
+                    },
+                    "simulated": False,
+                }
+                created = self._post_json_any(
+                    "/users",
+                    payload,
+                    headers=self._request_headers("manual"),
+                )
+                msg = f"Created waiting sharer id {created.get('id')} tuId {created.get('tuId')}"
+                self.queue_log(msg)
+                self.event_queue.put(("ride_status", msg))
+                self.event_queue.put(("users_refresh", None))
+            except Exception as exc:  # pylint: disable=broad-except
+                self.queue_log(f"Create waiting sharer failed: {exc}")
+                self.event_queue.put(("ride_status", f"Waiter create failed: {exc}"))
+
+        threading.Thread(target=task, daemon=True).start()
+
     def _play_all_active_routes(self) -> None:
         runnable = []
         active_users = self._active_user_ids()
@@ -2153,7 +2217,10 @@ class ControlPanel(QtWidgets.QMainWindow):
                 candidates = [
                     u
                     for u in self.users_payload
-                    if u.get("isSharing") and u.get("verified") and u.get("id") not in active_users
+                    if u.get("isSharing")
+                    and u.get("verified")
+                    and u.get("id") not in active_users
+                    and not u.get("simulated")
                 ]
                 pickup = r.get("pickup") or {}
                 if candidates and pickup:
@@ -2336,6 +2403,8 @@ class ControlPanel(QtWidgets.QMainWindow):
         if ride_id is None:
             QtWidgets.QMessageBox.warning(self, "Ride", "Select ride id.")
             return
+        # Stop any active playback to avoid sending stale updates after deletion.
+        self._stop_playbacks([ride_id], "deleted; playback stopped")
 
         def task():
             try:
@@ -2361,6 +2430,8 @@ class ControlPanel(QtWidgets.QMainWindow):
         )
         if reply != QtWidgets.QMessageBox.Yes:
             return
+        # Stop all running playbacks before clearing rides on the server.
+        self._stop_playbacks(list(self.ride_playbacks.keys()), "deleted; playback stopped")
 
         def task():
             try:
@@ -2610,23 +2681,29 @@ class ControlPanel(QtWidgets.QMainWindow):
         self._start_route_playback(ride_id, rider_id, sharer_id, pickup, dest, speed)
         self.event_queue.put(("playback_update", None))
 
-    def _stop_ride_playback(self) -> None:
-        ride_id = self._ride_id_value()
-        targets = []
-        if ride_id is not None and ride_id in self.ride_playbacks:
-            targets = [ride_id]
-        elif ride_id is None:
-            targets = list(self.ride_playbacks.keys())
+    def _stop_playbacks(self, ride_ids: Iterable[int], reason: str = "playback stopped") -> None:
+        targets = [int(rid) for rid in ride_ids if rid is not None]
         for rid in targets:
-            stop = self.ride_playbacks.get(rid, {}).get("stop")
-            thread = self.ride_playbacks.get(rid, {}).get("thread")
+            entry = self.ride_playbacks.get(rid)
+            if not entry:
+                continue
+            stop = entry.get("stop")
+            thread = entry.get("thread")
             if stop:
                 stop.set()
             if thread:
                 thread.join(timeout=2)
-            self.ride_playbacks.pop(rid, None)
-            self.event_queue.put(("ride_status", f"Ride {rid}: playback stopped"))
+            if rid in self.ride_playbacks:
+                self.ride_playbacks.pop(rid, None)
+            self.event_queue.put(("ride_status", f"Ride {rid}: {reason}"))
             self.event_queue.put(("playback_update", None))
+
+    def _stop_ride_playback(self) -> None:
+        ride_id = self._ride_id_value()
+        if ride_id is not None and ride_id in self.ride_playbacks:
+            self._stop_playbacks([ride_id])
+        elif ride_id is None:
+            self._stop_playbacks(list(self.ride_playbacks.keys()))
 
     def _refresh_conversation(self, source: str) -> None:
         if not hasattr(self, "msg_user_a_combo") or not hasattr(
@@ -3752,6 +3829,10 @@ class ControlPanel(QtWidgets.QMainWindow):
                 QtCore.QTimer.singleShot(50, self._start_local_server)
         if not running:
             self.health_status.setText("Health: — (server stopped)")
+        if running and not self.sharer_wander_thread:
+            self._start_sharer_wander()
+        if not running and self.sharer_wander_thread:
+            self._stop_sharer_wander()
         self._update_server_indicator()
         self._update_base_label()
 
@@ -3805,6 +3886,9 @@ class ControlPanel(QtWidgets.QMainWindow):
             target=self._simulation_loop, daemon=True
         )
         self.simulation_thread.start()
+        if self.sharer_wander_thread:
+            # Legacy jitter sim not needed when dedicated wander is running.
+            self._stop_sharer_wander()
 
     def _stop_simulation(self) -> None:
         if not self.simulation_running:
@@ -3818,6 +3902,10 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.simulation_stop_btn.setEnabled(False)
         self._set_simulation_lockouts(False)
         self._update_simulation_status("stopped")
+        if not self.controller.is_running:
+            self._stop_sharer_wander()
+        elif not self.sharer_wander_thread:
+            self._start_sharer_wander()
 
     def _update_simulation_status(self, state: str) -> None:
         if hasattr(self, "simulation_status_label"):
@@ -3877,6 +3965,92 @@ class ControlPanel(QtWidgets.QMainWindow):
             self.event_queue.put(("users_refresh", None))
             interval = max(float(self.simulation_interval_spin.value()), 0.1)
             time.sleep(interval)
+
+    # Auto-wander for sharers (road-based). Ride playback overrides movement.
+    def _start_sharer_wander(self) -> None:
+        if self.sharer_wander_thread:
+            return
+        self.sharer_wander_stop.clear()
+        self.sharer_wander_thread = threading.Thread(
+            target=self._sharer_wander_loop, daemon=True
+        )
+        self.sharer_wander_thread.start()
+
+    def _stop_sharer_wander(self) -> None:
+        if not self.sharer_wander_thread:
+            return
+        self.sharer_wander_stop.set()
+        self.sharer_wander_thread.join(timeout=2)
+        self.sharer_wander_thread = None
+        self.sharer_wander_state.clear()
+
+    def _sharer_wander_loop(self) -> None:
+        interval = 0.5
+        step_m = 12.0 * interval  # ~27 mph default wander speed
+        while not self.sharer_wander_stop.is_set():
+            sharers = [
+                u
+                for u in self.users_payload
+                if u.get("isSharing")
+                and u.get("verified")
+                and not u.get("simulated")
+                and u.get("id") is not None
+            ]
+            active_sharers = {
+                r.get("sharerId")
+                for r in self.rides_payload
+                if (r.get("status") or "").lower()
+                in {"searching", "offered", "accepted", "sharing", "enroute"}
+            }
+            for user in sharers:
+                if self.sharer_wander_stop.is_set():
+                    break
+                user_id = int(user.get("id"))
+                if user_id in active_sharers:
+                    # Ride sim takes priority.
+                    self.sharer_wander_state.pop(user_id, None)
+                    continue
+                state = self.sharer_wander_state.get(user_id, {})
+                path: List[Tuple[float, float]] = state.get("path") or []
+                idx = int(state.get("idx") or 0)
+                if not path or idx >= len(path):
+                    try:
+                        path = self._build_wander_path(user, step_m)
+                        idx = 0
+                        self.sharer_wander_state[user_id] = {"path": path, "idx": idx}
+                    except Exception as exc:  # pylint: disable=broad-except
+                        self.queue_log(f"Wander route failed for sharer {user_id}: {exc}")
+                        continue
+                if not path or idx >= len(path):
+                    continue
+                lat, lon = path[idx]
+                headers = self._request_headers("manual")
+                headers["Content-Type"] = "application/json"
+                try:
+                    self._send_request_any(
+                        f"/users/{user_id}/location",
+                        "PATCH",
+                        headers=headers,
+                        data=json.dumps({"latitude": lat, "longitude": lon}).encode("utf-8"),
+                    )
+                    self.sharer_wander_state[user_id]["idx"] = idx + 1
+                except Exception as exc:  # pylint: disable=broad-except
+                    self.queue_log(f"Wander move failed for sharer {user_id}: {exc}")
+                    self.sharer_wander_state.pop(user_id, None)
+            time.sleep(interval)
+
+    def _build_wander_path(self, user: Dict[str, Any], step_m: float) -> List[Tuple[float, float]]:
+        loc = user.get("location") or {}
+        try:
+            start_lat = float(loc.get("latitude"))
+            start_lon = float(loc.get("longitude"))
+        except (TypeError, ValueError):
+            start_lat, start_lon = self._random_towson_point()
+        dest_lat, dest_lon = self._random_dest_near(start_lat, start_lon)
+        route = self._build_route(start_lat, start_lon, dest_lat, dest_lon)
+        if not route:
+            raise RuntimeError("Empty route")
+        return self._densify_path(route, step_m)
 
     def _clamp(self, bounds: Tuple[float, float], value: float) -> float:
         low, high = bounds
@@ -4086,6 +4260,16 @@ class ControlPanel(QtWidgets.QMainWindow):
         if update_messages:
             self._update_messages_view()
         if update_rides:
+            # Stop any local playback threads for rides that no longer exist on the server.
+            active_ids = set()
+            for ride in self.rides_payload:
+                try:
+                    active_ids.add(int(ride.get("id")))
+                except Exception:
+                    continue
+            stale_ids = [rid for rid in list(self.ride_playbacks.keys()) if rid not in active_ids]
+            if stale_ids:
+                self._stop_playbacks(stale_ids, "removed; playback stopped")
             self._update_rides_view()
         if update_server_logs:
             self._update_server_logs_view()
@@ -4255,6 +4439,11 @@ class ControlPanel(QtWidgets.QMainWindow):
             )
             updated_at = ride.get("updatedAt", ride.get("createdAt", "")) or ""
             updated_text = self._format_timestamp(updated_at)
+            dist_text = ""
+            if rider_dist is not None or sharer_dist is not None:
+                r_txt = f"R:{int(rider_dist)}m" if rider_dist is not None else "R:—"
+                s_txt = f"S:{int(sharer_dist)}m" if sharer_dist is not None else "S:—"
+                dist_text = f"{r_txt} {s_txt}"
 
             values = [
                 str(ride.get("id", "")),
@@ -4268,9 +4457,7 @@ class ControlPanel(QtWidgets.QMainWindow):
                 sharer_loc_text,
                 target_text,
                 updated_text,
-                f"R:{int(rider_dist)}m S:{int(sharer_dist)}m"
-                if rider_dist is not None or sharer_dist is not None
-                else "",
+                dist_text,
             ]
             for col, value in enumerate(values):
                 item = QtWidgets.QTableWidgetItem(str(value))

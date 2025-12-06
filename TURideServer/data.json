@@ -3,825 +3,360 @@
   "users": [
     {
       "id": 1,
-      "tuId": "8220726",
-      "fName": "Katherine",
-      "lName": "Marshall",
-      "password": "pass8220726",
+      "tuId": "0766252",
+      "fName": "anatole",
+      "lName": "dupuis",
+      "password": "admin",
       "isSharing": false,
-      "verified": true,
+      "verified": false,
       "location": {
-        "latitude": 39.402945,
-        "longitude": -76.602724
+        "latitude": 39.380877,
+        "longitude": -76.5830923
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 2,
-      "tuId": "6018048",
-      "fName": "Bobby",
-      "lName": "Hall",
-      "password": "pass6018048",
-      "isSharing": true,
+      "tuId": "6419236",
+      "fName": "Virginia",
+      "lName": "Johnson",
+      "password": "pass6419236",
+      "isSharing": false,
       "verified": true,
       "location": {
-        "latitude": 39.406025,
-        "longitude": -76.602202
+        "latitude": 39.4049516,
+        "longitude": -76.5851046
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 3,
-      "tuId": "7131385",
-      "fName": "Jal",
-      "lName": "Hall",
-      "password": "pass7131385",
-      "isSharing": false,
-      "verified": true,
+      "tuId": "3639868",
+      "fName": "Bobby",
+      "lName": "Hopper",
+      "password": "pass3639868",
+      "isSharing": true,
+      "verified": false,
       "location": {
-        "latitude": 39.388503,
-        "longitude": -76.62307
+        "latitude": 39.38399,
+        "longitude": -76.5864476
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 4,
-      "tuId": "7711712",
-      "fName": "Billie",
+      "tuId": "8623498",
+      "fName": "Virginia",
       "lName": "Hall",
-      "password": "pass7711712",
-      "isSharing": false,
-      "verified": true,
+      "password": "pass8623498",
+      "isSharing": true,
+      "verified": false,
       "location": {
-        "latitude": 39.401996,
-        "longitude": -76.599554
+        "latitude": 39.3926089,
+        "longitude": -76.5943071
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 5,
-      "tuId": "4349082",
-      "fName": "Grace",
-      "lName": "Irani",
-      "password": "pass4349082",
+      "tuId": "3479699",
+      "fName": "Billie",
+      "lName": "Marshall",
+      "password": "pass3479699",
       "isSharing": false,
-      "verified": true,
+      "verified": false,
       "location": {
-        "latitude": 39.382233,
-        "longitude": -76.585779
+        "latitude": 39.395801,
+        "longitude": -76.580978
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 6,
-      "tuId": "8394953",
+      "tuId": "1901180",
       "fName": "Virginia",
       "lName": "Marshall",
-      "password": "pass8394953",
+      "password": "pass1901180",
       "isSharing": false,
-      "verified": true,
+      "verified": false,
       "location": {
-        "latitude": 39.292409,
-        "longitude": -76.644804
+        "latitude": 39.394054,
+        "longitude": -76.585567
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 7,
-      "tuId": "9899110",
-      "fName": "Bobby",
-      "lName": "Hopper",
-      "password": "pass9899110",
-      "isSharing": false,
+      "tuId": "1630759",
+      "fName": "Katherine",
+      "lName": "Marshall",
+      "password": "pass1630759",
+      "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.406987,
-        "longitude": -76.62885
+        "latitude": 39.41219793333333,
+        "longitude": -76.61260849259259
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 8,
-      "tuId": "7372485",
-      "fName": "Grace",
-      "lName": "Holiday",
-      "password": "pass7372485",
-      "isSharing": false,
+      "tuId": "6863960",
+      "fName": "Virginia",
+      "lName": "Hopper",
+      "password": "pass6863960",
+      "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.404849,
-        "longitude": -76.601733
+        "latitude": 39.3794083,
+        "longitude": -76.6306998
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 9,
-      "tuId": "5218485",
-      "fName": "Grace",
-      "lName": "Hopper",
-      "password": "pass5218485",
+      "tuId": "WAIT6699699",
+      "fName": "Waiting",
+      "lName": "Sharer",
+      "password": "waiter",
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.408442,
-        "longitude": -76.596095
+        "latitude": 39.4074839953125,
+        "longitude": -76.6181695375
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 10,
-      "tuId": "3062950",
-      "fName": "Billie",
-      "lName": "Holiday",
-      "password": "pass3062950",
+      "tuId": "2850850",
+      "fName": "Thurgood",
+      "lName": "Marshall",
+      "password": "pass2850850",
       "isSharing": true,
-      "verified": true,
+      "verified": false,
       "location": {
-        "latitude": 39.385397,
-        "longitude": -76.612876
+        "latitude": 39.41024,
+        "longitude": -76.630321
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 11,
-      "tuId": "5279315",
-      "fName": "Virginia",
-      "lName": "Marshall",
-      "password": "pass5279315",
+      "tuId": "6577034",
+      "fName": "Grace",
+      "lName": "Holiday",
+      "password": "pass6577034",
       "isSharing": true,
-      "verified": true,
+      "verified": false,
       "location": {
-        "latitude": 39.401691,
-        "longitude": -76.598676
+        "latitude": 39.3923025,
+        "longitude": -76.6141351
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 12,
-      "tuId": "6269499",
-      "fName": "Bobby",
-      "lName": "Hopper",
-      "password": "pass6269499",
+      "tuId": "4794195",
+      "fName": "Thurgood",
+      "lName": "Irani",
+      "password": "pass4794195",
       "isSharing": false,
-      "verified": true,
+      "verified": false,
       "location": {
-        "latitude": 39.381107,
-        "longitude": -76.591345
+        "latitude": 39.3794083,
+        "longitude": -76.6306998
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 13,
-      "tuId": "4988817",
-      "fName": "Virginia",
+      "tuId": "3881633",
+      "fName": "Bobby",
       "lName": "Johnson",
-      "password": "pass4988817",
+      "password": "pass3881633",
       "isSharing": false,
       "verified": true,
       "location": {
-        "latitude": 39.397362,
-        "longitude": -76.619182
+        "latitude": 39.3790832,
+        "longitude": -76.5813315
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 14,
-      "tuId": "6429355",
-      "fName": "Thurgood",
-      "lName": "Hall",
-      "password": "pass6429355",
-      "isSharing": false,
+      "tuId": "9727932",
+      "fName": "Billie",
+      "lName": "Marshall",
+      "password": "pass9727932",
+      "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.390072,
-        "longitude": -76.596531
+        "latitude": 39.3790832,
+        "longitude": -76.5813315
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 15,
-      "tuId": "5220045",
-      "fName": "Billie",
-      "lName": "Johnson",
-      "password": "pass5220045",
+      "tuId": "4511529",
+      "fName": "Grace",
+      "lName": "Bobby",
+      "password": "pass4511529",
       "isSharing": true,
-      "verified": true,
+      "verified": false,
       "location": {
-        "latitude": 39.393273,
-        "longitude": -76.597803
+        "latitude": 39.409995,
+        "longitude": -76.598385
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 16,
-      "tuId": "4975483",
+      "tuId": "6467762",
       "fName": "Bobby",
-      "lName": "Irani",
-      "password": "pass4975483",
+      "lName": "Johnson",
+      "password": "pass6467762",
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.404248,
-        "longitude": -76.616911
+        "latitude": 39.38093387,
+        "longitude": -76.61667082
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 17,
-      "tuId": "6380406",
+      "tuId": "5547065",
       "fName": "Katherine",
-      "lName": "Hopper",
-      "password": "pass6380406",
+      "lName": "Holiday",
+      "password": "pass5547065",
       "isSharing": false,
       "verified": true,
       "location": {
-        "latitude": 39.390166,
-        "longitude": -76.586691
+        "latitude": 39.384428,
+        "longitude": -76.596053
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 18,
-      "tuId": "4596288",
-      "fName": "Billie",
-      "lName": "Hopper",
-      "password": "pass4596288",
+      "tuId": "1540057",
+      "fName": "Bobby",
+      "lName": "Irani",
+      "password": "pass1540057",
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.389523,
-        "longitude": -76.613112
+        "latitude": 39.39411140769231,
+        "longitude": -76.58703201538462
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 19,
-      "tuId": "4888392",
-      "fName": "Grace",
-      "lName": "Bobby",
-      "password": "pass4888392",
-      "isSharing": false,
-      "verified": true,
+      "tuId": "8198155",
+      "fName": "Katherine",
+      "lName": "Johnson",
+      "password": "pass8198155",
+      "isSharing": true,
+      "verified": false,
       "location": {
-        "latitude": 39.397626,
-        "longitude": -76.606675
+        "latitude": 39.4057,
+        "longitude": -76.610578
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 20,
-      "tuId": "6327034",
-      "fName": "Jal",
+      "tuId": "2433228",
+      "fName": "Virginia",
       "lName": "Johnson",
-      "password": "pass6327034",
-      "isSharing": false,
+      "password": "pass2433228",
+      "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.392321,
-        "longitude": -76.594312
+        "latitude": 39.41156901458333,
+        "longitude": -76.6309239375
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 21,
-      "tuId": "8461503",
-      "fName": "Billie",
+      "tuId": "9226218",
+      "fName": "Grace",
       "lName": "Hopper",
-      "password": "pass8461503",
+      "password": "pass9226218",
       "isSharing": true,
-      "verified": true,
+      "verified": false,
       "location": {
-        "latitude": 39.391116,
-        "longitude": -76.623857
+        "latitude": 39.41024,
+        "longitude": -76.630321
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 22,
-      "tuId": "9409620",
-      "fName": "Billie",
-      "lName": "Marshall",
-      "password": "pass9409620",
-      "isSharing": false,
+      "tuId": "WAIT8440256",
+      "fName": "Waiting",
+      "lName": "Sharer",
+      "password": "waiter",
+      "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.407858,
-        "longitude": -76.588998
+        "latitude": 39.37952436956522,
+        "longitude": -76.60936186086957
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 23,
-      "tuId": "4303458",
-      "fName": "Bobby",
-      "lName": "Holiday",
-      "password": "pass4303458",
+      "tuId": "WAIT9104331",
+      "fName": "Waiting",
+      "lName": "Sharer",
+      "password": "waiter",
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.385094,
-        "longitude": -76.616861
+        "latitude": 39.40273865384615,
+        "longitude": -76.58664823076923
       },
       "profileImage": null,
       "simulated": false
     },
     {
       "id": 24,
-      "tuId": "3788806",
-      "fName": "Jal",
-      "lName": "Holiday",
-      "password": "pass3788806",
+      "tuId": "WAIT8537092",
+      "fName": "Waiting",
+      "lName": "Sharer",
+      "password": "waiter",
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.455339,
-        "longitude": -76.576324
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 25,
-      "tuId": "7521167",
-      "fName": "Jal",
-      "lName": "Hall",
-      "password": "pass7521167",
-      "isSharing": true,
-      "verified": true,
-      "location": {
-        "latitude": 39.384923,
-        "longitude": -76.594462
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 26,
-      "tuId": "8043694",
-      "fName": "Thurgood",
-      "lName": "Hall",
-      "password": "pass8043694",
-      "isSharing": false,
-      "verified": true,
-      "location": {
-        "latitude": 39.400445,
-        "longitude": -76.617331
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 27,
-      "tuId": "1657521",
-      "fName": "Thurgood",
-      "lName": "Hall",
-      "password": "pass1657521",
-      "isSharing": false,
-      "verified": true,
-      "location": {
-        "latitude": 39.399433,
-        "longitude": -76.622202
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 28,
-      "tuId": "6810887",
-      "fName": "Virginia",
-      "lName": "Holiday",
-      "password": "pass6810887",
-      "isSharing": false,
-      "verified": true,
-      "location": {
-        "latitude": 39.38269,
-        "longitude": -76.586081
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 29,
-      "tuId": "2210174",
-      "fName": "Katherine",
-      "lName": "Bobby",
-      "password": "pass2210174",
-      "isSharing": true,
-      "verified": true,
-      "location": {
-        "latitude": 39.402311,
-        "longitude": -76.610013
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 30,
-      "tuId": "2572404",
-      "fName": "Jal",
-      "lName": "Bobby",
-      "password": "pass2572404",
-      "isSharing": false,
-      "verified": true,
-      "location": {
-        "latitude": 39.382939,
-        "longitude": -76.592561
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 31,
-      "tuId": "4366569",
-      "fName": "Katherine",
-      "lName": "Holiday",
-      "password": "pass4366569",
-      "isSharing": true,
-      "verified": true,
-      "location": {
-        "latitude": 39.276092,
-        "longitude": -76.557222
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 32,
-      "tuId": "2410395",
-      "fName": "Bobby",
-      "lName": "Holiday",
-      "password": "pass2410395",
-      "isSharing": false,
-      "verified": true,
-      "location": {
-        "latitude": 39.399111,
-        "longitude": -76.597488
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 33,
-      "tuId": "4343642",
-      "fName": "Billie",
-      "lName": "Irani",
-      "password": "pass4343642",
-      "isSharing": false,
-      "verified": true,
-      "location": {
-        "latitude": 39.388548,
-        "longitude": -76.605138
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 34,
-      "tuId": "3482912",
-      "fName": "Bobby",
-      "lName": "Irani",
-      "password": "pass3482912",
-      "isSharing": false,
-      "verified": true,
-      "location": {
-        "latitude": 39.380483,
-        "longitude": -76.582154
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 35,
-      "tuId": "1715470",
-      "fName": "Virginia",
-      "lName": "Hopper",
-      "password": "pass1715470",
-      "isSharing": false,
-      "verified": true,
-      "location": {
-        "latitude": 39.405366,
-        "longitude": -76.601743
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 36,
-      "tuId": "3865548",
-      "fName": "Grace",
-      "lName": "Hopper",
-      "password": "pass3865548",
-      "isSharing": false,
-      "verified": true,
-      "location": {
-        "latitude": 39.399982,
-        "longitude": -76.617591
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 37,
-      "tuId": "9086906",
-      "fName": "Thurgood",
-      "lName": "Irani",
-      "password": "pass9086906",
-      "isSharing": false,
-      "verified": true,
-      "location": {
-        "latitude": 39.393794,
-        "longitude": -76.606232
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 38,
-      "tuId": "5381702",
-      "fName": "Grace",
-      "lName": "Bobby",
-      "password": "pass5381702",
-      "isSharing": true,
-      "verified": true,
-      "location": {
-        "latitude": 39.380578,
-        "longitude": -76.611134
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 39,
-      "tuId": "7623107",
-      "fName": "Jal",
-      "lName": "Holiday",
-      "password": "pass7623107",
-      "isSharing": false,
-      "verified": true,
-      "location": {
-        "latitude": 39.38029,
-        "longitude": -76.615762
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 40,
-      "tuId": "9024039",
-      "fName": "Grace",
-      "lName": "Johnson",
-      "password": "pass9024039",
-      "isSharing": false,
-      "verified": true,
-      "location": {
-        "latitude": 39.384839,
-        "longitude": -76.587903
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 41,
-      "tuId": "9079461",
-      "fName": "Grace",
-      "lName": "Johnson",
-      "password": "pass9079461",
-      "isSharing": true,
-      "verified": true,
-      "location": {
-        "latitude": 39.404969,
-        "longitude": -76.603045
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 42,
-      "tuId": "9983869",
-      "fName": "Virginia",
-      "lName": "Marshall",
-      "password": "pass9983869",
-      "isSharing": true,
-      "verified": true,
-      "location": {
-        "latitude": 39.385042,
-        "longitude": -76.621149
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 43,
-      "tuId": "8147836",
-      "fName": "Thurgood",
-      "lName": "Hall",
-      "password": "pass8147836",
-      "isSharing": true,
-      "verified": true,
-      "location": {
-        "latitude": 39.404072,
-        "longitude": -76.595467
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 44,
-      "tuId": "4575531",
-      "fName": "Grace",
-      "lName": "Holiday",
-      "password": "pass4575531",
-      "isSharing": false,
-      "verified": true,
-      "location": {
-        "latitude": 39.39169,
-        "longitude": -76.622227
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 45,
-      "tuId": "9370960",
-      "fName": "Grace",
-      "lName": "Irani",
-      "password": "pass9370960",
-      "isSharing": false,
-      "verified": true,
-      "location": {
-        "latitude": 39.407849,
-        "longitude": -76.619329
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 46,
-      "tuId": "8814701",
-      "fName": "Katherine",
-      "lName": "Hopper",
-      "password": "pass8814701",
-      "isSharing": false,
-      "verified": true,
-      "location": {
-        "latitude": 39.392555,
-        "longitude": -76.618907
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 47,
-      "tuId": "8691557",
-      "fName": "Billie",
-      "lName": "Irani",
-      "password": "pass8691557",
-      "isSharing": true,
-      "verified": true,
-      "location": {
-        "latitude": 39.385594,
-        "longitude": -76.618869
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 48,
-      "tuId": "3430359",
-      "fName": "Thurgood",
-      "lName": "Marshall",
-      "password": "pass3430359",
-      "isSharing": true,
-      "verified": true,
-      "location": {
-        "latitude": 39.409815,
-        "longitude": -76.598568
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 49,
-      "tuId": "9408954",
-      "fName": "Virginia",
-      "lName": "Marshall",
-      "password": "pass9408954",
-      "isSharing": false,
-      "verified": true,
-      "location": {
-        "latitude": 39.39383,
-        "longitude": -76.613902
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 50,
-      "tuId": "7418733",
-      "fName": "Thurgood",
-      "lName": "Holiday",
-      "password": "pass7418733",
-      "isSharing": false,
-      "verified": true,
-      "location": {
-        "latitude": 39.381107,
-        "longitude": -76.58546
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 51,
-      "tuId": "4661109",
-      "fName": "Jal",
-      "lName": "Holiday",
-      "password": "pass4661109",
-      "isSharing": false,
-      "verified": true,
-      "location": {
-        "latitude": 39.435216,
-        "longitude": -76.626259
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 52,
-      "tuId": "9168193",
-      "fName": "Jal",
-      "lName": "Hopper",
-      "password": "pass9168193",
-      "isSharing": false,
-      "verified": true,
-      "location": {
-        "latitude": 39.403456,
-        "longitude": -76.601174
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 53,
-      "tuId": "7282658",
-      "fName": "Jal",
-      "lName": "Marshall",
-      "password": "pass7282658",
-      "isSharing": true,
-      "verified": true,
-      "location": {
-        "latitude": 39.497608,
-        "longitude": -76.487031
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 54,
-      "tuId": "9937166",
-      "fName": "Virginia",
-      "lName": "Holiday",
-      "password": "pass9937166",
-      "isSharing": true,
-      "verified": true,
-      "location": {
-        "latitude": 39.390844,
-        "longitude": -76.612664
-      },
-      "profileImage": null,
-      "simulated": false
-    },
-    {
-      "id": 55,
-      "tuId": "0766253",
-      "fName": "anatole",
-      "lName": "dupuis",
-      "password": "admin",
-      "isSharing": false,
-      "verified": true,
-      "location": {
-        "latitude": 39.40877,
-        "longitude": -76.591791
+        "latitude": 39.39090435526316,
+        "longitude": -76.62383502105263
       },
       "profileImage": null,
       "simulated": false
@@ -829,393 +364,486 @@
   ],
   "validations": [
     {
-      "tuId": "8220726",
+      "tuId": "0766252",
       "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:31.364Z",
-      "completedAt": "2025-12-05T20:38:00.951Z"
+      "status": "pending",
+      "submittedAt": "2025-12-05T22:34:57.220Z"
     },
     {
-      "tuId": "6018048",
+      "tuId": "6419236",
       "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:32.222Z",
-      "completedAt": "2025-12-05T20:38:00.952Z"
+      "status": "pending",
+      "submittedAt": "2025-12-05T22:34:59.997Z"
     },
     {
-      "tuId": "7131385",
+      "tuId": "3639868",
       "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:32.395Z",
-      "completedAt": "2025-12-05T20:38:00.952Z"
+      "status": "pending",
+      "submittedAt": "2025-12-05T22:35:00.913Z"
     },
     {
-      "tuId": "7711712",
+      "tuId": "8623498",
       "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:32.545Z",
-      "completedAt": "2025-12-05T20:38:00.953Z"
+      "status": "pending",
+      "submittedAt": "2025-12-05T22:35:01.058Z"
     },
     {
-      "tuId": "4349082",
+      "tuId": "3479699",
       "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.559Z",
-      "completedAt": "2025-12-05T20:38:00.954Z"
+      "status": "pending",
+      "submittedAt": "2025-12-05T22:35:01.213Z"
     },
     {
-      "tuId": "8394953",
+      "tuId": "1901180",
       "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.561Z",
-      "completedAt": "2025-12-05T20:38:00.955Z"
+      "status": "pending",
+      "submittedAt": "2025-12-05T22:35:01.380Z"
     },
     {
-      "tuId": "9899110",
+      "tuId": "1630759",
       "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.563Z",
-      "completedAt": "2025-12-05T20:38:00.956Z"
+      "status": "pending",
+      "submittedAt": "2025-12-05T22:35:01.542Z"
     },
     {
-      "tuId": "7372485",
+      "tuId": "6863960",
       "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.566Z",
-      "completedAt": "2025-12-05T20:38:00.956Z"
+      "status": "pending",
+      "submittedAt": "2025-12-05T22:35:01.708Z"
     },
     {
-      "tuId": "5218485",
+      "tuId": "2850850",
       "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.568Z",
-      "completedAt": "2025-12-05T20:38:00.957Z"
+      "status": "pending",
+      "submittedAt": "2025-12-06T00:08:50.080Z"
     },
     {
-      "tuId": "3062950",
+      "tuId": "6577034",
       "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.571Z",
-      "completedAt": "2025-12-05T20:38:00.958Z"
+      "status": "pending",
+      "submittedAt": "2025-12-06T00:08:50.243Z"
     },
     {
-      "tuId": "5279315",
+      "tuId": "4794195",
       "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.574Z",
-      "completedAt": "2025-12-05T20:38:00.959Z"
+      "status": "pending",
+      "submittedAt": "2025-12-06T00:08:50.413Z"
     },
     {
-      "tuId": "6269499",
+      "tuId": "3881633",
       "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.576Z",
-      "completedAt": "2025-12-05T20:38:00.959Z"
+      "status": "pending",
+      "submittedAt": "2025-12-06T00:08:50.542Z"
     },
     {
-      "tuId": "4988817",
+      "tuId": "9727932",
       "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.578Z",
-      "completedAt": "2025-12-05T20:38:00.960Z"
+      "status": "pending",
+      "submittedAt": "2025-12-06T00:08:51.028Z"
     },
     {
-      "tuId": "6429355",
+      "tuId": "4511529",
       "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.580Z",
-      "completedAt": "2025-12-05T20:38:00.961Z"
+      "status": "pending",
+      "submittedAt": "2025-12-06T00:08:51.194Z"
     },
     {
-      "tuId": "5220045",
+      "tuId": "6467762",
       "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.583Z",
-      "completedAt": "2025-12-05T20:38:00.962Z"
+      "status": "pending",
+      "submittedAt": "2025-12-06T00:08:53.744Z"
     },
     {
-      "tuId": "4975483",
+      "tuId": "5547065",
       "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.585Z",
-      "completedAt": "2025-12-05T20:38:00.962Z"
+      "status": "pending",
+      "submittedAt": "2025-12-06T00:08:53.891Z"
     },
     {
-      "tuId": "6380406",
+      "tuId": "1540057",
       "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.587Z",
-      "completedAt": "2025-12-05T20:38:00.963Z"
+      "status": "pending",
+      "submittedAt": "2025-12-06T00:08:54.027Z"
     },
     {
-      "tuId": "4596288",
+      "tuId": "8198155",
       "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.589Z",
-      "completedAt": "2025-12-05T20:38:00.964Z"
+      "status": "pending",
+      "submittedAt": "2025-12-06T00:08:54.177Z"
     },
     {
-      "tuId": "4888392",
+      "tuId": "2433228",
       "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.590Z",
-      "completedAt": "2025-12-05T20:38:00.964Z"
+      "status": "pending",
+      "submittedAt": "2025-12-06T00:08:54.343Z"
     },
     {
-      "tuId": "6327034",
+      "tuId": "9226218",
       "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.592Z",
-      "completedAt": "2025-12-05T20:38:00.965Z"
-    },
-    {
-      "tuId": "8461503",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.594Z",
-      "completedAt": "2025-12-05T20:38:00.966Z"
-    },
-    {
-      "tuId": "9409620",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.595Z",
-      "completedAt": "2025-12-05T20:38:00.966Z"
-    },
-    {
-      "tuId": "4303458",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.597Z",
-      "completedAt": "2025-12-05T20:38:00.967Z"
-    },
-    {
-      "tuId": "3788806",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.599Z",
-      "completedAt": "2025-12-05T20:38:00.968Z"
-    },
-    {
-      "tuId": "7521167",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.601Z",
-      "completedAt": "2025-12-05T20:38:00.968Z"
-    },
-    {
-      "tuId": "8043694",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.602Z",
-      "completedAt": "2025-12-05T20:38:00.969Z"
-    },
-    {
-      "tuId": "1657521",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.604Z",
-      "completedAt": "2025-12-05T20:38:00.969Z"
-    },
-    {
-      "tuId": "6810887",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.606Z",
-      "completedAt": "2025-12-05T20:38:00.970Z"
-    },
-    {
-      "tuId": "2210174",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.610Z",
-      "completedAt": "2025-12-05T20:38:00.971Z"
-    },
-    {
-      "tuId": "2572404",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.619Z",
-      "completedAt": "2025-12-05T20:38:00.971Z"
-    },
-    {
-      "tuId": "4366569",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.626Z",
-      "completedAt": "2025-12-05T20:38:00.972Z"
-    },
-    {
-      "tuId": "2410395",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.633Z",
-      "completedAt": "2025-12-05T20:38:00.973Z"
-    },
-    {
-      "tuId": "4343642",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.635Z",
-      "completedAt": "2025-12-05T20:38:00.974Z"
-    },
-    {
-      "tuId": "3482912",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.637Z",
-      "completedAt": "2025-12-05T20:38:00.974Z"
-    },
-    {
-      "tuId": "1715470",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.639Z",
-      "completedAt": "2025-12-05T20:38:00.975Z"
-    },
-    {
-      "tuId": "3865548",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.641Z",
-      "completedAt": "2025-12-05T20:38:00.976Z"
-    },
-    {
-      "tuId": "9086906",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.642Z",
-      "completedAt": "2025-12-05T20:38:00.976Z"
-    },
-    {
-      "tuId": "5381702",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.644Z",
-      "completedAt": "2025-12-05T20:38:00.977Z"
-    },
-    {
-      "tuId": "7623107",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.645Z",
-      "completedAt": "2025-12-05T20:38:00.978Z"
-    },
-    {
-      "tuId": "9024039",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.646Z",
-      "completedAt": "2025-12-05T20:38:00.978Z"
-    },
-    {
-      "tuId": "9079461",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.648Z",
-      "completedAt": "2025-12-05T20:38:00.979Z"
-    },
-    {
-      "tuId": "9983869",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.649Z",
-      "completedAt": "2025-12-05T20:38:00.980Z"
-    },
-    {
-      "tuId": "8147836",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.650Z",
-      "completedAt": "2025-12-05T20:38:00.980Z"
-    },
-    {
-      "tuId": "4575531",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.652Z",
-      "completedAt": "2025-12-05T20:38:00.981Z"
-    },
-    {
-      "tuId": "9370960",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.653Z",
-      "completedAt": "2025-12-05T20:38:00.982Z"
-    },
-    {
-      "tuId": "8814701",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.655Z",
-      "completedAt": "2025-12-05T20:38:00.982Z"
-    },
-    {
-      "tuId": "8691557",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.656Z",
-      "completedAt": "2025-12-05T20:38:00.983Z"
-    },
-    {
-      "tuId": "3430359",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.658Z",
-      "completedAt": "2025-12-05T20:38:00.984Z"
-    },
-    {
-      "tuId": "9408954",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.659Z",
-      "completedAt": "2025-12-05T20:38:00.984Z"
-    },
-    {
-      "tuId": "7418733",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.660Z",
-      "completedAt": "2025-12-05T20:38:00.985Z"
-    },
-    {
-      "tuId": "4661109",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.662Z",
-      "completedAt": "2025-12-05T20:38:00.985Z"
-    },
-    {
-      "tuId": "9168193",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.663Z",
-      "completedAt": "2025-12-05T20:38:00.986Z"
-    },
-    {
-      "tuId": "7282658",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.664Z",
-      "completedAt": "2025-12-05T20:38:00.987Z"
-    },
-    {
-      "tuId": "9937166",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:32:35.666Z",
-      "completedAt": "2025-12-05T20:38:00.987Z"
-    },
-    {
-      "tuId": "0766253",
-      "imageUrl": null,
-      "status": "approved",
-      "submittedAt": "2025-12-05T20:33:03.380Z",
-      "completedAt": "2025-12-05T20:38:00.988Z"
+      "status": "pending",
+      "submittedAt": "2025-12-06T00:08:54.524Z"
     }
   ],
   "messages": [],
-  "rides": [],
+  "rides": [
+    {
+      "id": 2,
+      "riderId": 4,
+      "sharerId": 7,
+      "pickup": {
+        "latitude": 39.39754313686024,
+        "longitude": -76.59525096805858
+      },
+      "destination": {
+        "latitude": 39.39344809279117,
+        "longitude": -76.5935352924905
+      },
+      "price": 0,
+      "status": "complete",
+      "createdAt": "2025-12-06T00:08:14.278Z",
+      "updatedAt": "2025-12-06T00:08:20.005Z"
+    },
+    {
+      "id": 3,
+      "riderId": 2,
+      "sharerId": 8,
+      "pickup": {
+        "latitude": 39.40481201522535,
+        "longitude": -76.59239974114175
+      },
+      "destination": {
+        "latitude": 39.404743710923704,
+        "longitude": -76.58512402579176
+      },
+      "price": 0,
+      "status": "complete",
+      "createdAt": "2025-12-06T00:08:23.360Z",
+      "updatedAt": "2025-12-06T00:08:32.045Z"
+    },
+    {
+      "id": 4,
+      "riderId": 3,
+      "sharerId": 7,
+      "pickup": {
+        "latitude": 39.38425,
+        "longitude": -76.59749
+      },
+      "destination": {
+        "latitude": 39.38426,
+        "longitude": -76.5871
+      },
+      "price": 12,
+      "status": "complete",
+      "createdAt": "2025-12-06T00:09:00.295Z",
+      "updatedAt": "2025-12-06T00:16:50.123Z"
+    },
+    {
+      "id": 5,
+      "riderId": 11,
+      "sharerId": 18,
+      "pickup": {
+        "latitude": 39.38376119872707,
+        "longitude": -76.61149030654282
+      },
+      "destination": {
+        "latitude": 39.393026786347946,
+        "longitude": -76.61192225461572
+      },
+      "price": 0,
+      "status": "complete",
+      "createdAt": "2025-12-06T00:09:42.061Z",
+      "updatedAt": "2025-12-06T00:13:49.767Z"
+    },
+    {
+      "id": 6,
+      "riderId": 20,
+      "sharerId": 22,
+      "pickup": {
+        "latitude": 39.40829797071358,
+        "longitude": -76.61813838314902
+      },
+      "destination": {
+        "latitude": 39.41,
+        "longitude": -76.63
+      },
+      "price": 0,
+      "status": "complete",
+      "createdAt": "2025-12-06T00:09:42.228Z",
+      "updatedAt": "2025-12-06T00:15:34.463Z"
+    },
+    {
+      "id": 7,
+      "riderId": 21,
+      "sharerId": 16,
+      "pickup": {
+        "latitude": 39.38789663030556,
+        "longitude": -76.59018983941779
+      },
+      "destination": {
+        "latitude": 39.380693823133036,
+        "longitude": -76.61046413744705
+      },
+      "price": 0,
+      "status": "complete",
+      "createdAt": "2025-12-06T00:09:42.519Z",
+      "updatedAt": "2025-12-06T00:15:40.294Z"
+    },
+    {
+      "id": 8,
+      "riderId": 1,
+      "sharerId": 9,
+      "pickup": {
+        "latitude": 39.384076682176804,
+        "longitude": -76.58957966227196
+      },
+      "destination": {
+        "latitude": 39.38083425089313,
+        "longitude": -76.58230347264099
+      },
+      "price": 0,
+      "status": "complete",
+      "createdAt": "2025-12-06T00:09:42.705Z",
+      "updatedAt": "2025-12-06T00:14:08.339Z"
+    },
+    {
+      "id": 9,
+      "riderId": 13,
+      "sharerId": 14,
+      "pickup": {
+        "latitude": 39.38583106530064,
+        "longitude": -76.6037334624203
+      },
+      "destination": {
+        "latitude": 39.38,
+        "longitude": -76.58122708013147
+      },
+      "price": 0,
+      "status": "complete",
+      "createdAt": "2025-12-06T00:09:43.164Z",
+      "updatedAt": "2025-12-06T00:19:07.250Z"
+    },
+    {
+      "id": 10,
+      "riderId": 12,
+      "sharerId": 8,
+      "pickup": {
+        "latitude": 39.388753313290145,
+        "longitude": -76.62760624681647
+      },
+      "destination": {
+        "latitude": 39.38,
+        "longitude": -76.63
+      },
+      "price": 0,
+      "status": "complete",
+      "createdAt": "2025-12-06T00:09:43.171Z",
+      "updatedAt": "2025-12-06T00:17:48.160Z"
+    },
+    {
+      "id": 11,
+      "riderId": 6,
+      "sharerId": null,
+      "pickup": {
+        "latitude": 39.39473332390148,
+        "longitude": -76.60716406558024
+      },
+      "destination": {
+        "latitude": 39.41,
+        "longitude": -76.59349067990588
+      },
+      "price": 0,
+      "status": "searching",
+      "createdAt": "2025-12-06T00:09:43.183Z",
+      "updatedAt": "2025-12-06T00:09:43.183Z"
+    },
+    {
+      "id": 12,
+      "riderId": 1,
+      "sharerId": 14,
+      "pickup": {
+        "latitude": 39.3919,
+        "longitude": -76.6125
+      },
+      "destination": {
+        "latitude": 39.4005566,
+        "longitude": -76.6020214
+      },
+      "price": 0,
+      "status": "canceled",
+      "createdAt": "2025-12-06T00:16:02.559Z",
+      "updatedAt": "2025-12-06T00:16:07.072Z"
+    },
+    {
+      "id": 13,
+      "riderId": 1,
+      "sharerId": 14,
+      "pickup": {
+        "latitude": 39.3919,
+        "longitude": -76.6125
+      },
+      "destination": {
+        "latitude": 39.3676301,
+        "longitude": -76.6091293
+      },
+      "price": 0,
+      "status": "canceled",
+      "createdAt": "2025-12-06T00:16:21.646Z",
+      "updatedAt": "2025-12-06T00:16:26.869Z"
+    },
+    {
+      "id": 14,
+      "riderId": 9,
+      "sharerId": 23,
+      "pickup": {
+        "latitude": 39.40661093046325,
+        "longitude": -76.58621626985996
+      },
+      "destination": {
+        "latitude": 39.41,
+        "longitude": -76.58
+      },
+      "price": 0,
+      "status": "accepted",
+      "createdAt": "2025-12-06T00:16:29.683Z",
+      "updatedAt": "2025-12-06T00:16:29.683Z"
+    },
+    {
+      "id": 15,
+      "riderId": 1,
+      "sharerId": 16,
+      "pickup": {
+        "latitude": 39.3919,
+        "longitude": -76.6125
+      },
+      "destination": {
+        "latitude": 39.4006723,
+        "longitude": -76.6025885
+      },
+      "price": 0,
+      "status": "accepted",
+      "createdAt": "2025-12-06T00:16:35.838Z",
+      "updatedAt": "2025-12-06T00:16:35.838Z"
+    },
+    {
+      "id": 16,
+      "riderId": 17,
+      "sharerId": 14,
+      "pickup": {
+        "latitude": 39.38985843419553,
+        "longitude": -76.60905650401547
+      },
+      "destination": {
+        "latitude": 39.40562382917928,
+        "longitude": -76.62770967619367
+      },
+      "price": 0,
+      "status": "accepted",
+      "createdAt": "2025-12-06T00:16:41.628Z",
+      "updatedAt": "2025-12-06T00:16:41.628Z"
+    },
+    {
+      "id": 17,
+      "riderId": 18,
+      "sharerId": 8,
+      "pickup": {
+        "latitude": 39.38315532916787,
+        "longitude": -76.61882409827061
+      },
+      "destination": {
+        "latitude": 39.38,
+        "longitude": -76.60392995073873
+      },
+      "price": 0,
+      "status": "accepted",
+      "createdAt": "2025-12-06T00:16:41.998Z",
+      "updatedAt": "2025-12-06T00:16:41.998Z"
+    },
+    {
+      "id": 18,
+      "riderId": 4,
+      "sharerId": 20,
+      "pickup": {
+        "latitude": 39.39447157582259,
+        "longitude": -76.62117041508374
+      },
+      "destination": {
+        "latitude": 39.396403522343455,
+        "longitude": -76.61076493296724
+      },
+      "price": 0,
+      "status": "accepted",
+      "createdAt": "2025-12-06T00:16:42.037Z",
+      "updatedAt": "2025-12-06T00:16:42.037Z"
+    },
+    {
+      "id": 19,
+      "riderId": 21,
+      "sharerId": 22,
+      "pickup": {
+        "latitude": 39.40419027944378,
+        "longitude": -76.62311016184466
+      },
+      "destination": {
+        "latitude": 39.41,
+        "longitude": -76.63
+      },
+      "price": 0,
+      "status": "complete",
+      "createdAt": "2025-12-06T00:16:42.503Z",
+      "updatedAt": "2025-12-06T00:21:12.898Z"
+    },
+    {
+      "id": 20,
+      "riderId": 24,
+      "sharerId": 24,
+      "pickup": {
+        "latitude": 39.3865057174968,
+        "longitude": -76.60198226137871
+      },
+      "destination": {
+        "latitude": 39.38,
+        "longitude": -76.62202379677191
+      },
+      "price": 0,
+      "status": "complete",
+      "createdAt": "2025-12-06T00:16:42.503Z",
+      "updatedAt": "2025-12-06T00:21:21.493Z"
+    },
+    {
+      "id": 21,
+      "riderId": 10,
+      "sharerId": 7,
+      "pickup": {
+        "latitude": 39.409716080784094,
+        "longitude": -76.62288803062074
+      },
+      "destination": {
+        "latitude": 39.41,
+        "longitude": -76.63
+      },
+      "price": 0,
+      "status": "complete",
+      "createdAt": "2025-12-06T00:16:42.755Z",
+      "updatedAt": "2025-12-06T00:23:35.754Z"
+    },
+    {
+      "id": 22,
+      "riderId": 2,
+      "sharerId": null,
+      "pickup": {
+        "latitude": 39.38495521292633,
+        "longitude": -76.60465560516609
+      },
+      "destination": {
+        "latitude": 39.38,
+        "longitude": -76.62796242793794
+      },
+      "price": 0,
+      "status": "searching",
+      "createdAt": "2025-12-06T00:16:42.961Z",
+      "updatedAt": "2025-12-06T00:16:42.961Z"
+    }
+  ],
   "nextMessageId": 1,
-  "nextRideId": 1
+  "nextRideId": 23
 }

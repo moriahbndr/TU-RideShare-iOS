@@ -15,6 +15,7 @@ class UserManager: ObservableObject {
     @Published var users: [User] = []
     @Published var isSharing = false
     @Published var isLookingForRides = false
+    @Published var isLookingForRiders = false
     @Published var isLoading = false
     @Published var error: String?
     @Published var currentUser: LoginResponse = .init(success: false, user: nil)
@@ -36,7 +37,7 @@ class UserManager: ObservableObject {
      }
 
      isLoading = true
-     var request = URLRequest(url: url)
+     let request = URLRequest(url: url)
 
      URLSession.shared.dataTask(with: request) { data, response, sessionError in
          func finish(_ message: String?) {
@@ -83,7 +84,7 @@ class UserManager: ObservableObject {
         if let sharing = sharing { items.append(.init(name: "isSharing", value: String(sharing))) }
         components.queryItems = items.isEmpty ? nil : items
         guard let url = components.url else { throw URLError(.badURL) }
-        var req = URLRequest(url: url)
+        let req = URLRequest(url: url)
         let (data, response) = try await URLSession.shared.data(for: req)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             let msg = String(data: data, encoding: .utf8) ?? "Unknown error"
@@ -96,7 +97,7 @@ class UserManager: ObservableObject {
         guard let url = URL(string: "\(address)/users/next-id") else {
             throw URLError(.badURL)
         }
-        var request = URLRequest(url: url)
+        let request = URLRequest(url: url)
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse, 200..<300 ~= http.statusCode else {
             let code = (response as? HTTPURLResponse)?.statusCode ?? -1
@@ -108,11 +109,26 @@ class UserManager: ObservableObject {
         }
         return nextId
     }
+    
+    func updateLocation(id: Int, coordinate: Coordinate) async throws {
+        guard let url = URL(string: "\(address)/users/\(id)/location") else { throw URLError(.badURL) }
+        struct Payload: Codable { let latitude: Double; let longitude: Double }
+        let body = try JSONEncoder().encode(Payload(latitude: coordinate.latitude, longitude: coordinate.longitude))
+        var req = URLRequest(url: url)
+        req.httpMethod = "PATCH"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = body
+        let (data, response) = try await URLSession.shared.data(for: req)
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            let message = String(data: data, encoding: .utf8) ?? "Unknown error"
+            throw URLError(.badServerResponse, userInfo: [NSLocalizedDescriptionKey: "Location update failed: \(http.statusCode) \(message)"])
+        }
+    }
 
     @MainActor
     func checkServerHealth() async -> Bool {
         guard let url = URL(string: "\(address)/health") else { return false }
-        var request = URLRequest(url: url)
+        let request = URLRequest(url: url)
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             guard let http = response as? HTTPURLResponse, 200..<300 ~= http.statusCode else {
@@ -369,7 +385,7 @@ class UserManager: ObservableObject {
         
         VStack{
             if let error = userManager.error{
-                Text("\(error)")
+                Text(error)
                 
             }else{
                 
@@ -412,4 +428,3 @@ class UserManager: ObservableObject {
 #Preview {
     userTest(userManager: UserManager())
 }
-

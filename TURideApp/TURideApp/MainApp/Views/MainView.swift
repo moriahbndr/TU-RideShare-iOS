@@ -6,26 +6,30 @@
 //
 
 import SwiftUI
+import Combine
+import CoreLocation
 
 struct MainView : View{
     
     @EnvironmentObject var userManager: UserManager
+    @EnvironmentObject var rideManager: RideManager
+    @EnvironmentObject var locationManager: LocationManager
     @State var shareMode: Bool = false
     
     var body: some View{
         
         TabView{
             // first tab - Map and Home View
-            VStack(spacing: 25){
-                HeaderContainer(shareMode: $shareMode).environmentObject(userManager)
+            VStack(spacing: 12){
+                HeaderContainer(shareMode: $shareMode)
+                    .environmentObject(userManager)
+                    .environmentObject(rideManager)
+                    .environmentObject(locationManager)
                 
-                //ScrollView{
-                   
-                    MapRoot().onAppear(){
+                MapRoot(shareMode: $shareMode)
+                    .onAppear(){
                         userManager.pullUsers()
                     }
-                //}
-               
             }
             .tabItem{
                 Image(systemName: "map.fill")
