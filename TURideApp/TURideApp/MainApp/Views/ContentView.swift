@@ -49,6 +49,15 @@ struct ContentView: View {
                 Task { await restoreActiveRideIfAny() }
             }
         }
+        .onChange(of: userManager.currentUser.success) { _, newValue in
+            isLoggedIn = newValue
+            if newValue {
+                Task { await restoreActiveRideIfAny() }
+            } else {
+                rideManager.currentRide = nil
+                userManager.isLookingForRides = false
+            }
+        }
     }
     
     private func restoreActiveRideIfAny() async {
@@ -444,6 +453,7 @@ struct DriverInfo: View {
     @State private var showRiderPopup = false
     @State private var activeRide: RideSummary?
     @State private var pollTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    @State private var showIncomingRide = false
     
     var body : some View {
         VStack(spacing: 12) {
@@ -454,6 +464,7 @@ struct DriverInfo: View {
                     Task { await startSearching() }
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(.blue)
             }
         }
         .onReceive(pollTimer) { _ in
@@ -498,13 +509,10 @@ struct DriverInfo: View {
             await MainActor.run {
                 rideManager.rides = rides
             }
-            if let candidate = rides.first(where: { ($0.status == .searching || $0.status == .offered) && ($0.sharerId == nil || $0.sharerId == sharer.id) }) {
-                let accepted = try await rideManager.acceptRide(rideId: candidate.id, sharerId: sharer.id)
+            if let candidate = rideManager.pendingRidesForSharer(sharerId: sharer.id).first {
                 await MainActor.run {
-                    activeRide = accepted
+                    activeRide = candidate
                     showRiderPopup = true
-                    isSearching = false
-                    userManager.isLookingForRiders = false
                 }
             }
         } catch {

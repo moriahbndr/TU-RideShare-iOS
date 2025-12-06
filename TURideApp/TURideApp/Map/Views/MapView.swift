@@ -38,8 +38,19 @@ struct MapView : View {
     }
     
     private var nearbySharers: [User] {
-        if let driver = activeDriver {
+        // Rider mode: show assigned driver or nearby sharers.
+        if let driver = activeDriver, isRiderMode {
             return [driver]
+        }
+        if !isRiderMode {
+            // Driver mode: show riders awaiting pickup if assigned
+            if let currentRide = rideManager.currentRide,
+               currentRide.status == .accepted || currentRide.status == .searching || currentRide.status == .offered {
+                if let rider = userManager.users.first(where: { $0.id == currentRide.riderId }) {
+                    return [rider]
+                }
+            }
+            return []
         }
         let availableSharers = userManager.users.filter { user in
             user.isSharing &&

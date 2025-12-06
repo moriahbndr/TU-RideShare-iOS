@@ -241,4 +241,11 @@ final class RideManager: ObservableObject {
             (ride.status == .accepted || ride.status == .enroute || ride.status == .sharing)
         })
     }
+    
+    func pendingRidesForSharer(sharerId: Int) -> [RideSummary] {
+        rides.filter { ride in
+            (ride.status == .searching || ride.status == .offered) &&
+            (ride.sharerId == nil || ride.sharerId == sharerId)
+        }
+    }
 }

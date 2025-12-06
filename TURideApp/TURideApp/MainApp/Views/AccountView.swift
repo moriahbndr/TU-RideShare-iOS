@@ -99,7 +99,9 @@ struct AccountView: View {
                             }
                             
                             NavigationLink{
-                                SignOutScreen()
+                                SignOutScreen {
+                                    userManager.logout()
+                                }
                             } label: {
                                 rowConfig(title: "Sign Out", icon: "arrowshape.turn.up.right.fill")
                             }
@@ -195,8 +197,46 @@ struct PrivacyPolicy: View {
 }
 
 struct SignOutScreen: View {
+    @Environment(\.dismiss) private var dismiss
+    let onLogout: () -> Void
+    @State private var isSigningOut = false
+    
     var body: some View {
-        
+        VStack(spacing: 16) {
+            Text("Are you sure you want to sign out?")
+                .font(.headline)
+                .multilineTextAlignment(.center)
+                .padding(.top, 20)
+            
+            if isSigningOut {
+                ProgressView("Signing out…")
+            }
+            
+            Button(role: .destructive) {
+                performLogout()
+            } label: {
+                Text("Sign Out")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(isSigningOut)
+            
+            Button("Cancel") {
+                dismiss()
+            }
+            .padding(.top, 4)
+            
+            Spacer()
+        }
+        .padding()
+        .navigationTitle("Sign Out")
+    }
+    
+    private func performLogout() {
+        isSigningOut = true
+        onLogout()
+        isSigningOut = false
+        dismiss()
     }
 }
 
