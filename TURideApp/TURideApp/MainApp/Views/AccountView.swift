@@ -53,15 +53,15 @@ struct AccountView: View {
                         
                         
                         // User's accountType (rider or driver)
-                        
-                        Text(user.userType.rawValue)
-                            .font(.caption)
-                            .fontWeight(.semibold)
-                            .padding(.vertical, 8)
-                            .padding(.horizontal, 8)
-                            .background(user.userType == .DRIVER ? Color.teal : Color.green)
-                            .cornerRadius(9)
-                        
+                        if let accountType = user.userType{
+                            Text(accountType.rawValue)
+                                .font(.caption)
+                                .fontWeight(.semibold)
+                                .padding(.vertical, 8)
+                                .padding(.horizontal, 8)
+                                .background(accountType == .DRIVER ? Color.teal : Color.green)
+                                .cornerRadius(9)
+                        }
                         // Account Settings and other resources list
                         VStack{
                             

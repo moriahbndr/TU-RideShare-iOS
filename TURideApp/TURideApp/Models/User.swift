@@ -15,6 +15,7 @@ import Combine
 enum AccountType: String, Codable {
     case DRIVER
     case RIDER
+    case BOTH
 }
 
 struct User: Identifiable, Codable {
@@ -26,7 +27,7 @@ struct User: Identifiable, Codable {
     var isSharing: Bool
     var verified: Bool
     var location: Coordinate
-    var userType: AccountType // type is needed user is either a driver or a rider. Automatically assigned driver on sign up, this is set in the Json.data under userType
+    var userType: AccountType? // optional because server may omit or vary this field
     var profileImage: String?
  }
 
@@ -75,7 +76,6 @@ struct LoginResponse: Decodable {
       let success: Bool
       var user: User?
   }
-
 
 
 

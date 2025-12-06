@@ -10,8 +10,8 @@
       "isSharing": false,
       "verified": false,
       "location": {
-        "latitude": 39.380877,
-        "longitude": -76.5830923
+        "latitude": 39.3919,
+        "longitude": -76.6125
       },
       "profileImage": null,
       "simulated": false
@@ -100,8 +100,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.393562954054055,
-        "longitude": -76.58401041621622
+        "latitude": 39.402485633333335,
+        "longitude": -76.59066306190476
       },
       "profileImage": null,
       "simulated": false
@@ -115,8 +115,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.3794083,
-        "longitude": -76.6306998
+        "latitude": 39.384594022222224,
+        "longitude": -76.62895784444444
       },
       "profileImage": null,
       "simulated": false
@@ -205,8 +205,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.3790832,
-        "longitude": -76.5813315
+        "latitude": 39.373739475,
+        "longitude": -76.58371075
       },
       "profileImage": null,
       "simulated": false
@@ -235,8 +235,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.38093387,
-        "longitude": -76.61667082
+        "latitude": 39.38202527692307,
+        "longitude": -76.62669123076924
       },
       "profileImage": null,
       "simulated": false
@@ -265,8 +265,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.411213963855424,
-        "longitude": -76.63297150602409
+        "latitude": 39.396245574999995,
+        "longitude": -76.62389355
       },
       "profileImage": null,
       "simulated": false
@@ -295,8 +295,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.41156901458333,
-        "longitude": -76.6309239375
+        "latitude": 39.41326867027027,
+        "longitude": -76.62603644864865
       },
       "profileImage": null,
       "simulated": false
@@ -325,8 +325,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.407233149999996,
-        "longitude": -76.58053922500001
+        "latitude": 39.39904702380952,
+        "longitude": -76.60857395714285
       },
       "profileImage": null,
       "simulated": false
@@ -340,8 +340,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.40273865384615,
-        "longitude": -76.58664823076923
+        "latitude": 39.395860060784315,
+        "longitude": -76.58477440784314
       },
       "profileImage": null,
       "simulated": false
@@ -355,8 +355,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.38299193333333,
-        "longitude": -76.57977019242423
+        "latitude": 39.37860006923077,
+        "longitude": -76.57976848846154
       },
       "profileImage": null,
       "simulated": false
