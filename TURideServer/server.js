@@ -6,10 +6,11 @@ const fs = require("fs");
 const path = require("path");
 
 const LOG_BUFFER_LIMIT = 400;
+const LOGIN_STALE_MS = 1000 * 30; // 30 seconds
 const logBuffer = [];
 const CHAT_RETENTION_MS = 1000 * 60 * 60 * 24 * 7;
 const DATA_FILE = path.join(__dirname, "data.json");
-const DATA_VERSION = 1;
+const DATA_VERSION = 5;
 const PERSIST_DEBOUNCE_MS = 250;
 let nextMessageId = 1;
 let nextRideId = 1;
@@ -20,8 +21,19 @@ let autosaveEnabled = true;
 let isSaving = false;
 /** @type {Array<{id:number, senderId:number, receiverId:number, message:string, timestamp:string}>} */
 const chatMessages = [];
-/** @type {Array<{id:number,riderId:number,sharerId:number|null,pickup:{latitude:number,longitude:number},destination:{latitude:number,longitude:number},price:number,status:"searching"|"offered"|"accepted"|"sharing"|"enroute"|"complete"|"canceled",createdAt:string,updatedAt:string}>} */
+/** @type {Array<{id:number,riderId:number,sharerId:number|null,pickup:{latitude:number,longitude:number},destination:{latitude:number,longitude:number},price:number,status:"searching"|"offered"|"accepted"|"sharing"|"enroute"|"arrived"|"complete"|"canceled",createdAt:string,updatedAt:string}>} */
 const rides = [];
+/** @type {Array<{id:number,riderId:number,sharerId:number|null,pickup:{latitude:number,longitude:number},destination:{latitude:number,longitude:number},price:number,status:string,createdAt:string,updatedAt:string,completedAt?:string,canceledAt?:string}>} */
+const rideHistory = [];
+/** @type {Array<{id:number,name:string,description:string,host:string,location:string,latitude:number,longitude:number,start:string,end:string,source?:string}>} */
+const events = [];
+let nextEventId = 1;
+/** @type {Map<number,{userId:number,loggedIn:boolean,timestamp:string}>} */
+const loginHeartbeats = new Map();
+/** @type {Map<number,{userId:number,isDev:boolean}>} */
+const devUsers = new Map();
+/** @type {Set<number>} users that are currently simulation-locked (ignore external location updates) */
+const devSimLocked = new Set();
 
 const serializeLogPart = (part) => {
   if (typeof part === "string") {
@@ -231,8 +243,14 @@ const persistStateToDisk = (forced = false, callback) => {
     validations: Array.from(validations.values()),
     messages: chatMessages,
     rides,
+    rideHistory,
+    events,
+    loginHeartbeats: Array.from(loginHeartbeats.values()),
+    devUsers: Array.from(devUsers.values()),
+    devSimLocked: Array.from(devSimLocked.values()),
     nextMessageId,
     nextRideId,
+    nextEventId,
   };
   fs.writeFile(DATA_FILE, JSON.stringify(payload, null, 2), "utf-8", (err) => {
     isSaving = false;
@@ -371,6 +389,8 @@ const loadPersistentState = () => {
       nextMessageId = 1;
     }
     rides.length = 0;
+    rideHistory.length = 0;
+    events.length = 0;
     if (Array.isArray(data.rides)) {
       data.rides.forEach((entry) => {
         const rideId = Number(entry?.id);
@@ -397,6 +417,7 @@ const loadPersistentState = () => {
             entry?.status === "accepted" ||
             entry?.status === "sharing" ||
             entry?.status === "enroute" ||
+            entry?.status === "arrived" ||
             entry?.status === "complete" ||
             entry?.status === "canceled"
               ? entry.status
@@ -406,10 +427,93 @@ const loadPersistentState = () => {
         });
       });
     }
+    if (Array.isArray(data.rideHistory)) {
+      data.rideHistory.forEach((entry) => {
+        const rideId = Number(entry?.id);
+        const riderId = Number(entry?.riderId);
+        const sharerId = entry?.sharerId === null ? null : Number(entry?.sharerId);
+        if (!Number.isFinite(rideId) || !Number.isFinite(riderId)) {
+          return;
+        }
+        rideHistory.push({
+          id: rideId,
+          riderId,
+          sharerId: Number.isFinite(sharerId) ? sharerId : null,
+          pickup: {
+            latitude: Number(entry?.pickup?.latitude) || 0,
+            longitude: Number(entry?.pickup?.longitude) || 0,
+          },
+          destination: {
+            latitude: Number(entry?.destination?.latitude) || 0,
+            longitude: Number(entry?.destination?.longitude) || 0,
+          },
+          price: Number.isFinite(entry?.price) ? Number(entry.price) : 0,
+          status: String(entry?.status || "complete"),
+          createdAt: entry?.createdAt || new Date().toISOString(),
+          updatedAt: entry?.updatedAt || new Date().toISOString(),
+          completedAt: entry?.completedAt || undefined,
+          canceledAt: entry?.canceledAt || undefined,
+        });
+      });
+    }
+    if (Array.isArray(data.events)) {
+      data.events.forEach((entry) => {
+        const id = Number(entry?.id);
+        if (!Number.isFinite(id)) {
+          return;
+        }
+        events.push({
+          id,
+          name: String(entry?.name ?? ""),
+          description: String(entry?.description ?? ""),
+          host: String(entry?.host ?? ""),
+          location: String(entry?.location ?? ""),
+          latitude: Number(entry?.latitude) || 0,
+          longitude: Number(entry?.longitude) || 0,
+          start: entry?.start || new Date().toISOString(),
+          end: entry?.end || entry?.start || new Date().toISOString(),
+          source: entry?.source ? String(entry.source) : undefined,
+        });
+      });
+    }
     if (rides.length > 0) {
       nextRideId = Math.max(...rides.map((entry) => Number(entry.id) || 0)) + 1;
     } else {
       nextRideId = 1;
+    }
+    if (Array.isArray(data.events) && data.events.length > 0) {
+      nextEventId = Math.max(...events.map((entry) => Number(entry.id) || 0)) + 1;
+    } else {
+      nextEventId = 1;
+    }
+    loginHeartbeats.clear();
+    if (Array.isArray(data.loginHeartbeats)) {
+      data.loginHeartbeats.forEach((entry) => {
+        const userId = Number(entry?.userId);
+        const loggedIn = Boolean(entry?.loggedIn);
+        const timestamp = entry?.timestamp || new Date().toISOString();
+        if (!Number.isFinite(userId)) {
+          return;
+        }
+        loginHeartbeats.set(userId, { userId, loggedIn, timestamp });
+      });
+    }
+    devUsers.clear();
+    if (Array.isArray(data.devUsers)) {
+      data.devUsers.forEach((entry) => {
+        const userId = Number(entry?.userId);
+        if (!Number.isFinite(userId)) return;
+        devUsers.set(userId, { userId, isDev: Boolean(entry?.isDev) });
+      });
+    }
+    devSimLocked.clear();
+    if (Array.isArray(data.devSimLocked)) {
+      data.devSimLocked.forEach((uid) => {
+        const n = Number(uid);
+        if (Number.isFinite(n)) {
+          devSimLocked.add(n);
+        }
+      });
     }
     pendingPersist = false;
     changeCounter = 0;
@@ -427,7 +531,13 @@ const resetState = () => {
   validations.clear();
   seedValidations().forEach(([key, record]) => validations.set(key, record));
   rides.length = 0;
+  rideHistory.length = 0;
+  events.length = 0;
+  devUsers.clear();
+  devSimLocked.clear();
   nextRideId = 1;
+  nextEventId = 1;
+  loginHeartbeats.clear();
 };
 
 const computeNextUserId = () => {
@@ -474,6 +584,14 @@ const getUser = (id) => {
   return { user };
 };
 
+const isDevUser = (userId) => {
+  const entry = devUsers.get(Number(userId));
+  return Boolean(entry?.isDev);
+};
+
+const lockDevSim = (userId) => devSimLocked.add(Number(userId));
+const unlockDevSim = (userId) => devSimLocked.delete(Number(userId));
+
 const getUserByTuId = (tuId) => {
   const user = Array.from(users.values()).find((entry) => entry.tuId === tuId);
   if (!user) {
@@ -496,6 +614,9 @@ const hashSecret = (value) => {
   return createHash("sha256").update(String(value || "")).digest("hex");
 };
 
+const TOWSON_LAT_RANGE = [39.37, 39.42];
+const TOWSON_LON_RANGE = [-76.64, -76.57];
+
 const logLoginAttempt = (tuId, password, status) => {
   const timestamp = new Date().toISOString();
   recordLog(
@@ -503,11 +624,27 @@ const logLoginAttempt = (tuId, password, status) => {
   );
 };
 
+const archiveRide = (ride, { completedAt, canceledAt }) => {
+  if (!ride) return;
+  const existingIdx = rideHistory.findIndex((r) => r.id === ride.id);
+  const entry = {
+    ...ride,
+    completedAt: completedAt || ride.completedAt,
+    canceledAt: canceledAt || ride.canceledAt,
+    status: ride.status,
+  };
+  if (existingIdx >= 0) {
+    rideHistory.splice(existingIdx, 1, entry);
+  } else {
+    rideHistory.push(entry);
+  }
+};
+
 const isUserBusy = (userId) => {
   return rides.some(
     (ride) =>
       (ride.riderId === userId || ride.sharerId === userId) &&
-      ["offered", "accepted", "enroute"].includes(ride.status)
+      ["offered", "accepted", "enroute", "sharing", "arrived"].includes(ride.status)
   );
 };
 
@@ -713,6 +850,11 @@ app.patch("/users/:id/location", (req, res) => {
   if (error) {
     return res.status(404).json({ error });
   }
+  const override =
+    req.headers["x-tur-dev-override"] === "1" || req.headers["x-tur-dev-override"] === 1;
+  if (devSimLocked.has(user.id) && !override) {
+    return res.status(409).json({ error: "User location is locked by dev simulation." });
+  }
 
   const { latitude, longitude } = req.body;
   if (
@@ -794,6 +936,9 @@ app.delete("/users/:id", (req, res) => {
   users.delete(user.id);
   validations.delete(user.tuId);
   removeMessagesForUser(user.id);
+  loginHeartbeats.delete(user.id);
+  devUsers.delete(user.id);
+  devSimLocked.delete(user.id);
   recordLog(
     `Deleted user ${user.id} (${user.fName} ${user.lName}); removed ${before - rides.length} ride(s)`
   );
@@ -808,6 +953,9 @@ app.delete("/users", (_req, res) => {
   rides.splice(0, rides.length);
   nextRideId = 1;
   recordLog("All users, validations, and rides deleted");
+  loginHeartbeats.clear();
+  devUsers.clear();
+  devSimLocked.clear();
   markDirty();
   return res.status(204).end();
 });
@@ -937,6 +1085,40 @@ app.post("/messages", (req, res) => {
   return res.status(201).json(payload);
 });
 
+app.get("/messages/conversations", (req, res) => {
+  purgeOldMessages();
+  const userId = Number(req.query.userId);
+  if (!Number.isFinite(userId)) {
+    return res.status(400).json({ error: "userId is required." });
+  }
+  const user = getUser(userId);
+  if (user.error) {
+    return res.status(404).json({ error: "User not found." });
+  }
+  /** @type {Map<number,{userId:number,lastMessage:string,lastTimestamp:string}>} */
+  const map = new Map();
+  chatMessages.forEach((entry) => {
+    if (entry.senderId === userId || entry.receiverId === userId) {
+      const other = entry.senderId === userId ? entry.receiverId : entry.senderId;
+      const ts = Date.parse(entry.timestamp);
+      const existing = map.get(other);
+      if (!existing || (!Number.isNaN(ts) && ts > Date.parse(existing.lastTimestamp))) {
+        map.set(other, {
+          userId: other,
+          lastMessage: entry.message,
+          lastTimestamp: entry.timestamp,
+        });
+      }
+    }
+  });
+  const result = Array.from(map.values()).sort((a, b) => {
+    const ta = Date.parse(a.lastTimestamp);
+    const tb = Date.parse(b.lastTimestamp);
+    return (Number.isNaN(tb) ? 0 : tb) - (Number.isNaN(ta) ? 0 : ta);
+  });
+  return res.json(result);
+});
+
 app.post("/rides/search", (req, res) => {
   const riderId = Number(req.body?.riderId ?? req.query?.riderId);
   const rawPrice = req.body?.price ?? req.query?.price;
@@ -955,6 +1137,10 @@ app.post("/rides/search", (req, res) => {
     latitude: Number(req.body?.destination?.latitude),
     longitude: Number(req.body?.destination?.longitude),
   };
+  const forceSearch =
+    req.body?.forceSearch === true ||
+    req.body?.forceSearch === "true" ||
+    req.query?.forceSearch === "true";
 
   if (!Number.isFinite(riderId)) {
     return res.status(400).json({ error: "riderId is required." });
@@ -975,9 +1161,13 @@ app.post("/rides/search", (req, res) => {
     return res.status(409).json({ error: "Rider already has an active ride." });
   }
 
-  const candidates = Array.from(users.values()).filter(
-    (u) => u.isSharing && u.verified && !isUserBusy(u.id)
-  );
+  const riderIsDev = isDevUser(riderId);
+
+  const candidates = forceSearch || riderIsDev
+    ? []
+    : Array.from(users.values()).filter(
+        (u) => u.isSharing && u.verified && !isUserBusy(u.id)
+      );
   let chosen = null;
   if (candidates.length > 0) {
     candidates.sort(
@@ -1002,6 +1192,56 @@ app.post("/rides/search", (req, res) => {
   recordLog(
     `Ride ${ride.id} created for rider ${riderId} -> sharer ${ride.sharerId ?? "pending"} (${ride.status})`
   );
+  markDirty();
+  return res.status(201).json(ride);
+});
+
+// Test helper: create a ride stuck in "searching" (no auto-assign)
+app.post("/rides/create-waiting", (req, res) => {
+  const riderId = Number(req.body?.riderId ?? req.query?.riderId);
+  const pickup = {
+    latitude: Number(req.body?.pickup?.latitude),
+    longitude: Number(req.body?.pickup?.longitude),
+  };
+  const destination = {
+    latitude: Number(req.body?.destination?.latitude),
+    longitude: Number(req.body?.destination?.longitude),
+  };
+  const priceRaw = req.body?.price ?? req.query?.price ?? 0;
+  const price = priceRaw === "free" || priceRaw === "0" || priceRaw === 0 ? 0 : Number(priceRaw) || 0;
+
+  if (!Number.isFinite(riderId)) {
+    return res.status(400).json({ error: "riderId is required." });
+  }
+  const rider = getUser(riderId);
+  if (rider.error) {
+    return res.status(404).json({ error: "Rider not found." });
+  }
+  if (
+    !Number.isFinite(pickup.latitude) ||
+    !Number.isFinite(pickup.longitude) ||
+    !Number.isFinite(destination.latitude) ||
+    !Number.isFinite(destination.longitude)
+  ) {
+    return res.status(400).json({ error: "pickup and destination coordinates are required." });
+  }
+  if (isUserBusy(riderId)) {
+    return res.status(409).json({ error: "Rider already has an active ride." });
+  }
+
+  const ride = {
+    id: nextRideId++,
+    riderId,
+    sharerId: null,
+    pickup,
+    destination,
+    price,
+    status: "searching",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+  rides.push(ride);
+  recordLog(`Ride ${ride.id} created (waiting) for rider ${riderId} -> status ${ride.status}`);
   markDirty();
   return res.status(201).json(ride);
 });
@@ -1032,10 +1272,261 @@ app.get("/rides", (req, res) => {
   }
   if (req.query.active === "true") {
     result = result.filter((ride) =>
-      ["searching", "offered", "accepted", "sharing", "enroute"].includes(ride.status)
+      ["searching", "offered", "accepted", "sharing", "enroute", "arrived"].includes(
+        ride.status
+      )
     );
   }
   return res.json(result);
+});
+
+app.get("/rides/history", (_req, res) => {
+  return res.json(rideHistory);
+});
+
+const randomTowsonCoord = () => {
+  return {
+    latitude: Number((Math.random() * (TOWSON_LAT_RANGE[1] - TOWSON_LAT_RANGE[0]) + TOWSON_LAT_RANGE[0]).toFixed(6)),
+    longitude: Number((Math.random() * (TOWSON_LON_RANGE[1] - TOWSON_LON_RANGE[0]) + TOWSON_LON_RANGE[0]).toFixed(6)),
+  };
+};
+
+const parseICSDate = (value) => {
+  if (!value) return new Date().toISOString();
+  const cleaned = String(value).replace(/^DTSTART(:|;TZID=[^:]+:)/, "");
+  // Expecting format YYYYMMDDTHHmmssZ
+  const iso =
+    cleaned.length >= 15
+      ? `${cleaned.slice(0, 4)}-${cleaned.slice(4, 6)}-${cleaned.slice(6, 8)}T${cleaned.slice(
+          9,
+          11
+        )}:${cleaned.slice(11, 13)}:${cleaned.slice(13, 15)}Z`
+      : cleaned;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+};
+
+const createEventRecord = (payload) => {
+  const id = nextEventId++;
+  const coord =
+    Number.isFinite(payload.latitude) && Number.isFinite(payload.longitude)
+      ? { latitude: payload.latitude, longitude: payload.longitude }
+      : randomTowsonCoord();
+  return {
+    id,
+    name: String(payload.name || `Event ${id}`),
+    description: String(payload.description || ""),
+    host: String(payload.host || "Towson University"),
+    location: String(payload.location || "Towson, MD"),
+    latitude: Number(coord.latitude) || 0,
+    longitude: Number(coord.longitude) || 0,
+    start: payload.start || new Date().toISOString(),
+    end: payload.end || payload.start || new Date().toISOString(),
+    source: payload.source ? String(payload.source) : undefined,
+  };
+};
+
+const loadDefaultEventsFromFile = (opts = { clear: false }) => {
+  const defaultsPath = path.join(__dirname, "events-defaults.json");
+  if (!fs.existsSync(defaultsPath)) {
+    return 0;
+  }
+  const raw = fs.readFileSync(defaultsPath, "utf-8");
+  let parsed = [];
+  try {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    console.error("Failed to parse events-defaults.json:", err);
+    return 0;
+  }
+  if (!Array.isArray(parsed) || parsed.length === 0) {
+    return 0;
+  }
+  if (opts.clear) {
+    events.splice(0, events.length);
+    nextEventId = 1;
+  }
+  parsed.forEach((entry) => {
+    const record = createEventRecord({
+      name: entry.name,
+      description: entry.description,
+      host: entry.host,
+      location: entry.location,
+      latitude: entry.latitude,
+      longitude: entry.longitude,
+      start: entry.start,
+      end: entry.end,
+      source: entry.source || "towson-default",
+    });
+    events.push(record);
+  });
+  markDirty();
+  recordLog(`Loaded ${parsed.length} default events${opts.clear ? " (reset)" : ""}`);
+  return parsed.length;
+};
+
+app.get("/events", (req, res) => {
+  let result = events.slice();
+  const start = req.query.start ? Date.parse(req.query.start) : null;
+  const end = req.query.end ? Date.parse(req.query.end) : null;
+  if (start || end) {
+    result = result.filter((entry) => {
+      const s = Date.parse(entry.start);
+      if (Number.isNaN(s)) return false;
+      if (start && s < start) return false;
+      if (end && s > end) return false;
+      return true;
+    });
+  }
+  return res.json(result);
+});
+
+app.post("/events", (req, res) => {
+  const payload = req.body || {};
+  if (!payload.name) {
+    return res.status(400).json({ error: "name is required." });
+  }
+  const record = createEventRecord(payload);
+  events.push(record);
+  recordLog(`Event ${record.id} created (${record.name})`);
+  markDirty();
+  return res.status(201).json(record);
+});
+
+app.post("/events/random", (_req, res) => {
+  const record = createEventRecord({
+    name: `Towson Event ${nextEventId}`,
+    description: "Generated test event",
+    host: "Towson University",
+    location: "Towson, MD",
+    start: new Date().toISOString(),
+    end: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+  });
+  events.push(record);
+  recordLog(`Random event ${record.id} created`);
+  markDirty();
+  return res.status(201).json(record);
+});
+
+app.delete("/events/:id", (req, res) => {
+  const id = Number(req.params.id);
+  if (Number.isNaN(id)) {
+    return res.status(400).json({ error: "Invalid event id." });
+  }
+  const idx = events.findIndex((e) => e.id === id);
+  if (idx === -1) {
+    return res.status(404).json({ error: "Event not found." });
+  }
+  const [removed] = events.splice(idx, 1);
+  recordLog(`Event ${id} deleted`);
+  markDirty();
+  return res.json(removed);
+});
+
+app.delete("/events", (_req, res) => {
+  events.splice(0, events.length);
+  nextEventId = 1;
+  recordLog("All events deleted");
+  markDirty();
+  return res.status(204).end();
+});
+
+app.post("/events/import/towson", async (_req, res) => {
+  try {
+    const imported = loadDefaultEventsFromFile({ clear: true });
+    return res.json({ imported });
+  } catch (err) {
+    return res.status(500).json({ error: String(err) });
+  }
+});
+
+app.post("/events/restore-defaults", async (_req, res) => {
+  try {
+    const imported = loadDefaultEventsFromFile({ clear: true });
+    return res.json({ imported });
+  } catch (err) {
+    return res.status(500).json({ error: String(err) });
+  }
+});
+
+app.post("/sessions/heartbeat", (req, res) => {
+  const userId = Number(req.body?.userId ?? req.query?.userId);
+  const loggedIn =
+    req.body?.loggedIn === true ||
+    req.body?.loggedIn === "true" ||
+    req.query?.loggedIn === "true";
+  if (!Number.isFinite(userId)) {
+    return res.status(400).json({ error: "userId is required." });
+  }
+  const { error, user } = getUser(userId);
+  if (error) {
+    return res.status(404).json({ error: "User not found." });
+  }
+  const timestamp = new Date().toISOString();
+  loginHeartbeats.set(userId, { userId, loggedIn, timestamp });
+  markDirty();
+  return res.json({ ok: true, userId, loggedIn, timestamp });
+});
+
+app.get("/sessions/status", (req, res) => {
+  const now = Date.now();
+  const userId = req.query.userId ? Number(req.query.userId) : null;
+  if (userId !== null && !Number.isFinite(userId)) {
+    return res.status(400).json({ error: "userId must be numeric." });
+  }
+  const entries = Array.from(loginHeartbeats.values())
+    .filter((entry) => (userId === null ? true : entry.userId === userId))
+    .map((entry) => {
+      const ts = Date.parse(entry.timestamp);
+      const fresh = Number.isNaN(ts) ? false : now - ts < LOGIN_STALE_MS;
+      return { ...entry, loggedIn: entry.loggedIn && fresh };
+    });
+  return res.json(entries);
+});
+
+app.post("/dev/users/:id", (req, res) => {
+  const userId = Number(req.params.id);
+  if (Number.isNaN(userId)) {
+    return res.status(400).json({ error: "Invalid user id." });
+  }
+  const flag =
+    req.body?.isDev === true ||
+    req.body?.isDev === "true" ||
+    req.query?.isDev === "true";
+  const { error, user } = getUser(userId);
+  if (error) {
+    return res.status(404).json({ error });
+  }
+  devUsers.set(userId, { userId, isDev: Boolean(flag) });
+  recordLog(`User ${userId} dev flag set to ${Boolean(flag)}`);
+  markDirty();
+  return res.json({ userId, isDev: Boolean(flag) });
+});
+
+app.get("/dev/users", (_req, res) => {
+  return res.json(Array.from(devUsers.values()));
+});
+
+app.post("/dev/sim-lock/:id", (req, res) => {
+  const userId = Number(req.params.id);
+  if (Number.isNaN(userId)) {
+    return res.status(400).json({ error: "Invalid user id." });
+  }
+  const { error } = getUser(userId);
+  if (error) {
+    return res.status(404).json({ error });
+  }
+  devSimLocked.add(userId);
+  return res.json({ userId, locked: true });
+});
+
+app.post("/dev/sim-unlock/:id", (req, res) => {
+  const userId = Number(req.params.id);
+  if (Number.isNaN(userId)) {
+    return res.status(400).json({ error: "Invalid user id." });
+  }
+  devSimLocked.delete(userId);
+  return res.json({ userId, locked: false });
 });
 
 app.post("/rides/:id/accept", (req, res) => {
@@ -1090,6 +1581,7 @@ app.post("/rides/:id/complete", (req, res) => {
   }
   ride.status = "complete";
   ride.updatedAt = new Date().toISOString();
+  archiveRide(ride, { completedAt: ride.updatedAt });
   recordLog(`Ride ${ride.id} marked complete`);
   markDirty();
   return res.json(ride);
@@ -1102,7 +1594,59 @@ app.post("/rides/:id/cancel", (req, res) => {
   }
   ride.status = "canceled";
   ride.updatedAt = new Date().toISOString();
+  archiveRide(ride, { canceledAt: ride.updatedAt });
   recordLog(`Ride ${ride.id} canceled`);
+  markDirty();
+  return res.json(ride);
+});
+
+app.post("/rides/:id/arrived", (req, res) => {
+  const { error, ride } = getRide(req.params.id);
+  if (error) {
+    return res.status(404).json({ error });
+  }
+  if (!ride.sharerId) {
+    return res.status(409).json({ error: "Ride has no sharer assigned." });
+  }
+  if (!["sharing", "enroute", "accepted"].includes(ride.status)) {
+    return res.status(409).json({ error: `Ride is ${ride.status} and cannot be marked arrived.` });
+  }
+  ride.status = "arrived";
+  ride.updatedAt = new Date().toISOString();
+  recordLog(`Ride ${ride.id} arrived at destination`);
+  markDirty();
+  return res.json(ride);
+});
+
+app.post("/rides/:id/finish", (req, res) => {
+  const { error, ride } = getRide(req.params.id);
+  if (error) {
+    return res.status(404).json({ error });
+  }
+  const sharerId = req.body?.sharerId ?? req.query?.sharerId;
+  if (ride.sharerId && typeof sharerId !== "undefined" && Number(sharerId) !== ride.sharerId) {
+    return res
+      .status(403)
+      .json({ error: `Sharer mismatch. Ride assigned to ${ride.sharerId}.` });
+  }
+  if (!["arrived", "sharing", "enroute"].includes(ride.status)) {
+    return res.status(409).json({ error: `Ride is ${ride.status} and cannot be finished.` });
+  }
+  const rider = users.get(ride.riderId);
+  const sharer = ride.sharerId ? users.get(ride.sharerId) : null;
+  if (!rider || !sharer || !rider.location || !sharer.location) {
+    return res.status(409).json({ error: "Rider or sharer location unavailable; cannot finish." });
+  }
+  const gap = distanceMeters(rider.location, sharer.location);
+  if (!Number.isFinite(gap) || gap > 200) {
+    return res
+      .status(409)
+      .json({ error: `Driver and rider must be within 200m to finish (current ${Math.round(gap)}m).` });
+  }
+  ride.status = "complete";
+  ride.updatedAt = new Date().toISOString();
+  archiveRide(ride, { completedAt: ride.updatedAt });
+  recordLog(`Ride ${ride.id} finished`);
   markDirty();
   return res.json(ride);
 });
@@ -1117,6 +1661,7 @@ app.delete("/rides/:id", (req, res) => {
     return res.status(404).json({ error: "Ride not found." });
   }
   const [removed] = rides.splice(idx, 1);
+  archiveRide(removed, {});
   recordLog(`Ride ${parsedId} deleted`);
   markDirty();
   return res.json(removed);
@@ -1124,6 +1669,7 @@ app.delete("/rides/:id", (req, res) => {
 
 app.delete("/rides", (_req, res) => {
   rides.splice(0, rides.length);
+  rideHistory.splice(0, rideHistory.length);
   nextRideId = 1;
   recordLog("All rides deleted");
   markDirty();
@@ -1179,6 +1725,11 @@ app.get("/logs", (req, res) => {
   const recent = logBuffer.slice(-limit);
   return res.json(recent);
 });
+
+// Load default events on startup if none are persisted
+if (events.length === 0) {
+  loadDefaultEventsFromFile({ clear: true });
+}
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {

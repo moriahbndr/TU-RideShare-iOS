@@ -238,8 +238,19 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.server_logs_error: Optional[str] = None
         self.messages_payload: List[Dict[str, Any]] = []
         self.messages_error: Optional[str] = None
+        self.conv_list_payload: List[Dict[str, Any]] = []
+        self.conv_list_error: Optional[str] = None
+        self.conv_thread_payload: List[Dict[str, Any]] = []
+        self.conv_thread_error: Optional[str] = None
+        self.conv_partner_id: Optional[int] = None
+        self.conv_direction_primary = True
+        self.login_status_payload: Dict[int, Dict[str, Any]] = {}
         self.rides_payload: List[Dict[str, Any]] = []
         self.rides_error: Optional[str] = None
+        self.ride_history_payload: List[Dict[str, Any]] = []
+        self.ride_history_error: Optional[str] = None
+        self.events_payload: List[Dict[str, Any]] = []
+        self.events_error: Optional[str] = None
         self.current_message_pair: Tuple[Optional[int], Optional[int]] = (None, None)
         self.simulation_running = False
         self.simulation_thread: Optional[threading.Thread] = None
@@ -248,10 +259,20 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.persistence_state: Optional[Dict[str, Any]] = None
         self.persistence_error: Optional[str] = None
         self.selected_ride_id: Optional[int] = None
+        self.dev_simulations: Dict[int, Dict[str, Any]] = {}
         self.ride_playbacks: Dict[int, Dict[str, Any]] = {}
         self.sharer_wander_state: Dict[int, Dict[str, Any]] = {}
         self.sharer_wander_stop = threading.Event()
         self.sharer_wander_thread: Optional[threading.Thread] = None
+        self.login_pulse_timer: Optional[QtCore.QTimer] = None
+        self.login_pulse_running = False
+        self.login_single_pulse_timer: Optional[QtCore.QTimer] = None
+        self.login_single_pulse_user: Optional[int] = None
+        self.dev_flags: Dict[int, bool] = {}
+        self.events_payload: List[Dict[str, Any]] = []
+        self.events_error: Optional[str] = None
+        self.ride_history_payload: List[Dict[str, Any]] = []
+        self.ride_history_error: Optional[str] = None
         self._table_widgets: List[QtWidgets.QTableWidget] = []
         self.tables_expanded = False
         self.table_rows_compact = 10
@@ -263,7 +284,6 @@ class ControlPanel(QtWidgets.QMainWindow):
         self._map_initialized = False
         self._map_ready = False
         self.server_logs_enabled = False
-
         self.controller = ServerController(self.server_dir, self.queue_log)
         self.auto_start_server = True
         self._first_sync = True
@@ -332,9 +352,9 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.user_refresh_btn = QtWidgets.QPushButton("Refresh users")
         self.user_status = QtWidgets.QLabel("Users: —")
         self.user_table = QtWidgets.QTableWidget()
-        self.user_table.setColumnCount(9)
+        self.user_table.setColumnCount(11)
         self.user_table.setHorizontalHeaderLabels(
-            ["ID", "TU Id", "Password", "Name", "Sharing", "Verified", "Sim", "Latitude", "Longitude"]
+            ["ID", "TU Id", "Password", "Name", "Sharing", "Verified", "Dev", "Logged in", "Sim", "Latitude", "Longitude"]
         )
         self.user_table.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Interactive)
         self._register_table(self.user_table)
@@ -671,12 +691,14 @@ class ControlPanel(QtWidgets.QMainWindow):
         sim_page = self._build_simulation_page()
         msg_page = self._build_messaging_tab()
         logs_page = self._build_logs_page()
+        events_page = self._build_events_page()
 
         self.page_order = {
             "users": self.pages.addWidget(users_page),
             "sim": self.pages.addWidget(sim_page),
             "msg": self.pages.addWidget(msg_page),
             "logs": self.pages.addWidget(logs_page),
+            "events": self.pages.addWidget(events_page),
         }
 
         main_container = QtWidgets.QWidget()
@@ -793,7 +815,7 @@ class ControlPanel(QtWidgets.QMainWindow):
         layout.addWidget(self.table_expand_checkbox)
 
         layout.addStretch()
-        nav_items = [("Users", "users"), ("Simulation", "sim"), ("Messaging", "msg"), ("Logs", "logs")]
+        nav_items = [("Users", "users"), ("Simulation", "sim"), ("Events", "events"), ("Messaging", "msg"), ("Logs", "logs")]
         self.nav_buttons = {}
         for label, key in nav_items:
             btn = QtWidgets.QPushButton(label)
@@ -827,8 +849,11 @@ class ControlPanel(QtWidgets.QMainWindow):
             self._refresh_users("manual")
             self._update_playback_ui()
         elif key == "msg":
-            self._refresh_users("manual")
+            self._refresh_users("manual", include_all=True)
+            self._ensure_conversation_selection()
             self._refresh_conversation("manual")
+            # Simple chat view needs convo list
+            self._refresh_conversation_list("manual")
         elif key == "logs":
             self._refresh_server_logs("manual")
         self._refresh_health("manual")
@@ -948,6 +973,12 @@ class ControlPanel(QtWidgets.QMainWindow):
         tools_layout.addWidget(QtWidgets.QLabel("Longitude:"), 2, 2)
         tools_layout.addWidget(self._detach(self.manage_lon_edit), 2, 3)
         tools_layout.addWidget(self._detach(self.update_location_btn), 2, 4)
+        self.dev_mark_btn = QtWidgets.QPushButton("Mark as dev")
+        self.dev_mark_btn.clicked.connect(lambda: self._set_dev_flag(True))
+        tools_layout.addWidget(self.dev_mark_btn, 3, 0)
+        self.dev_unmark_btn = QtWidgets.QPushButton("Unmark dev")
+        self.dev_unmark_btn.clicked.connect(lambda: self._set_dev_flag(False))
+        tools_layout.addWidget(self.dev_unmark_btn, 3, 1)
         tools_layout.addWidget(self._detach(self.user_tools_status_label), 3, 0, 1, 5)
         tools_section.setContentLayout(tools_layout)
         user_layout.addWidget(tools_section)
@@ -962,6 +993,44 @@ class ControlPanel(QtWidgets.QMainWindow):
         login_layout.addWidget(self._detach(self.login_status_label), 1, 0, 1, 5)
         login_section.setContentLayout(login_layout)
         user_layout.addWidget(login_section)
+
+        heartbeat_group = CollapsibleSection("Login heartbeat (sim)", expanded=False)
+        hb_layout = QtWidgets.QHBoxLayout()
+        self.login_pulse_start_btn = QtWidgets.QPushButton("Log ALL users in (start pulse)")
+        self.login_pulse_start_btn.clicked.connect(self._start_login_pulse)
+        hb_layout.addWidget(self.login_pulse_start_btn)
+        self.login_pulse_stop_btn = QtWidgets.QPushButton("Stop ALL pulse")
+        self.login_pulse_stop_btn.clicked.connect(self._stop_login_pulse)
+        hb_layout.addWidget(self.login_pulse_stop_btn)
+        self.login_logout_all_btn = QtWidgets.QPushButton("Log out all users")
+        self.login_logout_all_btn.clicked.connect(self._logout_all_users)
+        hb_layout.addWidget(self.login_logout_all_btn)
+        hb_layout.addStretch()
+        hb_container = QtWidgets.QWidget()
+        hb_container.setLayout(hb_layout)
+
+        single_row = QtWidgets.QHBoxLayout()
+        single_row.addWidget(QtWidgets.QLabel("User id:"))
+        self.login_single_id_edit = QtWidgets.QLineEdit()
+        self.login_single_id_edit.setPlaceholderText("Use selected")
+        self.login_single_id_edit.setFixedWidth(120)
+        single_row.addWidget(self.login_single_id_edit)
+        self.login_pulse_single_start = QtWidgets.QPushButton("Start single pulse")
+        self.login_pulse_single_start.clicked.connect(self._start_single_login_pulse)
+        single_row.addWidget(self.login_pulse_single_start)
+        self.login_pulse_single_stop = QtWidgets.QPushButton("Stop single pulse")
+        self.login_pulse_single_stop.clicked.connect(self._stop_single_login_pulse)
+        single_row.addWidget(self.login_pulse_single_stop)
+        single_row.addStretch()
+        single_container = QtWidgets.QWidget()
+        single_container.setLayout(single_row)
+
+        hb_wrapper = QtWidgets.QVBoxLayout()
+        hb_wrapper.setContentsMargins(0, 0, 0, 0)
+        hb_wrapper.addWidget(hb_container)
+        hb_wrapper.addWidget(single_container)
+        heartbeat_group.setContentLayout(hb_wrapper)
+        user_layout.addWidget(heartbeat_group)
 
         user_group = QtWidgets.QGroupBox("Users")
         u_layout = QtWidgets.QVBoxLayout(user_group)
@@ -1086,6 +1155,7 @@ class ControlPanel(QtWidgets.QMainWindow):
         layout.setContentsMargins(12, 12, 12, 12)
         layout.setSpacing(10)
         ride_tab = self._build_ride_tab()
+        dev_ride_tab = self._build_dev_ride_tab()
         header_row = QtWidgets.QHBoxLayout()
         title = QtWidgets.QLabel("Simulation")
         title.setStyleSheet("font-size:18px; font-weight:bold; color:#f5c542;")
@@ -1107,10 +1177,14 @@ class ControlPanel(QtWidgets.QMainWindow):
         jump_view = QtWidgets.QPushButton("View")
         jump_view.clicked.connect(lambda: self._scroll_to_widget(scroll, getattr(self, "ride_view_stack", ride_tab)))
         jump_row.addWidget(jump_view)
+        jump_dev = QtWidgets.QPushButton("Dev rides")
+        jump_dev.clicked.connect(lambda: self._scroll_to_widget(scroll, dev_ride_tab))
+        jump_row.addWidget(jump_dev)
         jump_row.addStretch()
         layout.addLayout(jump_row)
 
         layout.addWidget(ride_tab, 1)
+        layout.addWidget(dev_ride_tab)
         scroll.setWidget(inner)
         outer.addWidget(scroll)
         return page
@@ -1149,13 +1223,90 @@ class ControlPanel(QtWidgets.QMainWindow):
         header_row.addWidget(title)
         header_row.addStretch()
         log_layout.insertLayout(0, header_row)
+        # Ride history appended to logs page for visibility alongside log stream.
+        history_group = QtWidgets.QGroupBox("Ride history")
+        hist_layout = QtWidgets.QVBoxLayout(history_group)
+        hist_actions = QtWidgets.QHBoxLayout()
+        self.ride_history_refresh_btn = QtWidgets.QPushButton("Refresh history")
+        self.ride_history_refresh_btn.clicked.connect(lambda: self._refresh_ride_history("manual"))
+        hist_actions.addWidget(self.ride_history_refresh_btn)
+        hist_actions.addStretch()
+        hist_layout.addLayout(hist_actions)
+        self.ride_history_table = QtWidgets.QTableWidget()
+        self.ride_history_table.setColumnCount(8)
+        self.ride_history_table.setHorizontalHeaderLabels(
+            ["ID", "Status", "Rider", "Sharer", "Price", "Created", "Updated", "Done/Canceled"]
+        )
+        self.ride_history_table.horizontalHeader().setSectionResizeMode(
+            QtWidgets.QHeaderView.Stretch
+        )
+        self.ride_history_table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self._register_table(self.ride_history_table)
+        hist_layout.addWidget(self.ride_history_table)
+        log_layout.addWidget(history_group)
         scroll.setWidget(inner)
         outer.addWidget(scroll)
         return tab
 
-    def _build_messaging_tab(self) -> QtWidgets.QWidget:
+    def _build_dev_ride_tab(self) -> QtWidgets.QWidget:
         tab = QtWidgets.QWidget()
-        outer = QtWidgets.QVBoxLayout(tab)
+        layout = QtWidgets.QVBoxLayout(tab)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(10)
+
+        header = QtWidgets.QLabel("Dev ride simulation")
+        header.setStyleSheet("font-size:16px; font-weight:bold; color:#f5c542;")
+        layout.addWidget(header)
+
+        controls = QtWidgets.QHBoxLayout()
+        self.dev_assign_driver_btn = QtWidgets.QPushButton("Assign driver to dev rider")
+        self.dev_assign_driver_btn.clicked.connect(self._dev_assign_driver)
+        controls.addWidget(self.dev_assign_driver_btn)
+        self.dev_pickup_btn = QtWidgets.QPushButton("Simulate pick up")
+        self.dev_pickup_btn.clicked.connect(self._dev_sim_pickup)
+        controls.addWidget(self.dev_pickup_btn)
+        self.dev_finish_btn = QtWidgets.QPushButton("Confirm arrival / finish")
+        self.dev_finish_btn.clicked.connect(self._dev_sim_finish)
+        controls.addWidget(self.dev_finish_btn)
+        controls.addStretch()
+        layout.addLayout(controls)
+
+        driver_row = QtWidgets.QHBoxLayout()
+        driver_row.addWidget(QtWidgets.QLabel("Dev rider id:"))
+        self.dev_rider_id_edit = QtWidgets.QLineEdit()
+        self.dev_rider_id_edit.setPlaceholderText("Select dev rider below")
+        driver_row.addWidget(self.dev_rider_id_edit)
+        driver_row.addWidget(QtWidgets.QLabel("Driver id:"))
+        self.dev_driver_id_edit = QtWidgets.QLineEdit()
+        self.dev_driver_id_edit.setPlaceholderText("Select dev sharer below")
+        driver_row.addWidget(self.dev_driver_id_edit)
+        layout.addLayout(driver_row)
+
+        tables = QtWidgets.QHBoxLayout()
+        self.dev_rider_table = QtWidgets.QTableWidget()
+        self.dev_rider_table.setColumnCount(3)
+        self.dev_rider_table.setHorizontalHeaderLabels(["ID", "Name", "Status"])
+        self.dev_rider_table.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
+        self.dev_rider_table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.dev_rider_table.itemSelectionChanged.connect(self._dev_rider_selected)
+        self._register_table(self.dev_rider_table)
+        tables.addWidget(self.dev_rider_table, 1)
+
+        self.dev_sharer_table = QtWidgets.QTableWidget()
+        self.dev_sharer_table.setColumnCount(3)
+        self.dev_sharer_table.setHorizontalHeaderLabels(["ID", "Name", "Sharing?"])
+        self.dev_sharer_table.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
+        self.dev_sharer_table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.dev_sharer_table.itemSelectionChanged.connect(self._dev_sharer_selected)
+        self._register_table(self.dev_sharer_table)
+        tables.addWidget(self.dev_sharer_table, 1)
+
+        layout.addLayout(tables)
+        return tab
+
+    def _build_events_page(self) -> QtWidgets.QWidget:
+        page = QtWidgets.QWidget()
+        outer = QtWidgets.QVBoxLayout(page)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
         scroll = QtWidgets.QScrollArea()
@@ -1167,19 +1318,178 @@ class ControlPanel(QtWidgets.QMainWindow):
         layout.setSpacing(10)
 
         header_row = QtWidgets.QHBoxLayout()
-        title = QtWidgets.QLabel("Messaging")
+        title = QtWidgets.QLabel("Events")
         title.setStyleSheet("font-size:18px; font-weight:bold; color:#f5c542;")
         header_row.addWidget(title)
         header_row.addStretch()
-        convo_btn = QtWidgets.QPushButton("Conversation")
-        convo_btn.clicked.connect(lambda: self._scroll_to_widget(scroll, convo_group))
-        header_row.addWidget(convo_btn)
-        send_btn = QtWidgets.QPushButton("Send")
-        send_btn.clicked.connect(lambda: self._scroll_to_widget(scroll, send_group))
-        header_row.addWidget(send_btn)
         layout.addLayout(header_row)
 
-        convo_group = QtWidgets.QGroupBox("Conversation")
+        controls = QtWidgets.QHBoxLayout()
+        self.events_refresh_btn = QtWidgets.QPushButton("Refresh events")
+        self.events_refresh_btn.clicked.connect(lambda: self._refresh_events("manual"))
+        controls.addWidget(self.events_refresh_btn)
+        self.events_import_btn = QtWidgets.QPushButton("Import Towson")
+        self.events_import_btn.clicked.connect(self._import_towson_events)
+        controls.addWidget(self.events_import_btn)
+        self.events_add_btn = QtWidgets.QPushButton("Create event")
+        self.events_add_btn.clicked.connect(self._create_event_from_form)
+        controls.addWidget(self.events_add_btn)
+        self.events_random_btn = QtWidgets.QPushButton("Create random")
+        self.events_random_btn.clicked.connect(self._create_random_event)
+        controls.addWidget(self.events_random_btn)
+        self.events_delete_btn = QtWidgets.QPushButton("Delete selected")
+        self.events_delete_btn.clicked.connect(self._delete_selected_event)
+        controls.addWidget(self.events_delete_btn)
+        self.events_delete_all_btn = QtWidgets.QPushButton("Delete all")
+        self.events_delete_all_btn.clicked.connect(self._delete_all_events)
+        controls.addWidget(self.events_delete_all_btn)
+        controls.addStretch()
+        layout.addLayout(controls)
+
+        form = QtWidgets.QGridLayout()
+        form.addWidget(QtWidgets.QLabel("Name"), 0, 0)
+        self.event_name_edit = QtWidgets.QLineEdit()
+        form.addWidget(self.event_name_edit, 0, 1)
+        form.addWidget(QtWidgets.QLabel("Host"), 0, 2)
+        self.event_host_edit = QtWidgets.QLineEdit()
+        self.event_host_edit.setText("Towson University")
+        form.addWidget(self.event_host_edit, 0, 3)
+        form.addWidget(QtWidgets.QLabel("Location"), 1, 0)
+        self.event_location_edit = QtWidgets.QLineEdit("Towson, MD")
+        form.addWidget(self.event_location_edit, 1, 1)
+        form.addWidget(QtWidgets.QLabel("Latitude"), 1, 2)
+        self.event_lat_edit = QtWidgets.QLineEdit()
+        form.addWidget(self.event_lat_edit, 1, 3)
+        form.addWidget(QtWidgets.QLabel("Longitude"), 2, 2)
+        self.event_lon_edit = QtWidgets.QLineEdit()
+        form.addWidget(self.event_lon_edit, 2, 3)
+        form.addWidget(QtWidgets.QLabel("Start (ISO)"), 2, 0)
+        self.event_start_edit = QtWidgets.QLineEdit()
+        form.addWidget(self.event_start_edit, 2, 1)
+        form.addWidget(QtWidgets.QLabel("End (ISO)"), 3, 0)
+        self.event_end_edit = QtWidgets.QLineEdit()
+        form.addWidget(self.event_end_edit, 3, 1)
+        form.addWidget(QtWidgets.QLabel("Description"), 4, 0)
+        self.event_desc_edit = QtWidgets.QPlainTextEdit()
+        self.event_desc_edit.setFixedHeight(60)
+        form.addWidget(self.event_desc_edit, 4, 1, 1, 3)
+        layout.addLayout(form)
+
+        self.events_table = QtWidgets.QTableWidget()
+        self.events_table.setColumnCount(8)
+        self.events_table.setHorizontalHeaderLabels(
+            ["ID", "Name", "Host", "Start", "End", "Lat", "Lon", "Source"]
+        )
+        self.events_table.horizontalHeader().setSectionResizeMode(
+            QtWidgets.QHeaderView.Stretch
+        )
+        self.events_table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self._register_table(self.events_table)
+        layout.addWidget(self.events_table, 1)
+
+        scroll.setWidget(inner)
+        outer.addWidget(scroll)
+        return page
+
+    def _build_messaging_tab(self) -> QtWidgets.QWidget:
+        tab = QtWidgets.QWidget()
+        outer = QtWidgets.QVBoxLayout(tab)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+
+        # Sub-nav for simple vs advanced
+        subnav = QtWidgets.QHBoxLayout()
+        subnav.setContentsMargins(12, 12, 12, 0)
+        subnav.setSpacing(8)
+        title = QtWidgets.QLabel("Messaging")
+        title.setStyleSheet("font-size:18px; font-weight:bold; color:#f5c542;")
+        subnav.addWidget(title)
+        subnav.addStretch()
+        self.msg_simple_btn = QtWidgets.QPushButton("Simple chat test")
+        self.msg_simple_btn.setCheckable(True)
+        self.msg_simple_btn.setChecked(True)
+        self.msg_simple_btn.clicked.connect(lambda: self._set_msg_view("simple"))
+        subnav.addWidget(self.msg_simple_btn)
+        self.msg_adv_btn = QtWidgets.QPushButton("Advanced chat test")
+        self.msg_adv_btn.setCheckable(True)
+        self.msg_adv_btn.setChecked(False)
+        self.msg_adv_btn.clicked.connect(lambda: self._set_msg_view("advanced"))
+        subnav.addWidget(self.msg_adv_btn)
+        outer.addLayout(subnav)
+
+        self.msg_stack = QtWidgets.QStackedWidget()
+        self.msg_stack.addWidget(self._build_simple_chat_view())
+        self.msg_stack.addWidget(self._build_advanced_chat_view())
+        outer.addWidget(self.msg_stack, 1)
+        return tab
+
+    def _build_simple_chat_view(self) -> QtWidgets.QWidget:
+        page = QtWidgets.QWidget()
+        outer = QtWidgets.QVBoxLayout(page)
+        outer.setContentsMargins(12, 0, 12, 8)
+        outer.setSpacing(6)
+
+        # Single-user conversation list and thread (iMessage style)
+        controls = QtWidgets.QHBoxLayout()
+        controls.addWidget(QtWidgets.QLabel("Primary user:"))
+        self.adv_user_combo = self._create_user_combo()
+        controls.addWidget(self.adv_user_combo)
+        self.adv_load_btn = QtWidgets.QPushButton("Load conversations")
+        self.adv_load_btn.clicked.connect(lambda: self._refresh_conversation_list("manual"))
+        controls.addWidget(self.adv_load_btn)
+        controls.addStretch()
+        outer.addLayout(controls)
+
+        self.adv_convo_table = QtWidgets.QTableWidget()
+        self.adv_convo_table.setColumnCount(3)
+        self.adv_convo_table.setHorizontalHeaderLabels(["Partner", "Last message", "When"])
+        self.adv_convo_table.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
+        self.adv_convo_table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.adv_convo_table.setShowGrid(False)
+        self.adv_convo_table.verticalHeader().setVisible(False)
+        self.adv_convo_table.itemSelectionChanged.connect(self._adv_convo_selected)
+        self._register_table(self.adv_convo_table)
+        outer.addWidget(self.adv_convo_table, 1)
+
+        self.adv_chat_table = QtWidgets.QTableWidget()
+        self.adv_chat_table.setColumnCount(3)
+        self.adv_chat_table.setHorizontalHeaderLabels(["", "Message", "Time"])
+        self.adv_chat_table.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.ResizeToContents)
+        self.adv_chat_table.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
+        self.adv_chat_table.horizontalHeader().setSectionResizeMode(2, QtWidgets.QHeaderView.ResizeToContents)
+        self.adv_chat_table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.adv_chat_table.setShowGrid(False)
+        self.adv_chat_table.verticalHeader().setVisible(False)
+        self.adv_chat_table.horizontalHeader().setVisible(False)
+        self.adv_chat_table.setStyleSheet(
+            "QTableWidget { background:#0f0f0f; }"
+            "QTableWidget::item { border:0; padding:8px; }"
+        )
+        self._register_table(self.adv_chat_table)
+        outer.addWidget(self.adv_chat_table, 1)
+
+        chat_controls = QtWidgets.QHBoxLayout()
+        self.adv_direction_btn = QtWidgets.QPushButton("Send as primary")
+        self.adv_direction_btn.setCheckable(True)
+        self.adv_direction_btn.setChecked(True)
+        self.adv_direction_btn.clicked.connect(self._toggle_adv_direction)
+        chat_controls.addWidget(self.adv_direction_btn)
+        self.adv_message_edit = QtWidgets.QLineEdit()
+        self.adv_message_edit.setPlaceholderText("iMessage-style reply…")
+        chat_controls.addWidget(self.adv_message_edit, 1)
+        self.adv_send_btn = QtWidgets.QPushButton("Send")
+        self.adv_send_btn.clicked.connect(self._send_adv_message)
+        chat_controls.addWidget(self.adv_send_btn)
+        outer.addLayout(chat_controls)
+        return page
+
+    def _build_advanced_chat_view(self) -> QtWidgets.QWidget:
+        page = QtWidgets.QWidget()
+        outer = QtWidgets.QVBoxLayout(page)
+        outer.setContentsMargins(12, 0, 12, 12)
+        outer.setSpacing(10)
+
+        convo_group = QtWidgets.QGroupBox("Conversation (A ↔ B)")
         convo_layout = QtWidgets.QVBoxLayout(convo_group)
         convo_controls = QtWidgets.QHBoxLayout()
         convo_controls.addWidget(QtWidgets.QLabel("User A:"))
@@ -1214,9 +1524,9 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.message_table.setWordWrap(True)
         self._register_table(self.message_table)
         convo_layout.addWidget(self.message_table)
-        layout.addWidget(convo_group, 2)
+        outer.addWidget(convo_group, 2)
 
-        send_group = QtWidgets.QGroupBox("Send Message")
+        send_group = QtWidgets.QGroupBox("Send Message (A ↔ B)")
         send_layout = QtWidgets.QGridLayout(send_group)
         send_layout.addWidget(QtWidgets.QLabel("Direction:"), 0, 0)
         self.message_direction_combo = QtWidgets.QComboBox()
@@ -1248,11 +1558,9 @@ class ControlPanel(QtWidgets.QMainWindow):
         send_layout.addWidget(self.message_send_btn, 3, 4)
         self.message_status_label = QtWidgets.QLabel("Messaging: —")
         send_layout.addWidget(self.message_status_label, 4, 0, 1, 5)
-        layout.addWidget(send_group, 1)
-        layout.addStretch()
-        scroll.setWidget(inner)
-        outer.addWidget(scroll)
-        return tab
+        outer.addWidget(send_group, 1)
+        outer.addStretch()
+        return page
  
     def _build_simulation_tab(self) -> QtWidgets.QWidget:
         tab = QtWidgets.QWidget()
@@ -1314,6 +1622,12 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.ride_refresh_btn = QtWidgets.QPushButton("Refresh rides")
         self.ride_refresh_btn.clicked.connect(lambda: self._refresh_rides("manual"))
         filter_row.addWidget(self.ride_refresh_btn)
+        self.force_complete_btn = QtWidgets.QPushButton("Force complete")
+        self.force_complete_btn.clicked.connect(self._force_complete_selected_ride)
+        filter_row.addWidget(self.force_complete_btn)
+        self.force_cancel_btn = QtWidgets.QPushButton("Force cancel")
+        self.force_cancel_btn.clicked.connect(self._force_cancel_selected_ride)
+        filter_row.addWidget(self.force_cancel_btn)
         self.ride_active_only_checkbox = QtWidgets.QCheckBox("Active only")
         self.ride_active_only_checkbox.setChecked(True)
         self.ride_active_only_checkbox.setStyleSheet(
@@ -1427,20 +1741,23 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.waiter_btn = QtWidgets.QPushButton("Create waiting sharer")
         self.waiter_btn.clicked.connect(self._create_waiting_sharer)
         actions_layout.addWidget(self.waiter_btn, 5, 0, 1, 4)
+        self.waiting_ride_btn = QtWidgets.QPushButton("Create waiting ride (rider)")
+        self.waiting_ride_btn.clicked.connect(self._create_waiting_ride)
+        actions_layout.addWidget(self.waiting_ride_btn, 6, 0, 1, 4)
         self.play_all_btn = QtWidgets.QPushButton("▶ Play all")
         self.play_all_btn.clicked.connect(self._play_all_active_routes)
-        actions_layout.addWidget(self.play_all_btn, 6, 0, 1, 2)
+        actions_layout.addWidget(self.play_all_btn, 7, 0, 1, 2)
         self.pause_all_btn = QtWidgets.QPushButton("‖ Pause all")
         self.pause_all_btn.clicked.connect(lambda: self._stop_ride_playback())
-        actions_layout.addWidget(self.pause_all_btn, 6, 2, 1, 2)
+        actions_layout.addWidget(self.pause_all_btn, 7, 2, 1, 2)
         self.delete_ride_btn = QtWidgets.QPushButton("Delete ride")
         self.delete_ride_btn.setStyleSheet("color:#e74c3c;")
         self.delete_ride_btn.clicked.connect(self._delete_ride)
-        actions_layout.addWidget(self.delete_ride_btn, 7, 0, 1, 4)
+        actions_layout.addWidget(self.delete_ride_btn, 8, 0, 1, 4)
         self.delete_all_rides_btn = QtWidgets.QPushButton("Delete all rides")
         self.delete_all_rides_btn.setStyleSheet("color:#e74c3c; font-weight:bold;")
         self.delete_all_rides_btn.clicked.connect(self._delete_all_rides)
-        actions_layout.addWidget(self.delete_all_rides_btn, 8, 0, 1, 4)
+        actions_layout.addWidget(self.delete_all_rides_btn, 9, 0, 1, 4)
 
         paired_row = QtWidgets.QHBoxLayout()
         paired_row.addWidget(self.ride_search_group, 1)
@@ -1702,6 +2019,9 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.refresh_timer.timeout.connect(lambda: self._refresh_users("auto"))
         self.refresh_timer.timeout.connect(lambda: self._refresh_validations("auto"))
         self.refresh_timer.timeout.connect(lambda: self._refresh_rides("auto"))
+        self.refresh_timer.timeout.connect(lambda: self._refresh_conversation_list("auto"))
+        self.refresh_timer.timeout.connect(lambda: self._refresh_conversation("auto"))
+        self.refresh_timer.timeout.connect(lambda: self._refresh_login_status("auto"))
 
         self.queue_timer = QtCore.QTimer(self)
         self.queue_timer.setInterval(200)
@@ -1739,6 +2059,7 @@ class ControlPanel(QtWidgets.QMainWindow):
         QtCore.QTimer.singleShot(100, lambda: self._refresh_users("manual"))
         QtCore.QTimer.singleShot(100, lambda: self._refresh_validations("manual"))
         QtCore.QTimer.singleShot(100, lambda: self._refresh_rides("manual"))
+        QtCore.QTimer.singleShot(100, lambda: self._refresh_events("manual"))
         if self.server_logs_enabled:
             QtCore.QTimer.singleShot(100, lambda: self._refresh_server_logs("manual"))
         QtCore.QTimer.singleShot(200, self._refresh_persistence_status)
@@ -1772,18 +2093,21 @@ class ControlPanel(QtWidgets.QMainWindow):
 
         threading.Thread(target=task, daemon=True).start()
 
-    def _refresh_users(self, source: str) -> None:
+    def _refresh_users(self, source: str, include_all: bool = False) -> None:
         if not self.controller.is_running:
             if source == "manual":
                 self.queue_log("/users skipped: server not running")
             return
         params = []
-        if self.verified_checkbox.isChecked():
-            params.append("verified=true")
-        if self.sharing_checkbox.isChecked():
-            params.append("isSharing=true")
-        if self.simulated_checkbox.isChecked():
+        if include_all:
             params.append("includeSimulated=true")
+        else:
+            if self.verified_checkbox.isChecked():
+                params.append("verified=true")
+            if self.sharing_checkbox.isChecked():
+                params.append("isSharing=true")
+            if self.simulated_checkbox.isChecked():
+                params.append("includeSimulated=true")
         url_suffix = "/users"
         if params:
             url_suffix += "?" + "&".join(params)
@@ -1797,6 +2121,8 @@ class ControlPanel(QtWidgets.QMainWindow):
                 if not isinstance(data, list):
                     raise ValueError("Expected a JSON array.")
                 self.event_queue.put(("users", data))
+                # Also refresh login heartbeats so UI reflects server truth.
+                self._refresh_login_status(source)
                 if source != "auto":
                     self.queue_log(f"/users returned {len(data)} entries.")
             except error.URLError as exc:
@@ -1810,6 +2136,37 @@ class ControlPanel(QtWidgets.QMainWindow):
             finally:
                 self.event_queue.put(("loading_done", "users"))
 
+        threading.Thread(target=task, daemon=True).start()
+        # Refresh dev flags alongside users
+        self._refresh_dev_flags(source)
+
+    def _refresh_dev_flags(self, source: str) -> None:
+        if not self.controller.is_running:
+            return
+        def task():
+            try:
+                data = self._fetch_json_any(
+                    "/dev/users", headers=self._request_headers(source)
+                )
+                if isinstance(data, list):
+                    self.dev_flags = {int(entry.get("userId")): bool(entry.get("isDev")) for entry in data if entry.get("userId") is not None}
+            except Exception:
+                return
+        threading.Thread(target=task, daemon=True).start()
+
+    def _refresh_login_status(self, source: str) -> None:
+        if not self.controller.is_running:
+            return
+        def task():
+            try:
+                data = self._fetch_json_any(
+                    "/sessions/status", headers=self._request_headers(source)
+                )
+                if not isinstance(data, list):
+                    raise ValueError("Expected a JSON array.")
+                self.event_queue.put(("login_statuses", data))
+            except Exception as exc:  # pylint: disable=broad-except
+                self.event_queue.put(("login_statuses_error", str(exc)))
         threading.Thread(target=task, daemon=True).start()
 
     def _refresh_validations(self, source: str) -> None:
@@ -1972,6 +2329,165 @@ class ControlPanel(QtWidgets.QMainWindow):
 
         threading.Thread(target=task, daemon=True).start()
 
+    def _refresh_ride_history(self, source: str) -> None:
+        self._set_loading("ride_history", True)
+        def task():
+            try:
+                data = self._fetch_json_any(
+                    "/rides/history", headers=self._request_headers(source)
+                )
+                if not isinstance(data, list):
+                    raise ValueError("Expected a JSON array.")
+                self.event_queue.put(("ride_history", data))
+                if source != "auto":
+                    self.queue_log(f"/rides/history returned {len(data)} record(s).")
+            except error.URLError as exc:
+                self.event_queue.put(("ride_history_error", f"Connection error: {exc.reason}"))
+                if source != "auto":
+                    self.queue_log(f"/rides/history failed: {exc}")
+            except Exception as exc:  # pylint: disable=broad-except
+                self.event_queue.put(("ride_history_error", str(exc)))
+                if source != "auto":
+                    self.queue_log(f"/rides/history failed: {exc}")
+            finally:
+                self.event_queue.put(("loading_done", "ride_history"))
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _import_towson_events(self) -> None:
+        def task():
+            try:
+                result = self._post_json_any(
+                    "/events/import/towson", {}, headers=self._request_headers("manual")
+                )
+                imported = result.get("imported", 0) if isinstance(result, dict) else 0
+                self.queue_log(f"Imported {imported} Towson events")
+                self.event_queue.put(("events_refresh", None))
+            except Exception as exc:  # pylint: disable=broad-except
+                self.queue_log(f"Event import failed: {exc}")
+                self.event_queue.put(("events_error", str(exc)))
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _create_event_from_form(self) -> None:
+        payload = {
+            "name": self.event_name_edit.text().strip(),
+            "host": self.event_host_edit.text().strip(),
+            "location": self.event_location_edit.text().strip(),
+            "latitude": float(self.event_lat_edit.text() or 0) if self.event_lat_edit.text() else None,
+            "longitude": float(self.event_lon_edit.text() or 0) if self.event_lon_edit.text() else None,
+            "start": self.event_start_edit.text().strip() or None,
+            "end": self.event_end_edit.text().strip() or None,
+            "description": self.event_desc_edit.toPlainText().strip(),
+          }
+        if not payload["name"]:
+            QtWidgets.QMessageBox.information(self, "Events", "Enter a name for the event.")
+            return
+
+        def task():
+            try:
+                created = self._post_json_any(
+                    "/events", payload, headers=self._request_headers("manual")
+                )
+                self.queue_log(f"Event created id {created.get('id')}")
+                self.event_queue.put(("events_refresh", None))
+            except Exception as exc:  # pylint: disable=broad-except
+                self.queue_log(f"Event create failed: {exc}")
+                self.event_queue.put(("events_error", str(exc)))
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _create_random_event(self) -> None:
+        def task():
+            try:
+                created = self._post_json_any(
+                    "/events/random", {}, headers=self._request_headers("manual")
+                )
+                self.queue_log(f"Random event created id {created.get('id')}")
+                self.event_queue.put(("events_refresh", None))
+            except Exception as exc:  # pylint: disable=broad-except
+                self.queue_log(f"Random event failed: {exc}")
+                self.event_queue.put(("events_error", str(exc)))
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _delete_selected_event(self) -> None:
+        if not hasattr(self, "events_table"):
+            return
+        row = self.events_table.currentRow()
+        if row < 0 or row >= len(self.events_payload):
+            QtWidgets.QMessageBox.information(self, "Events", "Select an event first.")
+            return
+        event_id = self.events_payload[row].get("id")
+        if event_id is None:
+            QtWidgets.QMessageBox.warning(self, "Events", "Event id missing.")
+            return
+
+        def task():
+            try:
+                self._send_request_any(
+                    f"/events/{event_id}",
+                    "DELETE",
+                    headers=self._request_headers("manual"),
+                )
+                self.queue_log(f"Event {event_id} deleted")
+                self.event_queue.put(("events_refresh", None))
+            except Exception as exc:  # pylint: disable=broad-except
+                self.queue_log(f"Delete event failed: {exc}")
+                self.event_queue.put(("events_error", str(exc)))
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _delete_all_events(self) -> None:
+        reply = QtWidgets.QMessageBox.question(
+            self,
+            "Delete all events",
+            "Delete ALL events?",
+            QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
+        )
+        if reply != QtWidgets.QMessageBox.Yes:
+            return
+
+        def task():
+            try:
+                self._send_request_any(
+                    "/events",
+                    "DELETE",
+                    headers=self._request_headers("manual"),
+                )
+                self.queue_log("All events deleted")
+                self.event_queue.put(("events_refresh", None))
+            except Exception as exc:  # pylint: disable=broad-except
+                self.queue_log(f"Delete all events failed: {exc}")
+                self.event_queue.put(("events_error", str(exc)))
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _refresh_events(self, source: str) -> None:
+        self._set_loading("events", True)
+        def task():
+            try:
+                data = self._fetch_json_any(
+                    "/events", headers=self._request_headers(source)
+                )
+                if not isinstance(data, list):
+                    raise ValueError("Expected a JSON array.")
+                self.event_queue.put(("events", data))
+                if source != "auto":
+                    self.queue_log(f"/events returned {len(data)} record(s).")
+            except error.URLError as exc:
+                self.event_queue.put(("events_error", f"Connection error: {exc.reason}"))
+                if source != "auto":
+                    self.queue_log(f"/events failed: {exc}")
+            except Exception as exc:  # pylint: disable=broad-except
+                self.event_queue.put(("events_error", str(exc)))
+                if source != "auto":
+                    self.queue_log(f"/events failed: {exc}")
+            finally:
+                self.event_queue.put(("loading_done", "events"))
+
+        threading.Thread(target=task, daemon=True).start()
+
     def _random_towson_point(self) -> Tuple[float, float]:
         # Heavily favor Towson box but allow a small chance of straying.
         if random.random() < 0.9:
@@ -2056,6 +2572,47 @@ class ControlPanel(QtWidgets.QMainWindow):
                 self.event_queue.put(("ride_status", f"Ride {ride.get('id')} created ({ride.get('status')})"))
             except Exception as exc:  # pylint: disable=broad-except
                 self.event_queue.put(("ride_status", f"Ride search failed: {exc}"))
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _create_waiting_ride(self) -> None:
+        """Create a ride that stays in 'searching' for sharer testing."""
+        rider_id = self._combo_user_id(getattr(self, "ride_rider_combo", None))
+        if rider_id is None:
+            QtWidgets.QMessageBox.warning(self, "Ride", "Select a rider for the waiting ride.")
+            return
+        rider = next((u for u in self.users_payload if u.get("id") == rider_id), None)
+        rider_loc = (rider or {}).get("location") or {}
+        try:
+            pickup_lat = float(rider_loc.get("latitude"))
+            pickup_lon = float(rider_loc.get("longitude"))
+        except (TypeError, ValueError):
+            pickup_lat, pickup_lon = self._random_towson_point()
+        dest_lat, dest_lon = self._random_dest_near(pickup_lat, pickup_lon)
+        payload = {
+            "riderId": rider_id,
+            "pickup": {"latitude": pickup_lat, "longitude": pickup_lon},
+            "destination": {"latitude": dest_lat, "longitude": dest_lon},
+            "price": 0,
+            "forceSearch": True,
+        }
+
+        def task():
+            try:
+                ride = self._post_json_any(
+                    "/rides/search?forceSearch=true",
+                    payload,
+                    headers=self._request_headers("manual"),
+                )
+                self.queue_log(
+                    f"Waiting ride {ride.get('id')} created for rider {rider_id} ({ride.get('status')})"
+                )
+                self.event_queue.put(("rides_refresh", None))
+                self.event_queue.put(
+                    ("ride_status", f"Waiting ride {ride.get('id')} searching for sharer")
+                )
+            except Exception as exc:  # pylint: disable=broad-except
+                self.event_queue.put(("ride_status", f"Waiting ride failed: {exc}"))
 
         threading.Thread(target=task, daemon=True).start()
 
@@ -2324,6 +2881,22 @@ class ControlPanel(QtWidgets.QMainWindow):
         except Exception:
             return ts
 
+    def _is_user_logged_in(self, user_id: Optional[int]) -> bool:
+        if user_id is None:
+            return False
+        entry = self.login_status_payload.get(int(user_id))
+        if not entry:
+            return False
+        try:
+            ts = QtCore.QDateTime.fromString(entry.get("timestamp", ""), QtCore.Qt.ISODate)
+            if not ts.isValid():
+                return False
+            delta_ms = ts.msecsTo(QtCore.QDateTime.currentDateTimeUtc())
+            fresh = abs(delta_ms) < 120000  # 2 minutes
+            return bool(entry.get("loggedIn")) and fresh
+        except Exception:
+            return False
+
 
     def _ride_id_value(self) -> Optional[int]:
         text = self.ride_id_edit.text().strip()
@@ -2365,15 +2938,42 @@ class ControlPanel(QtWidgets.QMainWindow):
         def task():
             try:
                 ride = self._post_json_any(
-                    f"/rides/{ride_id}/complete",
+                    f"/rides/{ride_id}/finish",
                     {},
                     headers=self._request_headers("manual"),
                 )
-                self.queue_log(f"Ride {ride_id} completed")
+                self.queue_log(f"Ride {ride_id} finished")
                 self.event_queue.put(("rides_refresh", None))
                 self.event_queue.put(("ride_status", f"Ride {ride_id} -> {ride.get('status')}"))
             except Exception as exc:  # pylint: disable=broad-except
-                self.event_queue.put(("ride_status", f"Complete failed: {exc}"))
+                self.event_queue.put(("ride_status", f"Finish failed: {exc}"))
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _force_complete_selected_ride(self) -> None:
+        if not hasattr(self, "ride_table"):
+            return
+        row = self.ride_table.currentRow()
+        if row < 0 or row >= len(self.rides_payload):
+            QtWidgets.QMessageBox.information(self, "Force complete", "Select a ride first.")
+            return
+        ride_id = self.rides_payload[row].get("id")
+        if ride_id is None:
+            QtWidgets.QMessageBox.warning(self, "Force complete", "Ride id missing.")
+            return
+
+        def task():
+            try:
+                ride = self._post_json_any(
+                    f"/rides/{ride_id}/finish",
+                    {},
+                    headers=self._request_headers("manual"),
+                )
+                self.queue_log(f"Ride {ride_id} force finished")
+                self.event_queue.put(("rides_refresh", None))
+                self.event_queue.put(("ride_status", f"Ride {ride_id} -> {ride.get('status')} (force complete)"))
+            except Exception as exc:  # pylint: disable=broad-except
+                self.event_queue.put(("ride_status", f"Force complete failed: {exc}"))
 
         threading.Thread(target=task, daemon=True).start()
 
@@ -2395,6 +2995,33 @@ class ControlPanel(QtWidgets.QMainWindow):
                 self.event_queue.put(("ride_status", f"Ride {ride_id} -> {ride.get('status')}"))
             except Exception as exc:  # pylint: disable=broad-except
                 self.event_queue.put(("ride_status", f"Cancel failed: {exc}"))
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _force_cancel_selected_ride(self) -> None:
+        if not hasattr(self, "ride_table"):
+            return
+        row = self.ride_table.currentRow()
+        if row < 0 or row >= len(self.rides_payload):
+            QtWidgets.QMessageBox.information(self, "Force cancel", "Select a ride first.")
+            return
+        ride_id = self.rides_payload[row].get("id")
+        if ride_id is None:
+            QtWidgets.QMessageBox.warning(self, "Force cancel", "Ride id missing.")
+            return
+
+        def task():
+            try:
+                ride = self._post_json_any(
+                    f"/rides/{ride_id}/cancel",
+                    {},
+                    headers=self._request_headers("manual"),
+                )
+                self.queue_log(f"Ride {ride_id} force canceled")
+                self.event_queue.put(("rides_refresh", None))
+                self.event_queue.put(("ride_status", f"Ride {ride_id} -> {ride.get('status')} (force cancel)"))
+            except Exception as exc:  # pylint: disable=broad-except
+                self.event_queue.put(("ride_status", f"Force cancel failed: {exc}"))
 
         threading.Thread(target=task, daemon=True).start()
 
@@ -2598,6 +3225,7 @@ class ControlPanel(QtWidgets.QMainWindow):
             def send_loc(user_id: int, lat: float, lon: float, step_idx: int) -> None:
                 headers = self._request_headers("manual")
                 headers["Content-Type"] = "application/json"
+                headers["X-TUR-DEV-OVERRIDE"] = "1"
                 payload = json.dumps({"latitude": lat, "longitude": lon}).encode("utf-8")
                 try:
                     self._send_request_any(
@@ -2640,14 +3268,25 @@ class ControlPanel(QtWidgets.QMainWindow):
                 if not stop_event.is_set():
                     try:
                         self._post_json_any(
-                            f"/rides/{ride_id}/complete",
+                            f"/rides/{ride_id}/arrived",
                             {},
                             headers=self._request_headers("manual"),
                         )
-                        self.event_queue.put(("ride_status", f"Ride {ride_id}: completed"))
+                        self.event_queue.put(("ride_status", f"Ride {ride_id}: arrived"))
                         self.event_queue.put(("rides_refresh", None))
+                        # Simulate driver confirming finish immediately.
+                        try:
+                            self._post_json_any(
+                                f"/rides/{ride_id}/finish",
+                                {},
+                                headers=self._request_headers("manual"),
+                            )
+                            self.event_queue.put(("ride_status", f"Ride {ride_id}: completed"))
+                            self.event_queue.put(("rides_refresh", None))
+                        except Exception as finish_exc:  # pylint: disable=broad-except
+                            self.event_queue.put(("ride_status", f"Ride {ride_id}: completion failed: {finish_exc}"))
                     except Exception as exc:  # pylint: disable=broad-except
-                        self.event_queue.put(("ride_status", f"Ride {ride_id}: complete failed: {exc}"))
+                        self.event_queue.put(("ride_status", f"Ride {ride_id}: completion failed: {exc}"))
             finally:
                 self.ride_playbacks.pop(ride_id, None)
                 if stop_event.is_set():
@@ -2710,7 +3349,14 @@ class ControlPanel(QtWidgets.QMainWindow):
             self, "msg_user_b_combo"
         ):
             return
-        user_a, user_b = self._selected_conversation_ids()
+        if len(self.users_payload) < 2:
+            self._refresh_users(source, include_all=True)
+            if source == "manual":
+                QtWidgets.QMessageBox.information(
+                    self, "Messaging", "Loading users for conversation… try again."
+                )
+            return
+        user_a, user_b = self._ensure_conversation_selection()
         if user_a is None or user_b is None:
             if source == "manual":
                 QtWidgets.QMessageBox.warning(
@@ -2749,6 +3395,132 @@ class ControlPanel(QtWidgets.QMainWindow):
 
         threading.Thread(target=task, daemon=True).start()
 
+    def _refresh_conversation_list(self, source: str) -> None:
+        base_user = self._combo_user_id(getattr(self, "adv_user_combo", None))
+        if base_user is None:
+            # Auto-pick the first user if none selected.
+            for user in self.users_payload:
+                if user.get("id") is not None:
+                    base_user = int(user.get("id"))
+                    self._set_combo_selection(self.adv_user_combo, base_user)
+                    break
+        if base_user is None:
+            if source == "manual":
+                QtWidgets.QMessageBox.information(
+                    self, "Messaging", "Select a primary user (no users loaded yet)."
+                )
+            return
+        self._set_loading("messages", True)
+
+        def task():
+            try:
+                data = self._fetch_json_any(
+                    f"/messages/conversations?userId={base_user}",
+                    headers=self._request_headers(source),
+                )
+                if not isinstance(data, list):
+                    raise ValueError("Expected a JSON array.")
+                self.conv_list_payload = data
+                self.conv_list_error = None
+                self.event_queue.put(("messages_refresh", None))
+                self.event_queue.put(("conv_list", None))
+                self.event_queue.put(("conv_thread_refresh", None))
+                if source != "auto":
+                    self.queue_log(f"/messages/conversations returned {len(data)} for user {base_user}")
+            except Exception as exc:  # pylint: disable=broad-except
+                self.conv_list_error = str(exc)
+                self.event_queue.put(("conv_list_error", str(exc)))
+            finally:
+                self.event_queue.put(("loading_done", "messages"))
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _refresh_conversation_thread(self) -> None:
+        base_user = self._combo_user_id(getattr(self, "adv_user_combo", None))
+        partner = self.conv_partner_id
+        if base_user is None or partner is None:
+            return
+        self._set_loading("messages", True)
+
+        def task():
+            try:
+                data = self._fetch_json_any(
+                    f"/messages?userA={base_user}&userB={partner}",
+                    headers=self._request_headers("manual"),
+                )
+                if not isinstance(data, list):
+                    raise ValueError("Expected a JSON array.")
+                self.conv_thread_payload = data
+                self.conv_thread_error = None
+                self.event_queue.put(("conv_thread", None))
+                if True:
+                    self.queue_log(f"/messages thread {base_user}<->{partner} returned {len(data)}")
+            except Exception as exc:  # pylint: disable=broad-except
+                self.conv_thread_error = str(exc)
+                self.event_queue.put(("conv_thread_error", str(exc)))
+            finally:
+                self.event_queue.put(("loading_done", "messages"))
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _toggle_adv_direction(self) -> None:
+        self.conv_direction_primary = not self.conv_direction_primary
+        self.adv_direction_btn.setChecked(self.conv_direction_primary)
+        self.adv_direction_btn.setText(
+            "Send as primary" if self.conv_direction_primary else "Send as partner"
+        )
+
+    def _set_msg_view(self, view: str) -> None:
+        if view == "simple":
+            self.msg_simple_btn.setChecked(True)
+            self.msg_adv_btn.setChecked(False)
+            self.msg_stack.setCurrentIndex(0)
+            self._refresh_conversation_list("manual")
+        else:
+            self.msg_simple_btn.setChecked(False)
+            self.msg_adv_btn.setChecked(True)
+            self.msg_stack.setCurrentIndex(1)
+            self._refresh_conversation("manual")
+
+    def _adv_convo_selected(self) -> None:
+        row = self.adv_convo_table.currentRow()
+        if row < 0 or row >= len(self.conv_list_payload):
+            self.conv_partner_id = None
+            return
+        partner = self.conv_list_payload[row].get("userId")
+        self.conv_partner_id = int(partner) if partner is not None else None
+        self._refresh_conversation_thread()
+
+    def _send_adv_message(self) -> None:
+        base_user = self._combo_user_id(getattr(self, "adv_user_combo", None))
+        partner = self.conv_partner_id
+        if base_user is None or partner is None:
+            QtWidgets.QMessageBox.information(self, "Messaging", "Select a conversation first.")
+            return
+        sender = base_user if self.conv_direction_primary else partner
+        receiver = partner if self.conv_direction_primary else base_user
+        body = self.adv_message_edit.text().strip()
+        if not body:
+            QtWidgets.QMessageBox.information(self, "Messaging", "Type a message.")
+            return
+
+        def task():
+            try:
+                self._post_json_any(
+                    "/messages",
+                    {"senderId": sender, "receiverId": receiver, "message": body},
+                    headers=self._request_headers("manual"),
+                )
+                self.queue_log(f"Message {sender}->{receiver} sent")
+                self.event_queue.put(("messages_refresh", None))
+                self._refresh_conversation_list("manual")
+                self._refresh_conversation_thread()
+                QtCore.QTimer.singleShot(0, lambda: self.adv_message_edit.clear())
+            except Exception as exc:  # pylint: disable=broad-except
+                self.queue_log(f"Advanced send failed: {exc}")
+                self.event_queue.put(("message_status", f"Send failed: {exc}"))
+
+        threading.Thread(target=task, daemon=True).start()
     def _user_health(self) -> None:
         user_id = self.user_id_edit.text().strip()
         if not user_id:
@@ -3294,6 +4066,566 @@ class ControlPanel(QtWidgets.QMainWindow):
 
         threading.Thread(target=task, daemon=True).start()
 
+    def _start_login_pulse(self) -> None:
+        if self.login_pulse_timer and self.login_pulse_running:
+            return
+        if not self.login_pulse_timer:
+            self.login_pulse_timer = QtCore.QTimer(self)
+            self.login_pulse_timer.setInterval(3000)
+            self.login_pulse_timer.timeout.connect(self._send_login_pulse)
+        self.login_pulse_running = True
+        self.login_pulse_timer.start()
+        self.queue_log("Login pulse started for all users")
+
+    def _stop_login_pulse(self) -> None:
+        if self.login_pulse_timer:
+            self.login_pulse_timer.stop()
+            self.login_pulse_timer = None
+        self.login_pulse_running = False
+        self.queue_log("Login pulse stopped (no logout sent)")
+
+    def _logout_all_users(self) -> None:
+        self._stop_login_pulse()
+        self._stop_single_login_pulse()
+        def task():
+            for user in self.users_payload:
+                uid = user.get("id")
+                if uid is None:
+                    continue
+                try:
+                    self._post_json_any(
+                        "/sessions/heartbeat",
+                        {"userId": uid, "loggedIn": False},
+                        headers=self._request_headers("manual"),
+                    )
+                except Exception:
+                    continue
+            self._refresh_login_status("manual")
+            self.queue_log("All users logged out")
+        threading.Thread(target=task, daemon=True).start()
+
+    def _set_dev_flag(self, is_dev: bool) -> None:
+        row = self.user_table.currentRow()
+        if row < 0 or row >= len(self.users_payload):
+            QtWidgets.QMessageBox.information(self, "Dev flag", "Select a user first.")
+            return
+        user_id = self.users_payload[row].get("id")
+        if user_id is None:
+            QtWidgets.QMessageBox.warning(self, "Dev flag", "User id missing.")
+            return
+
+        def task():
+            try:
+                result = self._post_json_any(
+                    f"/dev/users/{user_id}",
+                    {"isDev": is_dev},
+                    headers=self._request_headers("manual"),
+                )
+                self.queue_log(f"User {user_id} dev set to {result.get('isDev')}")
+                self.event_queue.put(("users_refresh", None))
+            except Exception as exc:  # pylint: disable=broad-except
+                self.queue_log(f"Dev flag update failed: {exc}")
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _send_login_pulse(self) -> None:
+        if not self.login_pulse_running or not self.login_pulse_timer:
+            return
+        def task():
+            for user in self.users_payload:
+                uid = user.get("id")
+                if uid is None:
+                    continue
+                try:
+                    self._post_json_any(
+                        "/sessions/heartbeat",
+                        {"userId": uid, "loggedIn": True},
+                        headers=self._request_headers("manual"),
+                    )
+                except Exception:
+                    continue
+            self._refresh_login_status("auto")
+        threading.Thread(target=task, daemon=True).start()
+
+    def _start_single_login_pulse(self) -> None:
+        uid = self.login_single_id_edit.text().strip()
+        if not uid and hasattr(self, "user_table"):
+            row = self.user_table.currentRow()
+            if row is not None and row >= 0 and row < len(self.users_payload):
+                uid = str(self.users_payload[row].get("id") or "")
+        try:
+            uid_int = int(uid)
+        except Exception:
+            QtWidgets.QMessageBox.information(self, "Login pulse", "Enter a valid user id.")
+            return
+        self.login_single_pulse_user = uid_int
+        if not self.login_single_pulse_timer:
+            self.login_single_pulse_timer = QtCore.QTimer(self)
+            self.login_single_pulse_timer.setInterval(3000)
+            self.login_single_pulse_timer.timeout.connect(self._send_single_login_pulse)
+        self.login_single_pulse_timer.start()
+        self.queue_log(f"Login pulse started for user {uid_int}")
+
+    def _stop_single_login_pulse(self) -> None:
+        if self.login_single_pulse_timer:
+            self.login_single_pulse_timer.stop()
+            self.login_single_pulse_timer = None
+        self.login_single_pulse_user = None
+        self.queue_log("Single login pulse stopped")
+
+    def _send_single_login_pulse(self) -> None:
+        if self.login_single_pulse_user is None or self.login_single_pulse_timer is None:
+            return
+        uid = self.login_single_pulse_user
+        if uid is None:
+            return
+        def task():
+            try:
+                self._post_json_any(
+                    "/sessions/heartbeat",
+                    {"userId": uid, "loggedIn": True},
+                    headers=self._request_headers("manual"),
+                )
+            except Exception:
+                return
+            self._refresh_login_status("auto")
+        threading.Thread(target=task, daemon=True).start()
+
+    # DEV RIDE HELPERS ---------------------------------------------------
+    def _int_from_edit(self, edit: Optional[QtWidgets.QLineEdit]) -> Optional[int]:
+        if edit is None:
+            return None
+        try:
+            return int(edit.text().strip())
+        except Exception:
+            return None
+
+    def _user_by_id(self, user_id: Optional[int]) -> Optional[Dict[str, Any]]:
+        if user_id is None:
+            return None
+        for user in self.users_payload:
+            try:
+                if int(user.get("id")) == int(user_id):
+                    return user
+            except Exception:
+                continue
+        return None
+
+    def _active_ride_for_user(self, user_id: int, role: str = "rider") -> Optional[Dict[str, Any]]:
+        active_status = {"searching", "offered", "accepted", "sharing", "enroute", "arrived"}
+        field = "riderId" if role == "rider" else "sharerId"
+        for ride in self.rides_payload:
+            if ride.get(field) == user_id and ride.get("status") in active_status:
+                return ride
+        return None
+
+    def _dev_user_status(self, user_id: int, role: str) -> str:
+        ride = self._active_ride_for_user(user_id, role=role)
+        if ride:
+            phase = ""
+            state = self.dev_simulations.get(int(ride.get("id") or -1))
+            if state:
+                phase = f" dev:{state.get('phase')}"
+            return f"{ride.get('status')} (ride {ride.get('id')}){phase}"
+        return "Idle"
+
+    def _update_dev_ride_view(self) -> None:
+        if not hasattr(self, "dev_rider_table"):
+            return
+        dev_riders = [
+            u for u in self.users_payload if self.dev_flags.get(int(u.get("id") or -1), False)
+        ]
+        rider_rows = [
+            (
+                str(u.get("id", "")),
+                self._user_display_name(u.get("id")),
+                self._dev_user_status(int(u.get("id")), "rider"),
+            )
+            for u in dev_riders
+        ]
+        self.dev_rider_table.setRowCount(len(rider_rows))
+        for row, vals in enumerate(rider_rows):
+            for col, value in enumerate(vals):
+                self.dev_rider_table.setItem(row, col, QtWidgets.QTableWidgetItem(value))
+
+        dev_sharers = [
+            u
+            for u in self.users_payload
+            if self.dev_flags.get(int(u.get("id") or -1), False) and u.get("isSharing")
+        ]
+        sharer_rows = [
+            (
+                str(u.get("id", "")),
+                self._user_display_name(u.get("id")),
+                self._dev_user_status(int(u.get("id")), "sharer"),
+            )
+            for u in dev_sharers
+        ]
+        self.dev_sharer_table.setRowCount(len(sharer_rows))
+        for row, vals in enumerate(sharer_rows):
+            for col, value in enumerate(vals):
+                self.dev_sharer_table.setItem(row, col, QtWidgets.QTableWidgetItem(value))
+
+    def _dev_lock_user(self, user_id: int) -> None:
+        try:
+            self._post_json_any(
+                f"/dev/sim-lock/{user_id}", {}, headers=self._request_headers("manual")
+            )
+        except Exception:
+            return
+
+    def _dev_unlock_users(self, user_ids: Iterable[int]) -> None:
+        for uid in user_ids or []:
+            try:
+                self._post_json_any(
+                    f"/dev/sim-unlock/{uid}", {}, headers=self._request_headers("manual")
+                )
+            except Exception:
+                continue
+
+    def _dev_current_ride_ids(self) -> Tuple[Optional[Dict[str, Any]], Optional[int], Optional[int]]:
+        rider_id = self._int_from_edit(getattr(self, "dev_rider_id_edit", None))
+        driver_id = self._int_from_edit(getattr(self, "dev_driver_id_edit", None))
+        ride = self._active_ride_for_user(rider_id, role="rider") if rider_id is not None else None
+        if ride and driver_id is None:
+            driver_id = ride.get("sharerId")
+        return ride, rider_id, driver_id
+
+    def _create_temp_rider_near(self, driver: Dict[str, Any]) -> Optional[int]:
+        loc = driver.get("location") or {}
+        try:
+            lat = float(loc.get("latitude"))
+            lon = float(loc.get("longitude"))
+        except Exception:
+            lat, lon = self._random_towson_point()
+        # small offset so pickup is near driver
+        dest_lat, dest_lon = self._random_dest_near(lat, lon, max_km=0.6)
+        suffix = random.randint(1000, 9999)
+        payload = {
+            "tuId": f"dev-rider-{suffix}",
+            "fName": "Dev",
+            "lName": f"Rider{suffix}",
+            "password": "password",
+            "verified": True,
+            "isSharing": False,
+            "simulated": True,
+            "location": {"latitude": dest_lat, "longitude": dest_lon},
+        }
+        try:
+            created = self._post_json_any("/users", payload, headers=self._request_headers("manual"))
+            self.queue_log(f"Created temp rider {created.get('id')} for dev sharer {driver.get('id')}")
+            return int(created.get("id"))
+        except Exception as exc:  # pylint: disable=broad-except
+            QtWidgets.QMessageBox.warning(self, "Dev rides", f"Temp rider create failed: {exc}")
+            return None
+
+    def _start_dev_pickup_drive(self, ride: Dict[str, Any], rider_id: int, driver_id: int) -> None:
+        ride_id = int(ride.get("id"))
+        if ride_id in self.dev_simulations:
+            existing = self.dev_simulations.pop(ride_id, None)
+            self._dev_unlock_users((existing or {}).get("locked_ids", []))
+        pickup = ride.get("pickup") or {}
+        dest = ride.get("destination") or {}
+        rider_loc = self._user_location(rider_id) or pickup
+        driver_loc = self._user_location(driver_id) or pickup
+        try:
+            pickup_lat = float(pickup.get("latitude"))
+            pickup_lon = float(pickup.get("longitude"))
+            dest_lat = float(dest.get("latitude"))
+            dest_lon = float(dest.get("longitude"))
+            driver_lat = float(driver_loc.get("latitude"))
+            driver_lon = float(driver_loc.get("longitude"))
+        except Exception:
+            QtWidgets.QMessageBox.warning(self, "Dev rides", "Invalid coordinates for ride.")
+            return
+        if not self._ensure_graph_loaded():
+            QtWidgets.QMessageBox.warning(self, "Dev rides", f"Graph unavailable: {self.graph_error}")
+            return
+
+        speed = float(self.ride_speed_spin.value()) if hasattr(self, "ride_speed_spin") else 12.0
+        fps_target = 30.0
+        interval = 1.0 / fps_target
+        step_m = max(0.5, speed * interval)
+        try:
+            leg1 = self._build_route(driver_lat, driver_lon, pickup_lat, pickup_lon)
+            leg2 = self._build_route(pickup_lat, pickup_lon, dest_lat, dest_lon)
+        except Exception as exc:  # pylint: disable=broad-except
+            QtWidgets.QMessageBox.warning(self, "Dev rides", f"Route build failed: {exc}")
+            return
+        path_to_pickup = self._densify_path(leg1, step_m)
+        enroute_path = self._densify_path(leg2, step_m)
+
+        stop_event = threading.Event()
+        state = {
+            "ride_id": ride_id,
+            "rider_id": rider_id,
+            "driver_id": driver_id,
+            "phase": "to_pickup",
+            "stop": stop_event,
+            "enroute_path": enroute_path,
+            "locked_ids": [],
+        }
+        self.dev_simulations[ride_id] = state
+
+        def send_loc(user_id: int, lat: float, lon: float, step_idx: int) -> None:
+            headers = self._request_headers("manual")
+            headers["Content-Type"] = "application/json"
+            headers["X-TUR-DEV-OVERRIDE"] = "1"
+            payload = json.dumps({"latitude": lat, "longitude": lon}).encode("utf-8")
+            try:
+                self._send_request_any(
+                    f"/users/{user_id}/location", "PATCH", headers=headers, data=payload
+                )
+                self.event_queue.put(("user_loc_update", (user_id, lat, lon, step_idx)))
+            except Exception as exc:  # pylint: disable=broad-except
+                self.queue_log(f"Dev ride location update failed for {user_id}: {exc}")
+
+        def worker():
+            try:
+                for idx, (lat, lon) in enumerate(path_to_pickup):
+                    if stop_event.is_set():
+                        break
+                    send_loc(driver_id, lat, lon, idx)
+                    time.sleep(interval)
+                if stop_event.is_set():
+                    return
+                state["phase"] = "await_pickup"
+                self.event_queue.put(("ride_status", f"Ride {ride_id}: driver reached rider"))
+                self.event_queue.put(("rides_refresh", None))
+                self.event_queue.put(("simulation_update", None))
+            finally:
+                state["thread"] = None
+
+        thread = threading.Thread(target=worker, daemon=True)
+        state["thread"] = thread
+        thread.start()
+        self.event_queue.put(("simulation_update", None))
+
+    def _start_dev_enroute_drive(
+        self, ride: Dict[str, Any], rider_id: int, driver_id: int, state: Dict[str, Any]
+    ) -> None:
+        ride_id = int(ride.get("id"))
+        enroute_path = state.get("enroute_path") or []
+        if not enroute_path:
+            QtWidgets.QMessageBox.warning(self, "Dev rides", "No route cached for destination.")
+            return
+        stop_event = state.get("stop") or threading.Event()
+        state["stop"] = stop_event
+        state["phase"] = "enroute"
+        fps_target = 30.0
+        interval = 1.0 / fps_target
+
+        def send_loc(user_id: int, lat: float, lon: float, step_idx: int) -> None:
+            headers = self._request_headers("manual")
+            headers["Content-Type"] = "application/json"
+            headers["X-TUR-DEV-OVERRIDE"] = "1"
+            payload = json.dumps({"latitude": lat, "longitude": lon}).encode("utf-8")
+            try:
+                self._send_request_any(
+                    f"/users/{user_id}/location", "PATCH", headers=headers, data=payload
+                )
+                self.event_queue.put(("user_loc_update", (user_id, lat, lon, step_idx)))
+            except Exception as exc:  # pylint: disable=broad-except
+                self.queue_log(f"Dev ride location update failed for {user_id}: {exc}")
+
+        def worker():
+            try:
+                for idx, (lat, lon) in enumerate(enroute_path):
+                    if stop_event.is_set():
+                        break
+                    send_loc(driver_id, lat, lon, idx)
+                    send_loc(rider_id, lat, lon, idx)
+                    time.sleep(interval)
+                if stop_event.is_set():
+                    return
+                state["phase"] = "arrived"
+                try:
+                    self._post_json_any(
+                        f"/rides/{ride_id}/arrived", {}, headers=self._request_headers("manual")
+                    )
+                    self.event_queue.put(("ride_status", f"Ride {ride_id}: arrived"))
+                except Exception as exc:  # pylint: disable=broad-except
+                    self.queue_log(f"Dev ride arrived failed: {exc}")
+                self.event_queue.put(("rides_refresh", None))
+                self.event_queue.put(("simulation_update", None))
+            finally:
+                state["thread"] = None
+
+        thread = threading.Thread(target=worker, daemon=True)
+        state["thread"] = thread
+        thread.start()
+        self.event_queue.put(("simulation_update", None))
+
+    # DEV SIM HANDLERS ----------------------------------------------------
+    def _dev_rider_selected(self) -> None:
+        if not hasattr(self, "dev_rider_table"):
+            return
+        row = self.dev_rider_table.currentRow()
+        if row is None or row < 0:
+            return
+        try:
+            user_id = int(self.dev_rider_table.item(row, 0).text())
+            if hasattr(self, "dev_rider_id_edit"):
+                self.dev_rider_id_edit.setText(str(user_id))
+        except Exception:
+            return
+
+    def _dev_sharer_selected(self) -> None:
+        if not hasattr(self, "dev_sharer_table"):
+            return
+        row = self.dev_sharer_table.currentRow()
+        if row is None or row < 0:
+            return
+        try:
+            user_id = int(self.dev_sharer_table.item(row, 0).text())
+            if hasattr(self, "dev_driver_id_edit"):
+                self.dev_driver_id_edit.setText(str(user_id))
+        except Exception:
+            return
+
+    def _dev_assign_driver(self) -> None:
+        rider_id = self._int_from_edit(getattr(self, "dev_rider_id_edit", None))
+        driver_id = self._int_from_edit(getattr(self, "dev_driver_id_edit", None))
+        if driver_id is None and rider_id is None:
+            QtWidgets.QMessageBox.warning(self, "Dev rides", "Select at least a dev rider or sharer.")
+            return
+        driver = self._user_by_id(driver_id) if driver_id is not None else None
+        rider = self._user_by_id(rider_id) if rider_id is not None else None
+        if driver is None:
+            QtWidgets.QMessageBox.warning(self, "Dev rides", "Select a sharer (driver) first.")
+            return
+        if not driver.get("isSharing"):
+            QtWidgets.QMessageBox.warning(self, "Dev rides", "Selected driver is not marked as sharing.")
+            return
+        driver_identifier = None
+        try:
+            driver_identifier = int(driver.get("id"))
+        except Exception:
+            driver_identifier = None
+        busy = self._active_ride_for_user(driver_identifier, role="sharer") if driver_identifier is not None else None
+        if busy:
+            QtWidgets.QMessageBox.warning(
+                self,
+                "Dev rides",
+                f"Driver already on ride {busy.get('id')}. Finish or cancel that first.",
+            )
+            return
+
+        # Auto-create a rider near the dev sharer if none provided.
+        if rider is None:
+            created_id = self._create_temp_rider_near(driver)
+            if created_id is None:
+                return
+            rider_id = created_id
+            rider = self._user_by_id(rider_id)
+            if hasattr(self, "dev_rider_id_edit"):
+                self.dev_rider_id_edit.setText(str(rider_id))
+            self.event_queue.put(("users_refresh", None))
+
+        if rider_id is None or rider is None:
+            QtWidgets.QMessageBox.warning(self, "Dev rides", "Unable to resolve rider.")
+            return
+        if not self.dev_flags.get(int(rider_id), False):
+            QtWidgets.QMessageBox.warning(self, "Dev rides", "Rider is not marked as a dev user.")
+            return
+
+        # Find or create a ride for this dev rider.
+        ride = self._active_ride_for_user(rider_id, role="rider")
+        if ride is None:
+            pickup_loc = rider.get("location") or {}
+            try:
+                pickup_lat = float(pickup_loc.get("latitude"))
+                pickup_lon = float(pickup_loc.get("longitude"))
+            except (TypeError, ValueError):
+                pickup_lat, pickup_lon = self._random_towson_point()
+            dest_lat, dest_lon = self._random_dest_near(pickup_lat, pickup_lon)
+            try:
+                ride = self._post_json_any(
+                    "/rides/create-waiting",
+                    {
+                        "riderId": rider_id,
+                        "pickup": {"latitude": pickup_lat, "longitude": pickup_lon},
+                        "destination": {"latitude": dest_lat, "longitude": dest_lon},
+                        "price": 0,
+                    },
+                    headers=self._request_headers("manual"),
+                )
+                self.event_queue.put(("rides_refresh", None))
+            except Exception as exc:  # pylint: disable=broad-except
+                QtWidgets.QMessageBox.warning(self, "Dev rides", f"Failed to create ride: {exc}")
+                return
+        ride_id = int(ride.get("id"))
+
+        # Accept with selected driver if not already.
+        if ride.get("sharerId") != driver_id:
+            try:
+                ride = self._post_json_any(
+                    f"/rides/{ride_id}/accept",
+                    {"sharerId": driver_id},
+                    headers=self._request_headers("manual"),
+                )
+                self.event_queue.put(("rides_refresh", None))
+            except Exception as exc:  # pylint: disable=broad-except
+                QtWidgets.QMessageBox.warning(self, "Dev rides", f"Accept failed: {exc}")
+                return
+
+        # Kick off simulated drive to pickup.
+        self._start_dev_pickup_drive(ride, rider_id, driver_id)
+
+    def _dev_sim_pickup(self) -> None:
+        ride, rider_id, driver_id = self._dev_current_ride_ids()
+        if ride is None:
+            QtWidgets.QMessageBox.warning(self, "Dev rides", "No active dev ride for selected rider.")
+            return
+        ride_id = int(ride.get("id"))
+        state = self.dev_simulations.get(ride_id) or {}
+        phase = state.get("phase")
+        if phase not in {"await_pickup"}:
+            QtWidgets.QMessageBox.information(self, "Dev rides", "Driver has not reached rider yet.")
+            return
+        # Lock dev users so iOS updates do not override.
+        locked_ids = []
+        if rider_id is not None and self.dev_flags.get(int(rider_id), False):
+            self._dev_lock_user(rider_id)
+            locked_ids.append(int(rider_id))
+        if driver_id is not None and self.dev_flags.get(int(driver_id), False):
+            self._dev_lock_user(driver_id)
+            locked_ids.append(int(driver_id))
+        state["locked_ids"] = locked_ids
+        try:
+            self._post_json_any(f"/rides/{ride_id}/pickup", {}, headers=self._request_headers("manual"))
+            self.event_queue.put(("ride_status", f"Ride {ride_id}: picked up"))
+            self.event_queue.put(("rides_refresh", None))
+        except Exception as exc:  # pylint: disable=broad-except
+            QtWidgets.QMessageBox.warning(self, "Dev rides", f"Pickup failed: {exc}")
+            return
+        self._start_dev_enroute_drive(ride, rider_id, driver_id, state)
+
+    def _dev_sim_finish(self) -> None:
+        ride, rider_id, driver_id = self._dev_current_ride_ids()
+        if ride is None:
+            QtWidgets.QMessageBox.warning(self, "Dev rides", "No active dev ride for selected rider.")
+            return
+        ride_id = int(ride.get("id"))
+        try:
+            if ride.get("status") != "arrived":
+                self._post_json_any(
+                    f"/rides/{ride_id}/arrived", {}, headers=self._request_headers("manual")
+                )
+            self._post_json_any(
+                f"/rides/{ride_id}/finish",
+                {"sharerId": driver_id} if driver_id is not None else {},
+                headers=self._request_headers("manual"),
+            )
+            self.event_queue.put(("ride_status", f"Ride {ride_id}: finished"))
+            self.event_queue.put(("rides_refresh", None))
+        except Exception as exc:  # pylint: disable=broad-except
+            QtWidgets.QMessageBox.warning(self, "Dev rides", f"Finish failed: {exc}")
+        finally:
+            state = self.dev_simulations.pop(ride_id, None)
+            self._dev_unlock_users((state or {}).get("locked_ids", []))
+            self.event_queue.put(("simulation_update", None))
+
     def _send_message(self) -> None:
         user_a = self._combo_user_id(getattr(self, "msg_user_a_combo", None))
         user_b = self._combo_user_id(getattr(self, "msg_user_b_combo", None))
@@ -3570,6 +4902,7 @@ class ControlPanel(QtWidgets.QMainWindow):
             "msg_user_b_combo",
             "ride_rider_combo",
             "ride_sharer_combo",
+            "adv_user_combo",
         ]
         combos: List[Tuple[QtWidgets.QComboBox, Optional[int]]] = []
         for name in combo_names:
@@ -3635,6 +4968,17 @@ class ControlPanel(QtWidgets.QMainWindow):
     def _selected_conversation_ids(self) -> Tuple[Optional[int], Optional[int]]:
         user_a = self._combo_user_id(getattr(self, "msg_user_a_combo", None))
         user_b = self._combo_user_id(getattr(self, "msg_user_b_combo", None))
+        return user_a, user_b
+
+    def _ensure_conversation_selection(self) -> Tuple[Optional[int], Optional[int]]:
+        user_a, user_b = self._selected_conversation_ids()
+        if user_a and user_b and user_a != user_b:
+            return user_a, user_b
+        available = [u.get("id") for u in self.users_payload if u.get("id") is not None]
+        if len(available) >= 2:
+            user_a, user_b = available[0], available[1]
+            self._set_combo_selection(self.msg_user_a_combo, user_a)
+            self._set_combo_selection(self.msg_user_b_combo, user_b)
         return user_a, user_b
 
     def _update_message_direction_label(self) -> None:
@@ -4116,6 +5460,9 @@ class ControlPanel(QtWidgets.QMainWindow):
         update_validations = False
         update_messages = False
         update_rides = False
+        update_ride_history = False
+        update_events = False
+        update_login_status = False
         update_simulation = False
         update_persistence = False
         update_server_logs = False
@@ -4218,6 +5565,49 @@ class ControlPanel(QtWidgets.QMainWindow):
                 self._refresh_conversation("manual")
             elif kind == "rides_refresh":
                 self._refresh_rides("manual")
+                self._refresh_ride_history("manual")
+            elif kind == "conv_list":
+                self._update_conv_list_view()
+            elif kind == "conv_list_error":
+                self.conv_list_error = str(payload)
+                self._update_conv_list_view()
+            elif kind == "conv_thread":
+                self._update_conv_thread_view()
+            elif kind == "conv_thread_error":
+                self.conv_thread_error = str(payload)
+                self._update_conv_thread_view()
+            elif kind == "conv_thread_refresh":
+                self._refresh_conversation_thread()
+            elif kind == "ride_history":
+                self.ride_history_payload = payload
+                self.ride_history_error = None
+                update_ride_history = True
+                self._set_loading("ride_history", False)
+            elif kind == "ride_history_error":
+                self.ride_history_error = payload
+                self.ride_history_payload = []
+                update_ride_history = True
+                self._set_loading("ride_history", False)
+            elif kind == "events":
+                self.events_payload = payload
+                self.events_error = None
+                update_events = True
+                self._set_loading("events", False)
+            elif kind == "events_error":
+                self.events_error = payload
+                self.events_payload = []
+                update_events = True
+                self._set_loading("events", False)
+            elif kind == "events_refresh":
+                self._refresh_events("manual")
+            elif kind == "login_statuses":
+                if isinstance(payload, list):
+                    self.login_status_payload = {
+                        int(item.get("userId")): item for item in payload if item.get("userId") is not None
+                    }
+                update_login_status = True
+            elif kind == "login_statuses_error":
+                update_login_status = True
             elif kind == "add_status":
                 self.add_status_label.setText(payload)
             elif kind == "user_tools_status" and hasattr(
@@ -4259,6 +5649,8 @@ class ControlPanel(QtWidgets.QMainWindow):
             self._update_validations_view()
         if update_messages:
             self._update_messages_view()
+            self._update_conv_list_view()
+            self._update_conv_thread_view()
         if update_rides:
             # Stop any local playback threads for rides that no longer exist on the server.
             active_ids = set()
@@ -4271,6 +5663,12 @@ class ControlPanel(QtWidgets.QMainWindow):
             if stale_ids:
                 self._stop_playbacks(stale_ids, "removed; playback stopped")
             self._update_rides_view()
+        if update_ride_history:
+            self._update_ride_history_view()
+        if update_events:
+            self._update_events_view()
+        if update_login_status:
+            self._update_users_view()
         if update_server_logs:
             self._update_server_logs_view()
         if update_simulation:
@@ -4305,6 +5703,7 @@ class ControlPanel(QtWidgets.QMainWindow):
         for row, user in enumerate(self.users_payload):
             full_name = f"{user.get('fName', '')} {user.get('lName', '')}".strip()
             location = user.get("location") or {}
+            is_dev = self.dev_flags.get(int(user.get("id") or -1), False)
             data = [
                 str(user.get("id", "")),
                 str(user.get("tuId", "")),
@@ -4312,15 +5711,21 @@ class ControlPanel(QtWidgets.QMainWindow):
                 full_name,
                 "Yes" if user.get("isSharing") else "No",
                 "Yes" if user.get("verified") else "No",
+                "Yes" if is_dev else "No",
+                "Yes" if self._is_user_logged_in(user.get("id")) else "No",
                 "Yes" if user.get("simulated") else "No",
                 str(location.get("latitude", "")),
                 str(location.get("longitude", "")),
             ]
             for col, value in enumerate(data):
                 item = QtWidgets.QTableWidgetItem(value)
+                if col == 6 and is_dev:
+                    item.setForeground(QtGui.QColor("#f5c542"))
+                    item.setBackground(QtGui.QColor("#2b200f"))
                 self.user_table.setItem(row, col, item)
         self._selected_user_changed()
         self._populate_user_combos()
+        self._update_dev_ride_view()
 
     def _update_validations_view(self) -> None:
         if self.validations_error:
@@ -4386,7 +5791,12 @@ class ControlPanel(QtWidgets.QMainWindow):
         self.ride_status_label.setText(f"Rides: {len(self.rides_payload)} record(s)")
         self.ride_table.setRowCount(len(self.rides_payload))
         map_enabled = self._map_view_enabled()
+        active_ids = set()
         for row, ride in enumerate(self.rides_payload):
+            if ride.get("status") in {"searching", "offered", "accepted", "sharing", "enroute", "arrived"}:
+                rid = ride.get("id")
+                if rid is not None:
+                    active_ids.add(int(rid))
             pickup = ride.get("pickup") or {}
             dest = ride.get("destination") or {}
             target = self._current_target_for_ride(ride)
@@ -4470,6 +5880,119 @@ class ControlPanel(QtWidgets.QMainWindow):
         self._selected_ride_changed()
         if map_enabled:
             self._render_map_view()
+        # Clear stale dev simulations when rides are gone or inactive.
+        stale = [rid for rid in list(self.dev_simulations.keys()) if rid not in active_ids]
+        for rid in stale:
+            state = self.dev_simulations.pop(rid, None)
+            if state:
+                self._dev_unlock_users(state.get("locked_ids", []))
+        self._update_dev_ride_view()
+
+    def _update_ride_history_view(self) -> None:
+        if not hasattr(self, "ride_history_table"):
+            return
+        if self.ride_history_error:
+            self.ride_history_table.setRowCount(0)
+            return
+        table = self.ride_history_table
+        table.setRowCount(len(self.ride_history_payload))
+        for row, ride in enumerate(self.ride_history_payload):
+            done = ride.get("completedAt") or ride.get("canceledAt") or ""
+            price = ride.get("price", 0) or 0
+            values = [
+                str(ride.get("id", "")),
+                str(ride.get("status", "")),
+                self._user_display_name(ride.get("riderId")),
+                self._user_display_name(ride.get("sharerId")),
+                f"${float(price):.2f}" if price > 0 else "Free",
+                self._format_timestamp(ride.get("createdAt", "") or ""),
+                self._format_timestamp(ride.get("updatedAt", "") or ""),
+                self._format_timestamp(done) if done else "—",
+            ]
+            for col, value in enumerate(values):
+                item = QtWidgets.QTableWidgetItem(str(value))
+                table.setItem(row, col, item)
+
+    def _update_events_view(self) -> None:
+        if not hasattr(self, "events_table"):
+            return
+        if self.events_error:
+            self.events_table.setRowCount(0)
+            return
+        table = self.events_table
+        table.setRowCount(len(self.events_payload))
+        for row, ev in enumerate(self.events_payload):
+            values = [
+                str(ev.get("id", "")),
+                ev.get("name", ""),
+                ev.get("host", ""),
+                self._format_timestamp(ev.get("start", "") or ""),
+                self._format_timestamp(ev.get("end", "") or ""),
+                str(ev.get("latitude", "")),
+                str(ev.get("longitude", "")),
+                ev.get("source", "") or "",
+            ]
+            for col, value in enumerate(values):
+                item = QtWidgets.QTableWidgetItem(str(value))
+                table.setItem(row, col, item)
+
+    def _update_conv_list_view(self) -> None:
+        if not hasattr(self, "adv_convo_table"):
+            return
+        if self.conv_list_error:
+            self.adv_convo_table.setRowCount(0)
+            return
+        table = self.adv_convo_table
+        table.setRowCount(len(self.conv_list_payload))
+        for row, convo in enumerate(self.conv_list_payload):
+            values = [
+                self._user_display_name(convo.get("userId")),
+                convo.get("lastMessage", ""),
+                self._format_timestamp(convo.get("lastTimestamp", "") or ""),
+            ]
+            for col, value in enumerate(values):
+                item = QtWidgets.QTableWidgetItem(str(value))
+                table.setItem(row, col, item)
+        if table.rowCount() > 0 and self.conv_partner_id is None:
+            table.selectRow(0)
+            self._adv_convo_selected()
+
+    def _update_conv_thread_view(self) -> None:
+        if not hasattr(self, "adv_chat_table"):
+            return
+        table = self.adv_chat_table
+        if self.conv_thread_error:
+            table.setRowCount(0)
+            return
+        base_user = self._combo_user_id(getattr(self, "adv_user_combo", None))
+        table.setRowCount(len(self.conv_thread_payload))
+        for row, msg in enumerate(self.conv_thread_payload):
+            sender = msg.get("senderId")
+            direction = "→" if sender == base_user else "←"
+            values = [
+                direction,
+                msg.get("message", ""),
+                self._format_timestamp(msg.get("timestamp", "") or ""),
+            ]
+            for col, value in enumerate(values):
+                item = QtWidgets.QTableWidgetItem(str(value))
+                if col == 1:
+                    item.setFlags(item.flags() ^ QtCore.Qt.ItemIsEditable)
+                    if sender == base_user:
+                        # Blue bubble, right aligned
+                        item.setBackground(QtGui.QColor("#2d7ef7"))
+                        item.setForeground(QtGui.QColor("#fff"))
+                        item.setTextAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                        item.setFont(QtGui.QFont("Helvetica", 10))
+                        item.setData(QtCore.Qt.UserRole, "bubble-primary")
+                    else:
+                        # Gray bubble, left aligned
+                        item.setBackground(QtGui.QColor("#444"))
+                        item.setForeground(QtGui.QColor("#fff"))
+                        item.setTextAlignment(QtCore.Qt.AlignLeft | QtCore.Qt.AlignVCenter)
+                        item.setFont(QtGui.QFont("Helvetica", 10))
+                        item.setData(QtCore.Qt.UserRole, "bubble-partner")
+                table.setItem(row, col, item)
 
     def _update_simulation_view(self) -> None:
         if not hasattr(self, "simulation_table"):
@@ -4518,6 +6041,7 @@ class ControlPanel(QtWidgets.QMainWindow):
             for col, value in enumerate(values):
                 item = QtWidgets.QTableWidgetItem(value)
                 self.simulation_table.setItem(row_idx, col, item)
+        self._update_dev_ride_view()
 
     def _update_persistence_view(self) -> None:
         if not hasattr(self, "persistence_status_label"):

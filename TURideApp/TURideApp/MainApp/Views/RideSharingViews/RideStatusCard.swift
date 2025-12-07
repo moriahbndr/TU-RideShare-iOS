@@ -6,8 +6,10 @@ struct RideStatusCard: View {
     let driver: User?
     let locationManager: LocationManager
     var onCancel: (() -> Void)?
+    var onMessage: (() -> Void)?
     
     @State private var confirmCancel = false
+    @State private var showCancelDropdown = false
     
     private var etaText: String {
         guard
@@ -39,18 +41,55 @@ struct RideStatusCard: View {
                     .foregroundColor(.secondary)
             }
             Spacer()
-            Image(systemName: "car.fill")
-                .foregroundColor(.blue)
+            VStack(spacing: 10) {
+                Button {
+                    onMessage?()
+                } label: {
+                    Image(systemName: "bubble.left.and.bubble.right.fill")
+                        .padding(6)
+                        .background(Circle().fill(Color.blue.opacity(0.15)))
+                }
+                Button {
+                    // placeholder for possible other actions
+                } label: {
+                    Image(systemName: "car.fill")
+                        .foregroundColor(.blue)
+                }
+                .buttonStyle(.plain)
+            }
         }
         .padding()
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             if onCancel != nil {
                 Button(role: .destructive) {
                     confirmCancel = true
                 } label: {
                     Label("Cancel ride", systemImage: "xmark.circle")
                 }
+            }
+        }
+        .simultaneousGesture(
+            LongPressGesture(minimumDuration: 0.35).onEnded { _ in
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                    showCancelDropdown.toggle()
+                }
+            }
+        )
+        .overlay(alignment: .trailing) {
+            if showCancelDropdown, onCancel != nil {
+                Button(role: .destructive) {
+                    confirmCancel = true
+                } label: {
+                    Label("Cancel ride", systemImage: "xmark.circle")
+                        .font(.footnote)
+                        .padding(.vertical, 6)
+                        .padding(.horizontal, 10)
+                        .background(.ultraThinMaterial, in: Capsule())
+                }
+                .padding(.trailing, 8)
+                .padding(.bottom, 6)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
         .alert("You may not get refunded for cancellation! Continue?", isPresented: $confirmCancel) {

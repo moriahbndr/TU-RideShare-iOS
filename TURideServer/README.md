@@ -37,9 +37,13 @@ Everything you do via the UI hits the same REST endpoints your mobile/web client
 
 ### Messaging Tab
 
-1. Choose two riders in the **Conversation** selector and click **Load conversation** to pull their history (messages are shown both directions).
-2. In the **Send Message** box, pick a sender/receiver (or click “Use A → B” to reuse the conversation pair), type your note, and press **Send message**.
-3. Messages expire automatically after 7 days, and wiping/resetting the server also clears the in-memory chat log.
+**Simple chat test (single user):**
+- Pick a primary user, click **Load conversations** to see everyone they’ve messaged.
+- Click a conversation to open an iMessage-style thread; use the toggle to send as primary/partner and fire a quick reply.
+
+**Advanced chat test (A ↔ B):**
+- Choose two users and click **Load conversation** to pull their history.
+- Use the direction controls to send either way. Messages auto-expire after 7 days and are cleared on wipe/reset.
 
 ### Movement Simulation Tab
 
@@ -60,12 +64,13 @@ Everything you do via the UI hits the same REST endpoints your mobile/web client
 - **Auto-refresh** – configure the health/users/validations polling interval, or leave it disabled and mash the buttons manually.
 - **User management** – add a single user, toggle verification/sharing, edit a location, delete an entry, or quick-add 1‑50 mock Baltimore riders (random TU IDs + coordinates).
 - **Validation tools** – approve/reject pending requests, open ID images, or generate placeholder requests for every unverified rider.
-- **Danger zone** – one-click wipe/reset of users + validation queue.
-- **Server logs tab** – pulls `/logs` every N seconds (configurable) so you can review HTTP hits, login attempts, validation decisions, etc., directly inside the GUI.
-- **Messaging tab** – pick any two existing users, review their chat history, and fire off test messages (auto-purged after 7 days).
-- **Simulation tab** – drive auto-movement for every user inside the Baltimore geofence and monitor the lag between simulated positions and what the server reports.
+- **Rides** – create waiting rides, auto rides, play routes, force complete/cancel, and inspect ride history (completed/canceled/deleted rides).
+- **Events** – bundled Towson event defaults (444+). Refresh/import defaults, create/delete, or add random events.
+- **Messaging** – simple (single-user conversations with iMessage-style thread) and advanced (A↔B) chat testing with quick send; auto-refreshes every second.
+- **Simulation** – auto-movement for sharers plus ride playback; sharer wander runs on roads unless a ride overrides it.
+- **Login heartbeat sim** – start/stop a login pulse for all users and log them out en masse; user table shows logged in/out based on last heartbeat (<2 minutes).
 - **Persistence indicator** – watch auto-save status, toggle it on/off, or fire a manual save straight from the UI.
-- **Scroll-friendly layout** – the entire control surface lives inside a `QScrollArea`, so nothing gets clipped on smaller laptops.
+- **Server logs tab** – pulls `/logs` and shows ride history; scroll-friendly layout.
 
 ### API Overview
 
@@ -91,6 +96,19 @@ All endpoints live under `http://localhost:<PORT>` (default `3000`). Everything 
 | `DELETE /requests` | – | Clear the entire validation queue. |
 | `GET /messages?userA=1&userB=2` | – | Returns every chat message between two users (both directions). |
 | `POST /messages` | `{ "senderId": number, "receiverId": number, "message": string }` | Sends a chat message (entries auto-delete after 7 days). |
+| `GET /messages/conversations?userId=1` | – | Returns conversation partners + last message for a user (simple chat view). |
+| `POST /sessions/heartbeat` | `{ "userId": number, "loggedIn": boolean }` | Records a login heartbeat (used by “Log users in” pulse). |
+| `GET /sessions/status` | _none_ | Returns heartbeat status for all users (or `?userId=`). Logged out if last heartbeat > 2 minutes ago. |
+| `GET /rides` (+ `?active=true`) | – | List rides (filter active). |
+| `GET /rides/history` | – | Completed/canceled/deleted rides. |
+| `POST /rides/search` | `{ riderId, pickup, destination, price, forceSearch? }` | Create/search ride; `forceSearch=true` keeps it in `searching`. |
+| `POST /rides/:id/accept` / `pickup` / `arrived` / `finish` / `cancel` | – | Ride state transitions; `finish` enforces rider/sharer within 200m. |
+| `DELETE /rides` | – | Delete all rides and history. |
+| `GET /events` (+ `?start=&end=`) | – | List events (filters by date range). |
+| `POST /events` | `{ name, description?, host?, location?, latitude?, longitude?, start?, end? }` | Create event. |
+| `POST /events/random` | – | Create a random Towson event. |
+| `POST /events/import/towson` / `POST /events/restore-defaults` | – | Reload bundled Towson defaults (444+). |
+| `DELETE /events/:id` / `DELETE /events` | – | Delete one or all events. |
 | `GET /admin/persistence` | – | Returns `{ autosave, pending, saving }` so the control panel can show status. |
 | `POST /admin/persistence` | `{ "autosave": boolean }` | Turns auto-save on/off. |
 | `POST /admin/save` | – | Forces an immediate disk write (same result as the **Save now** button). |

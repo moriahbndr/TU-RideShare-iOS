@@ -192,7 +192,55 @@ struct CloseDriverAccount: View {
 }
 struct PrivacyPolicy: View {
     var body: some View {
-        
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Text("Privacy Policy & Terms")
+                    .font(.title2)
+                    .bold()
+
+                Text("TU Ride Share is modeled after trusted mobility platforms, delivering a polished, lawful ride experience for Towson University riders and sharers. While we operate independently of Towson University, our privacy commitments match what riders expect from leading on-demand operators.")
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text("Use of Information")
+                    .font(.title3)
+                    .bold()
+
+                Text("We collect the information necessary to verify your identity, match riders and sharers, and orchestrate trips. This includes identifiers such as names, TU IDs, and contact preferences, as well as destination and pickup details you provide when requesting a ride. We use this information solely to support your requested services and to keep the platform safe for everyone.")
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text("Disclosure & Consent")
+                    .font(.title3)
+                    .bold()
+
+                Text("We only disclose personal information when it is required to complete a ride or when you explicitly authorize such sharing—for example, by sending notes to an assigned sharer. We do not sell or rent personal data. In rare cases we may disclose information if compelled by law or to protect the rights, safety, or property of TU Ride Share or its users.")
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text("Legal & Safety Statements")
+                    .font(.title3)
+                    .bold()
+
+                Text("TU Ride Share is provided as a pilot mobility service. We cannot guarantee that every ride will be available, that external factors such as traffic or weather will resolve as hoped, or that every sharer will fulfill a request. Riders and sharers agree to behave responsibly, verify credentials, and comply with Towson’s conduct expectations. Riders must be 18 or older, and sharers must respect their personal insurance obligations.")
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text("Location Acknowledgment")
+                    .font(.title3)
+                    .bold()
+
+                Text("By using this application you consent to sharing location information while actively requesting or fulfilling a ride. Location data helps us render positions on the map, suggest nearby sharers, and estimate arrival times. You may withdraw consent at any time by cancelling the ride or signing out; doing so stops the location updates.")
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text("Credentials & Access")
+                    .font(.title3)
+                    .bold()
+
+                Text("Always sign out when you finish a session and do not share your password. The staging credential `TURideShare@gmail.com` is for testing only. If you need access assistance, contact the TU Ride Share development team directly for verification—there is no public control panel for students.")
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Spacer()
+            }
+            .padding()
+        }
+        .navigationTitle("Privacy & Terms")
     }
 }
 

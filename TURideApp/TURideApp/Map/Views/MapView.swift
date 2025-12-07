@@ -52,15 +52,16 @@ struct MapView : View {
             }
             return []
         }
-        let availableSharers = userManager.users.filter { user in
-            user.isSharing &&
-            user.id != userManager.currentUser.user?.id &&
-            !busySharers.contains(user.id)
+        let availableSharers: [User] = userManager.users.filter { user in
+            let isNotMe = user.id != userManager.currentUser.user?.id
+            let notBusy = !busySharers.contains(user.id)
+            return user.isSharing && isNotMe && notBusy
         }
         guard let origin = userLocation else { return availableSharers }
         return availableSharers.filter { sharer in
             let point = CLLocation(latitude: sharer.location.latitude, longitude: sharer.location.longitude)
-            return point.distance(from: origin) <= annotationRadius
+            let distance = point.distance(from: origin)
+            return distance <= annotationRadius
         }
     }
     
@@ -96,6 +97,7 @@ struct MapView : View {
                         .background(.thinMaterial, in: Circle())
                 }
             }
+            
         }
     }
 }
@@ -115,19 +117,6 @@ struct MapRoot: View{
     @State private var timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
     @State private var isPolling = false
     
-    private func updateCameraToFitUserAndDestination() {
-        guard let userCoord = locationManager.location, let dest = destination else { return }
-        let minLat = min(userCoord.latitude, dest.latitude)
-        let maxLat = max(userCoord.latitude, dest.latitude)
-        let minLon = min(userCoord.longitude, dest.longitude)
-        let maxLon = max(userCoord.longitude, dest.longitude)
-        let span = MKCoordinateSpan(latitudeDelta: max((maxLat - minLat) * 1.8, 0.01),
-                                    longitudeDelta: max((maxLon - minLon) * 1.8, 0.01))
-        let center = CLLocationCoordinate2D(latitude: (minLat + maxLat) / 2,
-                                            longitude: (minLon + maxLon) / 2)
-        position = .region(.init(center: center, span: span))
-    }
-    
     private var isRiderMode: Bool { !shareMode }
     
     var body: some View{
@@ -139,7 +128,9 @@ struct MapRoot: View{
                         .environmentObject(locationManager)
                         .environmentObject(userManager)
                         .environmentObject(rideManager)
-                    ZoomButtons(position: $position).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).padding()
+                    let fitAction: (() -> Void)? = rideManager.currentRide != nil ? { fitRide() } : nil
+                    ZoomButtons(position: $position, onFitRide: fitAction)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).padding()
                 }.environmentObject(locationManager).cornerRadius(15)
                 
             }else {
@@ -170,16 +161,16 @@ struct MapRoot: View{
                 )
             }
         }
-        .onReceive(Just(destination)) { _ in
-            updateCameraToFitUserAndDestination()
-        }
         .onChange(of: rideManager.currentRide?.destination.latitude) { _, _ in
-            if let dest = rideManager.currentRide?.destination {
-                destination = CLLocationCoordinate2D(latitude: dest.latitude, longitude: dest.longitude)
-                updateCameraToFitUserAndDestination()
-            } else {
-                destination = nil
-            }
+            updateDestinationBinding()
+            fitRide()
+        }
+        .onChange(of: rideManager.currentRide?.id) { _, _ in
+            updateDestinationBinding()
+            fitRide()
+        }
+        .onChange(of: rideManager.currentRide?.status) { _, _ in
+            fitRide()
         }
     }
     
@@ -198,6 +189,48 @@ struct MapRoot: View{
                 userManager.error = error.localizedDescription
             }
         }
+    }
+    
+    private func updateDestinationBinding() {
+        if let dest = rideManager.currentRide?.destination {
+            destination = CLLocationCoordinate2D(latitude: dest.latitude, longitude: dest.longitude)
+        } else {
+            destination = nil
+        }
+    }
+    
+    private func fitRide() {
+        guard let ride = rideManager.currentRide else { return }
+        var minLat: Double?
+        var maxLat: Double?
+        var minLon: Double?
+        var maxLon: Double?
+        
+        func add(_ coord: CLLocationCoordinate2D) {
+            minLat = minLat.map { min($0, coord.latitude) } ?? coord.latitude
+            maxLat = maxLat.map { max($0, coord.latitude) } ?? coord.latitude
+            minLon = minLon.map { min($0, coord.longitude) } ?? coord.longitude
+            maxLon = maxLon.map { max($0, coord.longitude) } ?? coord.longitude
+        }
+        
+        if let userLoc = locationManager.location {
+            add(userLoc)
+        }
+        if isRiderMode, let driver = userManager.users.first(where: { $0.id == ride.sharerId }) {
+            add(driver.coordinate)
+        }
+        if !isRiderMode, let rider = userManager.users.first(where: { $0.id == ride.riderId }) {
+            add(rider.coordinate)
+        }
+        add(CLLocationCoordinate2D(latitude: ride.destination.latitude, longitude: ride.destination.longitude))
+        
+        guard let minLat, let maxLat, let minLon, let maxLon else { return }
+        let latDelta = max((maxLat - minLat) * 1.8, 0.01)
+        let lonDelta = max((maxLon - minLon) * 1.8, 0.01)
+        let span = MKCoordinateSpan(latitudeDelta: latDelta, longitudeDelta: lonDelta)
+        let center = CLLocationCoordinate2D(latitude: (minLat + maxLat) / 2,
+                                            longitude: (minLon + maxLon) / 2)
+        position = .region(.init(center: center, span: span))
     }
 }
 

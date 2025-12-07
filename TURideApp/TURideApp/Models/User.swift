@@ -30,6 +30,7 @@ struct User: Identifiable, Codable {
     var userType: AccountType? // optional because server may omit or vary this field
     var profileImage: String?
     var fullName: String { "\(fName) \(lName)" }
+    var persistedPassword: String? // stored locally for relogin attempts
  }
 
 struct NewUserPayload: Codable {

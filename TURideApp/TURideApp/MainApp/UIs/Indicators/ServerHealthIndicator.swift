@@ -1,48 +1,39 @@
-//
-//  ServerHealthIndicator.swift
-//  TURideApp
-//
-//  Created by Anatole Dupuis on 12/5/25.
-//
-
 import SwiftUI
-import Combine
 
 struct ServerHealthIndicator: View {
     @EnvironmentObject var userManager: UserManager
-    @State private var isHealthy: Bool = false
-    @State private var cancellable: AnyCancellable?
-
+    @State private var isHealthy: Bool?
+    
     var body: some View {
-        Circle()
-            .fill(isHealthy ? Color.green : Color.red)
-            .frame(width: 12, height: 12)
-            .overlay(
-                Circle().stroke(Color.primary.opacity(0.2), lineWidth: 1)
-            )
-            .accessibilityLabel(isHealthy ? "Server healthy" : "Server unavailable")
-            .onAppear {
-                // Immediate check on appear
-                Task { @MainActor in
-                    isHealthy = await userManager.checkServerHealth()
-                }
-                // Set up a timer to check every 3 seconds
-                let timer = Timer.publish(every: 3.0, on: .main, in: .common).autoconnect()
-                cancellable = timer.sink { _ in
-                    Task { @MainActor in
-                        isHealthy = await userManager.checkServerHealth()
-                    }
-                }
+        HStack(spacing: 8) {
+            Circle()
+                .fill(color)
+                .frame(width: 10, height: 10)
+            Text(label)
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+        .onAppear {
+            Task {
+                let ok = await userManager.checkServerHealth()
+                await MainActor.run { isHealthy = ok }
             }
-            .onDisappear {
-                cancellable?.cancel()
-                cancellable = nil
-            }
+        }
     }
-}
-
-#Preview {
-    ServerHealthIndicator()
-        .environmentObject(UserManager())
-        .padding()
+    
+    private var color: Color {
+        switch isHealthy {
+        case .some(true): return .green
+        case .some(false): return .red
+        case .none: return .gray
+        }
+    }
+    
+    private var label: String {
+        switch isHealthy {
+        case .some(true): return "Server: up"
+        case .some(false): return "Server: down"
+        case .none: return "Checking…"
+        }
+    }
 }
