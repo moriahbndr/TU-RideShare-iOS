@@ -7,11 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		DF232F282EE50F1A0016F8DA /* Need to fix.txt in Sources */ = {isa = PBXBuildFile; fileRef = DF232F272EE50F130016F8DA /* Need to fix.txt */; };
+		9212B2D42EE6053E008BE731 /* SocketIO in Frameworks */ = {isa = PBXBuildFile; productRef = 9212B2D32EE6053E008BE731 /* SocketIO */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		DF232F272EE50F130016F8DA /* Need to fix.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Need to fix.txt"; sourceTree = "<group>"; };
 		DFD331222EC14D970003F3E5 /* TURideApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TURideApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -51,6 +50,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9212B2D42EE6053E008BE731 /* SocketIO in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -60,7 +60,6 @@
 		DFD331192EC14D970003F3E5 = {
 			isa = PBXGroup;
 			children = (
-				DF232F272EE50F130016F8DA /* Need to fix.txt */,
 				A57ABCD52EC55C16002F8B1E /* Services */,
 				A57ABCCE2EC55A3E002F8B1E /* ViewModels */,
 				DFD331242EC14D970003F3E5 /* TURideApp */,
@@ -98,6 +97,7 @@
 			);
 			name = TURideApp;
 			packageProductDependencies = (
+				9212B2D32EE6053E008BE731 /* SocketIO */,
 			);
 			productName = TURideApp;
 			productReference = DFD331222EC14D970003F3E5 /* TURideApp.app */;
@@ -128,6 +128,9 @@
 			);
 			mainGroup = DFD331192EC14D970003F3E5;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				9212B2D22EE6053E008BE731 /* XCRemoteSwiftPackageReference "socket" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = DFD331232EC14D970003F3E5 /* Products */;
 			projectDirPath = "";
@@ -153,7 +156,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DF232F282EE50F1A0016F8DA /* Need to fix.txt in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -304,7 +306,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -346,7 +348,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -386,6 +388,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		9212B2D22EE6053E008BE731 /* XCRemoteSwiftPackageReference "socket" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/socketio/socket.io-client-swift";
+			requirement = {
+				branch = master;
+				kind = branch;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		9212B2D32EE6053E008BE731 /* SocketIO */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9212B2D22EE6053E008BE731 /* XCRemoteSwiftPackageReference "socket" */;
+			productName = SocketIO;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = DFD3311A2EC14D970003F3E5 /* Project object */;
 }

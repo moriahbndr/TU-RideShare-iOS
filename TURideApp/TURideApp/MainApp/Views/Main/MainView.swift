@@ -57,10 +57,7 @@ struct MainView : View{
                 }
             
             // 3rd tab - Chat
-            ChatView()
-                .environmentObject(chatManager)
-                .environmentObject(userManager)
-                .tag(2)
+            MessagesView()
                 .tabItem{
                     Image(systemName: "bubble.left.and.bubble.right")
                     Text("Chat")

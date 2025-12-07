@@ -14,3 +14,11 @@ struct ChatThread: Identifiable, Codable {
     var unreadCount: Int
     
 }
+
+struct Message: Codable, Identifiable {
+    let id: Int
+    let senderId: Int
+    let receiverId: Int
+    let message: String
+    let timestamp: String
+}
