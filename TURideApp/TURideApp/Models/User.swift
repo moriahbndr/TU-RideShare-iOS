@@ -29,6 +29,7 @@ struct User: Identifiable, Codable {
     var location: Coordinate
     var userType: AccountType? // optional because server may omit or vary this field
     var profileImage: String?
+    var persistedPassword: String? // stored locally for relogin attempts
  }
 
 struct NewUserPayload: Codable {
@@ -76,6 +77,3 @@ struct LoginResponse: Decodable {
       let success: Bool
       var user: User?
   }
-
-
-

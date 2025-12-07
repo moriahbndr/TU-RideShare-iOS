@@ -19,11 +19,14 @@ class UserManager: ObservableObject {
     @Published var isLoading = false
     @Published var error: String?
     @Published var currentUser: LoginResponse = .init(success: false, user: nil)
+    @Published var serverOnline: Bool = true
+    @Published var sessionStatuses: [Int: SessionStatus] = [:]
 
     private let address = "http://localhost:3000"
     //turideserver.duckdns.org
 
     let savedUserKey = "savedUser"
+    private var heartbeatTask: Task<Void, Never>?
     
     func pullUsers() {
      guard var components = URLComponents(string: "\(address)/users") else {
@@ -151,6 +154,12 @@ class UserManager: ObservableObject {
         let completedAt: String?
     }
     
+    struct SessionStatus: Codable {
+        let userId: Int
+        let loggedIn: Bool
+        let timestamp: String?
+    }
+    
     // Optional validation request to mirror the guide API
     func submitValidationRequest(tuId: String, imageURL: String?) async throws {
         struct Payload: Codable { let tuId: String; let imageUrl: String? }
@@ -177,13 +186,63 @@ class UserManager: ObservableObject {
         if let hasImage = hasImage { params.append(.init(name: "hasImage", value: String(hasImage))) }
         components.queryItems = params.isEmpty ? nil : params
         guard let url = components.url else { throw URLError(.badURL) }
-        var req = URLRequest(url: url)
+        let req = URLRequest(url: url)
         let (data, response) = try await URLSession.shared.data(for: req)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             let msg = String(data: data, encoding: .utf8) ?? "Unknown error"
             throw URLError(.badServerResponse, userInfo: [NSLocalizedDescriptionKey: "Fetch validations failed: \(msg)"])
         }
         return try JSONDecoder().decode([Validation].self, from: data)
+    }
+    
+    // MARK: - Session heartbeat
+    
+    func sendHeartbeat(loggedIn: Bool, userId: Int) async {
+        guard let url = URL(string: "\(address)/sessions/heartbeat") else { return }
+        struct Payload: Codable { let userId: Int; let loggedIn: Bool }
+        var req = URLRequest(url: url)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try? JSONEncoder().encode(Payload(userId: userId, loggedIn: loggedIn))
+        _ = try? await URLSession.shared.data(for: req)
+    }
+    
+    func startHeartbeat(for userId: Int) {
+        // Avoid spawning duplicate heartbeat loops
+        if heartbeatTask != nil { return }
+        heartbeatTask = Task.detached { [weak self] in
+            guard let self else { return }
+            while !Task.isCancelled {
+                await self.sendHeartbeat(loggedIn: true, userId: userId)
+                try? await Task.sleep(nanoseconds: 3_000_000_000) // every 3 seconds
+            }
+        }
+    }
+    
+    func stopHeartbeat(sendLogout: Bool) {
+        heartbeatTask?.cancel()
+        heartbeatTask = nil
+        if sendLogout, let id = currentUser.user?.id {
+            Task { await sendHeartbeat(loggedIn: false, userId: id) }
+        }
+    }
+    
+    func refreshSessionStatus(for userId: Int) async {
+        guard var components = URLComponents(string: "\(address)/sessions/status") else { return }
+        components.queryItems = [.init(name: "userId", value: "\(userId)")]
+        guard let url = components.url else { return }
+        var req = URLRequest(url: url)
+        req.setValue("application/json", forHTTPHeaderField: "Accept")
+        do {
+            let (data, response) = try await URLSession.shared.data(for: req)
+            guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { return }
+            let decoder = JSONDecoder()
+            let statuses = try decoder.decode([SessionStatus].self, from: data)
+            let status = statuses.first
+            await MainActor.run { sessionStatuses[userId] = status }
+        } catch {
+            // ignore failures; retry on next call
+        }
     }
     
     // Bulk utility to generate missing validation requests for unverified users
@@ -236,10 +295,17 @@ class UserManager: ObservableObject {
             }
 
             let login = try JSONDecoder().decode(LoginResponse.self, from: data)
-            currentUser = login
+            var enriched = login
+            if let u = login.user {
+                var mutableUser = u
+                mutableUser.persistedPassword = password
+                enriched.user = mutableUser
+                saveUser(mutableUser) // persist with password for relogin
+                startHeartbeat(for: mutableUser.id)
+            }
+            currentUser = enriched
 
-            if login.success, let u = login.user {
-                saveUser(u) // persist on success
+            if login.success {
                 error = nil
                 return true
             } else {
@@ -283,6 +349,34 @@ class UserManager: ObservableObject {
             currentUser = LoginResponse(success: true, user: saved)
         }
     }
+    
+    /// Attempt to re-login with saved user credentials. Returns true on success.
+    @MainActor
+    func reloginWithSavedUser() async -> Bool {
+        guard var saved = loadUser() else {
+            currentUser = .init(success: false, user: nil)
+            return false
+        }
+        // Prefer persistedPassword for relogin (we keep what was last used)
+        let password = saved.persistedPassword ?? saved.password
+        guard let pw = password else {
+            currentUser = .init(success: false, user: saved)
+            return false
+        }
+        // mark as not logged in until verified
+        currentUser = .init(success: false, user: saved)
+        let ok = await attemptLogin(tuId: saved.tuId, password: pw)
+        if !ok {
+            // Keep saved user for potential retry, but mark currentUser failure.
+            currentUser = .init(success: false, user: saved)
+        } else {
+            // ensure we persist the working password for future retries
+            saved.persistedPassword = pw
+            saveUser(saved)
+            startHeartbeat(for: saved.id)
+        }
+        return ok
+    }
 
     /// Clear persisted user and reset relevant state
     @MainActor
@@ -292,6 +386,7 @@ class UserManager: ObservableObject {
         user = nil
         isSharing = false
         isLookingForRides = false
+        stopHeartbeat(sendLogout: true)
     }
 
     @MainActor
@@ -301,11 +396,12 @@ class UserManager: ObservableObject {
             body.id = try await fetchNextUserId()
         }
         guard let url = URL(string: "\(address)/users") else { throw URLError(.badURL) }
-        var req = URLRequest(url: url)
-        req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.httpBody = try JSONEncoder().encode(body)
-        let (data, response) = try await URLSession.shared.data(for: req)
+        let req = URLRequest(url: url)
+        var request = req
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(body)
+        let (data, response) = try await URLSession.shared.data(for: request)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             let msg = String(data: data, encoding: .utf8) ?? "Unknown error"
             throw URLError(.badServerResponse, userInfo: [NSLocalizedDescriptionKey: "Create user failed: \(msg)"])
@@ -321,110 +417,4 @@ class UserManager: ObservableObject {
         }
         return user
     }
-    
-    @MainActor
-      func createUser(
-          tuId: String,
-          firstName: String,
-          lastName: String,
-          password: String,
-          isSharing: Bool = false,
-          verified: Bool = false,
-          location: Coordinate,
-          userType: AccountType = .RIDER // all accounts start off as a rider
-      ) async {
-          error = nil
-          isLoading = true
-          defer { isLoading = false }
-
-          do {
-              let nextId = try await fetchNextUserId()
-              let payload = User(
-                  id: nextId,
-                  fName: tuId,
-                  lName: firstName,
-                  tuId: lastName,
-                  password: password,
-                  isSharing: isSharing,
-                  verified: verified,
-                  location: location,
-                  userType: userType
-              )
-
-              guard let url = URL(string: "\(address)/users") else {
-                  error = "Invalid create URL"
-                  return
-              }
-              var request = URLRequest(url: url)
-              request.httpMethod = "POST"
-              request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-              request.httpBody = try JSONEncoder().encode(payload)
-
-              let (data, response) = try await URLSession.shared.data(for: request)
-              guard let http = response as? HTTPURLResponse, 200..<300 ~= http.statusCode else {
-                  let message = String(data: data, encoding: .utf8) ?? "Unknown error"
-                  error = "Create user failed: \(message)"
-                  return
-              }
-
-              let created = try JSONDecoder().decode(User.self, from: data)
-              users.append(created)
-          } catch {
-              self.error = "Create user error: \(error.localizedDescription)"
-          }
-      }
-    }
-
-    
-
-    struct userTest : View {
-
-    @StateObject var userManager =  UserManager()
-
-    var body: some View{
-        
-        VStack{
-            if let error = userManager.error{
-                Text(error)
-                
-            }else{
-                
-                if userManager.isLoading{
-                    ProgressView()
-                }else{
-                    List(userManager.users){ user in
-                        
-                        Text("\(user.fullname) tuId: \(user.tuId)")
-                        Text("password: \(user.password!)")
-                        Text("account Type: \(user.userType)")
-                        Button{
-                            Task {
-                                await userManager.attemptLogin(tuId: user.tuId, password: user.password!)
-                            }
-                        } label: {
-                            Text("login")
-                        }
-                        if let currentUser = userManager.currentUser.user {
-                            if currentUser.tuId == user.tuId{
-                                if userManager.currentUser.success{
-                                    Text("success")
-                                }
-                                else{
-                                    Text("failed to login")
-                                }
-                            }
-                        }
-                    }
-                    
-                    
-                }
-            }
-            }.onAppear(){
-                userManager.pullUsers()
-        }
-    }
-}
-
-#Preview {
-    userTest(userManager: UserManager())
 }

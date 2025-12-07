@@ -22,7 +22,7 @@ struct RideSummary: Identifiable, Codable {
 }
 
 enum RideStatus: String, Codable {
-    case searching, offered, accepted, sharing, enroute, complete, canceled
+    case searching, offered, accepted, sharing, enroute, arrived, complete, canceled
 }
 
 struct RideMetrics {
@@ -156,6 +156,61 @@ final class RideManager: ObservableObject {
         }
     }
     
+    func markArrived(rideId: Int, sharerId: Int?) async throws -> RideSummary {
+        guard let url = URL(string: "\(address)/rides/\(rideId)/arrived") else { throw URLError(.badURL) }
+        struct Payload: Codable { let sharerId: Int? }
+        let body = try encoder.encode(Payload(sharerId: sharerId))
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = body
+        let (data, response) = try await URLSession.shared.data(for: request)
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            let message = String(data: data, encoding: .utf8) ?? "Unknown error"
+            throw URLError(.badServerResponse, userInfo: [NSLocalizedDescriptionKey: "Arrived failed: \(http.statusCode) \(message)"])
+        }
+        let ride = try decoder.decode(RideSummary.self, from: data)
+        await MainActor.run {
+            currentRide = ride
+            if let idx = rides.firstIndex(where: { $0.id == ride.id }) {
+                rides[idx] = ride
+            } else {
+                rides.append(ride)
+            }
+        }
+        return ride
+    }
+    
+    func finishRide(rideId: Int, sharerId: Int?) async throws -> RideSummary {
+        guard let url = URL(string: "\(address)/rides/\(rideId)/finish") else { throw URLError(.badURL) }
+        struct Payload: Codable { let sharerId: Int? }
+        let body = try encoder.encode(Payload(sharerId: sharerId))
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = body
+        let (data, response) = try await URLSession.shared.data(for: request)
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            let message = String(data: data, encoding: .utf8) ?? "Unknown error"
+            throw URLError(.badServerResponse, userInfo: [NSLocalizedDescriptionKey: "Finish ride failed: \(http.statusCode) \(message)"])
+        }
+        let ride = try decoder.decode(RideSummary.self, from: data)
+        await MainActor.run {
+            if ride.status == .complete {
+                currentRide = nil
+                rides.removeAll(where: { $0.id == rideId })
+            } else {
+                currentRide = ride
+                if let idx = rides.firstIndex(where: { $0.id == ride.id }) {
+                    rides[idx] = ride
+                } else {
+                    rides.append(ride)
+                }
+            }
+        }
+        return ride
+    }
+    
     @discardableResult
     func acceptRide(rideId: Int, sharerId: Int) async throws -> RideSummary {
         guard let url = URL(string: "\(address)/rides/\(rideId)/accept") else { throw URLError(.badURL) }
@@ -185,7 +240,7 @@ final class RideManager: ObservableObject {
     func metrics(near location: CLLocationCoordinate2D?, radius: CLLocationDistance = 5_000) -> RideMetrics {
         let active = rides.filter { ride in
             switch ride.status {
-            case .searching, .offered, .accepted, .sharing, .enroute:
+            case .searching, .offered, .accepted, .sharing, .enroute, .arrived:
                 return true
             case .complete, .canceled:
                 return false
@@ -238,7 +293,7 @@ final class RideManager: ObservableObject {
     func acceptedRide(for riderId: Int) -> RideSummary? {
         rides.first(where: { ride in
             ride.riderId == riderId &&
-            (ride.status == .accepted || ride.status == .enroute || ride.status == .sharing)
+            (ride.status == .accepted || ride.status == .enroute || ride.status == .sharing || ride.status == .arrived)
         })
     }
     

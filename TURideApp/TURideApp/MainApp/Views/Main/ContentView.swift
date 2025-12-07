@@ -13,11 +13,16 @@ import CoreLocation
 struct ContentView: View {
     
     @State var devMode: Bool = false
-    @StateObject var userManager = UserManager()
-    @StateObject var rideManager = RideManager()
-    @StateObject var locationManager = LocationManager()
+    @EnvironmentObject var userManager: UserManager
+    @EnvironmentObject var rideManager: RideManager
+    @EnvironmentObject var locationManager: LocationManager
+    @EnvironmentObject var chatManager: ChatManager
+    @EnvironmentObject var appState: AppState
     @State private var isLoggedIn = false
     @State private var isRestoringRide = false
+    @State private var reloginFailed = false
+    @State private var reloginError: String?
+    @State private var healthTimer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
     
     
     var body: some View {
@@ -28,25 +33,57 @@ struct ContentView: View {
                     .environmentObject(userManager)
                     .environmentObject(rideManager)
                     .environmentObject(locationManager)
+                    .environmentObject(chatManager)
+                    .environmentObject(appState)
             } else {
                 if isLoggedIn {
                     MainView()
                         .environmentObject(userManager)
                         .environmentObject(rideManager)
                         .environmentObject(locationManager)
+                        .environmentObject(chatManager)
+                        .environmentObject(appState)
+                } else if reloginFailed, let saved = userManager.loadUser() {
+                    ReloginFailureView(
+                        savedUser: saved,
+                        errorMessage: reloginError,
+                        onRetry: {
+                            await retrySavedLogin()
+                        },
+                        onLogout: {
+                            userManager.logout()
+                            reloginFailed = false
+                            reloginError = nil
+                        }
+                    )
+                    .environmentObject(userManager)
+                    .environmentObject(rideManager)
+                    .environmentObject(locationManager)
+                    .environmentObject(chatManager)
+                    .environmentObject(appState)
                 } else {
                     LoginView(isLoggedIn: $isLoggedIn)
                         .environmentObject(userManager)
                         .environmentObject(rideManager)
                         .environmentObject(locationManager)
+                        .environmentObject(chatManager)
+                        .environmentObject(appState)
                 }
             }
         }
+        .overlay(alignment: .top) {
+            if !userManager.serverOnline {
+                ConnectivityBanner()
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
         .onAppear {
-            userManager.restoreSessionIfAvailable()
-            if userManager.currentUser.success{
-                isLoggedIn = true
-                Task { await restoreActiveRideIfAny() }
+            Task { await retrySavedLogin() }
+        }
+        .onReceive(healthTimer) { _ in
+            Task {
+                let ok = await userManager.checkServerHealth()
+                await MainActor.run { userManager.serverOnline = ok }
             }
         }
         .onChange(of: userManager.currentUser.success) { _, newValue in
@@ -73,6 +110,28 @@ struct ContentView: View {
             } else {
                 rideManager.currentRide = nil
                 userManager.isLookingForRides = false
+            }
+        }
+    }
+    
+    private func retrySavedLogin() async {
+        let ok = await userManager.reloginWithSavedUser()
+        await MainActor.run {
+            if ok {
+                isLoggedIn = true
+                reloginFailed = false
+                reloginError = nil
+                // trigger ride restore when login succeeds
+                Task { await restoreActiveRideIfAny() }
+            } else if let saved = userManager.loadUser() {
+                reloginFailed = true
+                reloginError = userManager.error
+                isLoggedIn = false
+                userManager.currentUser = .init(success: false, user: saved)
+            } else {
+                reloginFailed = false
+                reloginError = nil
+                isLoggedIn = false
             }
         }
     }
@@ -276,7 +335,9 @@ struct TitleAndModeSelector: View {
     }
     
     private var canToggle: Bool {
-        !userManager.isLookingForRides && rideManager.currentRide == nil
+        let riderId = userManager.currentUser.user?.id
+        let hasActiveRide = rideManager.currentRide != nil || (riderId.flatMap { rideManager.acceptedRide(for: $0) } != nil)
+        return !userManager.isLookingForRides && !userManager.isLookingForRiders && !hasActiveRide
     }
 }
 
@@ -284,6 +345,8 @@ struct RiderInfo: View {
     @EnvironmentObject var userManager: UserManager
     @EnvironmentObject var rideManager: RideManager
     @EnvironmentObject var locationManager: LocationManager
+    @EnvironmentObject var chatManager: ChatManager
+    @EnvironmentObject var appState: AppState
     var isRiderMode: Bool
     
     @State private var isSubmitting = false
@@ -293,16 +356,25 @@ struct RiderInfo: View {
     @State private var showSearchSheet = false
     @State private var destinationQuery: String = ""
     @State private var passengers: Int = 1
+    @State private var conversationPeer: User?
+    @State private var showConversation = false
     
     var body: some View{
         VStack {
-            if let ride = acceptedRide {
+            if let ride = acceptedRide, !showAcceptedPopup {
                 RideStatusCard(
                     ride: ride,
                     driver: userManager.users.first(where: { $0.id == ride.sharerId }),
                     locationManager: locationManager,
                     onCancel: {
                         Task { await cancelSearch(forceCancelRide: true) }
+                    },
+                    onMessage: {
+                        if let driver = userManager.users.first(where: { $0.id == ride.sharerId }) {
+                            chatManager.activePeer = driver
+                            conversationPeer = driver
+                            showConversation = true
+                        }
                     }
                 )
             }
@@ -367,6 +439,13 @@ struct RiderInfo: View {
                 },
                 currentLocation: locationManager.location
             )
+        }
+        .sheet(isPresented: $showConversation) {
+            if let peer = conversationPeer {
+                NavigationStack {
+                    ConversationView(peer: peer)
+                }
+            }
         }
     }
     
@@ -437,6 +516,8 @@ struct RiderInfo: View {
             userManager.isLookingForRides = false
             rideManager.currentRide = nil
             showAcceptedPopup = false
+            showConversation = false
+            conversationPeer = nil
             destinationQuery = ""
             passengers = 1
         }
@@ -454,6 +535,7 @@ struct DriverInfo: View {
     @State private var activeRide: RideSummary?
     @State private var pollTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
     @State private var showIncomingRide = false
+    @State private var driverError: String?
     
     var body : some View {
         VStack(spacing: 12) {
@@ -466,6 +548,22 @@ struct DriverInfo: View {
                 .buttonStyle(.borderedProminent)
                 .tint(.blue)
             }
+            
+            if let ride = activeRide {
+                RideStatusCard(
+                    ride: ride,
+                    driver: userManager.currentUser.user,
+                    locationManager: locationManager,
+                    onCancel: {
+                        Task { await cancelActiveRide() }
+                    }
+                )
+                actionButtons(for: ride)
+            }
+            
+            if let err = driverError {
+                Text(err).font(.caption).foregroundColor(.red)
+            }
         }
         .onReceive(pollTimer) { _ in
             guard isSearching else { return }
@@ -477,8 +575,8 @@ struct DriverInfo: View {
                     isPresented: $showRiderPopup,
                     ride: ride,
                     rider: userManager.users.first(where: { $0.id == ride.riderId }),
-                    pickupDistance: pickupDistance(for: ride),
-                    totalDistance: totalDistance(for: ride)
+                    pickupDistance: pickupDistance(for: ride, locationManager: locationManager),
+                    totalDistance: totalDistance(for: ride, locationManager: locationManager)
                 )
             }
         }
@@ -499,6 +597,18 @@ struct DriverInfo: View {
         userManager.isLookingForRiders = false
         activeRide = nil
         showRiderPopup = false
+    }
+    
+    private func cancelActiveRide() async {
+        guard let ride = activeRide else { return }
+        try? await rideManager.cancelRide(ride.id)
+        await MainActor.run {
+            activeRide = nil
+            rideManager.currentRide = nil
+            driverError = nil
+            isSearching = false
+            userManager.isLookingForRiders = false
+        }
     }
     
     private func pollForRidersAndAccept() async {
@@ -522,19 +632,99 @@ struct DriverInfo: View {
         }
     }
     
-    private func pickupDistance(for ride: RideSummary) -> CLLocationDistance {
-        guard let coord = locationManager.location else { return 0 }
-        let sharer = CLLocation(latitude: coord.latitude, longitude: coord.longitude)
-        let pickup = CLLocation(latitude: ride.pickup.latitude, longitude: ride.pickup.longitude)
-        return sharer.distance(from: pickup)
+    @ViewBuilder
+    private func actionButtons(for ride: RideSummary) -> some View {
+        HStack(spacing: 12) {
+            if ride.status == .searching || ride.status == .offered {
+                Button("Accept") {
+                    Task { await acceptRide(ride) }
+                }
+                .buttonStyle(.borderedProminent)
+                
+                Button("Decline") {
+                    Task { await cancelActiveRide() }
+                }
+                .buttonStyle(.bordered)
+            } else {
+                Button("Arrived") {
+                    Task { await markArrived(ride) }
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(ride.status == .arrived)
+                
+                Button("Finish ride") {
+                    Task { await finishRide(ride) }
+                }
+                .buttonStyle(.bordered)
+            }
+        }
     }
     
-    private func totalDistance(for ride: RideSummary) -> CLLocationDistance {
-        let pickup = CLLocation(latitude: ride.pickup.latitude, longitude: ride.pickup.longitude)
-        let destination = CLLocation(latitude: ride.destination.latitude, longitude: ride.destination.longitude)
-        return pickup.distance(from: destination) + pickupDistance(for: ride)
+    private func acceptRide(_ ride: RideSummary) async {
+        guard let sharer = userManager.currentUser.user else { return }
+        do {
+            let accepted = try await rideManager.acceptRide(rideId: ride.id, sharerId: sharer.id)
+            await MainActor.run {
+                activeRide = accepted
+                rideManager.currentRide = accepted
+                driverError = nil
+                isSearching = false
+                userManager.isLookingForRiders = false
+            }
+        } catch {
+            await MainActor.run { driverError = error.localizedDescription }
+        }
+    }
+    
+    private func markArrived(_ ride: RideSummary) async {
+        guard let sharer = userManager.currentUser.user else { return }
+        do {
+            let updated = try await rideManager.markArrived(rideId: ride.id, sharerId: sharer.id)
+            await MainActor.run {
+                activeRide = updated
+                rideManager.currentRide = updated
+                driverError = nil
+            }
+        } catch {
+            await MainActor.run { driverError = error.localizedDescription }
+        }
+    }
+    
+    private func finishRide(_ ride: RideSummary) async {
+        guard let sharer = userManager.currentUser.user else { return }
+        do {
+            let updated = try await rideManager.finishRide(rideId: ride.id, sharerId: sharer.id)
+            await MainActor.run {
+                if updated.status == .complete {
+                    activeRide = nil
+                    rideManager.currentRide = nil
+                    isSearching = false
+                    userManager.isLookingForRiders = false
+                } else {
+                    activeRide = updated
+                    rideManager.currentRide = updated
+                }
+                driverError = nil
+            }
+        } catch {
+            await MainActor.run { driverError = error.localizedDescription }
+        }
     }
 }
+
+private func pickupDistance(for ride: RideSummary, locationManager: LocationManager) -> CLLocationDistance {
+    guard let coord = locationManager.location else { return 0 }
+    let sharer = CLLocation(latitude: coord.latitude, longitude: coord.longitude)
+    let pickup = CLLocation(latitude: ride.pickup.latitude, longitude: ride.pickup.longitude)
+    return sharer.distance(from: pickup)
+}
+
+private func totalDistance(for ride: RideSummary, locationManager: LocationManager) -> CLLocationDistance {
+    let pickup = CLLocation(latitude: ride.pickup.latitude, longitude: ride.pickup.longitude)
+    let destination = CLLocation(latitude: ride.destination.latitude, longitude: ride.destination.longitude)
+    return pickup.distance(from: destination) + pickupDistance(for: ride, locationManager: locationManager)
+}
+
 
 // TODO: for drivers only
 struct RegionInfo: View {
@@ -640,4 +830,9 @@ struct RegionInfo: View {
 
 #Preview {
     ContentView()
+        .environmentObject(UserManager())
+        .environmentObject(RideManager())
+        .environmentObject(LocationManager())
+        .environmentObject(ChatManager())
+        .environmentObject(AppState())
 }

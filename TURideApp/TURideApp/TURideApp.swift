@@ -10,10 +10,20 @@ import SwiftUI
 @main
 struct TURideAppApp: App {
     @StateObject private var userManager = UserManager()
+    @StateObject private var rideManager = RideManager()
+    @StateObject private var locationManager = LocationManager()
+    @StateObject private var chatManager = ChatManager()
+    @StateObject private var appState = AppState()
     
     var body: some Scene {
         WindowGroup {
-            ContentView().preferredColorScheme(.dark)
+            ContentView()
+                .environmentObject(userManager)
+                .environmentObject(rideManager)
+                .environmentObject(locationManager)
+                .environmentObject(chatManager)
+                .environmentObject(appState)
+                .preferredColorScheme(.dark)
         }
     }
 }

@@ -22,17 +22,21 @@ import MapKit
 struct ZoomButtons: View {
     @EnvironmentObject var locationManager: LocationManager
     @Binding var position: MapCameraPosition
+    var onFitRide: (() -> Void)? = nil
    
 
     var body: some View {
         VStack(spacing: 8) {
            
-            
+           
             Button {
-                locationManager.zoomFar(_in: false)
-                if let loc = locationManager.location {
-                    position = .camera(.init(centerCoordinate: loc, distance: locationManager.cameraDistance))
-                    
+                if let onFitRide {
+                    onFitRide()
+                } else {
+                    locationManager.zoomFar(_in: false)
+                    if let loc = locationManager.location {
+                        position = .camera(.init(centerCoordinate: loc, distance: locationManager.cameraDistance))
+                    }
                 }
             } label: {
                 Image(systemName: "arrow.up.left.and.arrow.down.right").font(.title2).padding(10)
@@ -58,6 +62,5 @@ struct ZoomButtons: View {
     }
     
 }
-
 
 
