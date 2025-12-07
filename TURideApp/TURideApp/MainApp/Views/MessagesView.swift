@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 struct MessagesView: View {
     @EnvironmentObject var userManager: UserManager
@@ -9,6 +10,8 @@ struct MessagesView: View {
     @State private var chatPartner: User?
     @State private var conversations: [User] = []
     @State private var allUsers: [User] = []
+    @State private var unreadPartnerIds: Set<Int> = []
+    @State private var unreadPoller = Timer.publish(every: 4.0, on: .main, in: .common).autoconnect()
     
     @State private var searchText: String = ""
     
@@ -42,7 +45,7 @@ struct MessagesView: View {
                     Group {
                         if let _ = activeRide, let partner = chatPartner {
                             NavigationLink(
-                                destination: ChatView(initialPartner: partner)
+                                destination: ChatView(initialPartner: partner, onMarkRead: markConversationRead)
                                     .environmentObject(userManager)
                                     .environmentObject(rideManager)
                             ) {
@@ -71,11 +74,11 @@ struct MessagesView: View {
                         ForEach(conversationsExcludingActive) { user in
                             HStack(spacing: 8) {
                                 NavigationLink(
-                                    destination: ChatView(initialPartner: user)
+                                    destination: ChatView(initialPartner: user, onMarkRead: markConversationRead)
                                         .environmentObject(userManager)
                                         .environmentObject(rideManager)
                                 ) {
-                                    MessageCard(user: user)
+                                    MessageCard(user: user, showUnreadDot: unreadPartnerIds.contains(user.id))
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                 }
                                 .buttonStyle(.plain)
@@ -104,6 +107,9 @@ struct MessagesView: View {
             .onChange(of: userManager.currentUser.user?.id, initial: false) { _,_ in
                 resolveCurrentUserAndRefresh()
             }
+            .onReceive(unreadPoller) { _ in
+                refreshUnreadForConversations()
+            }
         }
     }
     
@@ -130,6 +136,7 @@ struct MessagesView: View {
         guard currentUserId != nil else { return }
         loadActiveRide()
         fetchAllUsers()
+        refreshUnreadForConversations()
     }
     
     private func addConversation(_ user: User) {
@@ -138,12 +145,14 @@ struct MessagesView: View {
         guard user.id != chatPartner?.id else { return }
         if !conversations.contains(where: { $0.id == user.id }) {
             conversations.insert(user, at: 0)
+            refreshUnread(for: user)
         }
     }
     
     private func removeConversation(_ user: User) {
         guard user.id != chatPartner?.id else { return }
         conversations.removeAll { $0.id == user.id }
+        unreadPartnerIds.remove(user.id)
     }
     
     private func fetchAllUsers() {
@@ -154,6 +163,53 @@ struct MessagesView: View {
                let users = try? JSONDecoder().decode([User].self, from: data) {
                 DispatchQueue.main.async {
                     self.allUsers = users
+                }
+            }
+        }.resume()
+    }
+
+    private func lastReadKey(partnerId: Int) -> String {
+        guard let currentUserId else { return "lastRead_0_\(partnerId)" }
+        return "lastRead_\(currentUserId)_\(partnerId)"
+    }
+    
+    private func lastReadId(for partnerId: Int) -> Int {
+        let key = lastReadKey(partnerId: partnerId)
+        return UserDefaults.standard.integer(forKey: key)
+    }
+    
+    private func markConversationRead(partnerId: Int, lastMessageId: Int) {
+        let key = lastReadKey(partnerId: partnerId)
+        UserDefaults.standard.set(lastMessageId, forKey: key)
+        unreadPartnerIds.remove(partnerId)
+    }
+    
+    private func refreshUnreadForConversations() {
+        conversationsExcludingActive.forEach { partner in
+            refreshUnread(for: partner)
+        }
+    }
+    
+    private func refreshUnread(for user: User) {
+        guard let currentUserId,
+              let url = URL(string: "http://localhost:3000/messages?userA=\(currentUserId)&userB=\(user.id)") else { return }
+        
+        URLSession.shared.dataTask(with: url) { data, _, _ in
+            guard let data = data,
+                  let decoded = try? JSONDecoder().decode([Message].self, from: data),
+                  let latest = decoded.last else {
+                DispatchQueue.main.async {
+                    self.unreadPartnerIds.remove(user.id)
+                }
+                return
+            }
+            let lastRead = lastReadId(for: user.id)
+            let hasUnread = latest.id > lastRead && latest.senderId != currentUserId
+            DispatchQueue.main.async {
+                if hasUnread {
+                    self.unreadPartnerIds.insert(user.id)
+                } else {
+                    self.unreadPartnerIds.remove(user.id)
                 }
             }
         }.resume()

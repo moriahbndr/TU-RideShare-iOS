@@ -1,4 +1,5 @@
 import SwiftUI
+import SocketIO
 
 struct ChatView: View {
     @EnvironmentObject var rideManager: RideManager
@@ -6,15 +7,19 @@ struct ChatView: View {
     
     /// Optional partner to pre-fill when navigating from MessagesView
     let initialPartner: User?
+    let onMarkRead: ((Int, Int) -> Void)?
     
-    init(initialPartner: User? = nil) {
+    init(initialPartner: User? = nil, onMarkRead: ((Int, Int) -> Void)? = nil) {
         self.initialPartner = initialPartner
+        self.onMarkRead = onMarkRead
     }
     
     @State private var messages: [Message] = []
     @State private var text: String = ""
     @State private var currentUserId: Int?
     @State private var partner: User?
+    @State private var socketManager: SocketManager?
+    @State private var socket: SocketIOClient?
     
     var body: some View {
         VStack {
@@ -48,11 +53,15 @@ struct ChatView: View {
         .onChange(of: rideManager.currentRide?.id, initial: false) { _,_ in
             resolveParticipants()
         }
+        .onDisappear {
+            disconnectSocket()
+        }
     }
     
     private func resolveParticipants() {
         currentUserId = userManager.currentUser.user?.id ?? userManager.user?.id
         guard let currentId = currentUserId else { return }
+        ensureSocket(userId: currentId)
         
         if let preset = initialPartner {
             partner = preset
@@ -104,6 +113,12 @@ struct ChatView: View {
                let decoded = try? JSONDecoder().decode([Message].self, from: data) {
                 DispatchQueue.main.async {
                     self.messages = decoded
+                    if let last = decoded.last {
+                        self.onMarkRead?(otherId, last.id)
+                    }
+                    if let last = decoded.last {
+                        self.onMarkRead?(otherId, last.id)
+                    }
                 }
             }
         }.resume()
@@ -132,6 +147,58 @@ struct ChatView: View {
                 self.loadMessages(currentId: currentId, otherId: partner.id)
             }
         }.resume()
+    }
+    
+    private func ensureSocket(userId: Int) {
+        guard socket == nil else { return }
+        guard let url = URL(string: "http://localhost:3000") else { return }
+        let manager = SocketManager(
+            socketURL: url,
+            config: [
+                .log(false),
+                .compress,
+                .connectParams(["userId": userId]),
+                .forceWebsockets(false)
+            ]
+        )
+        let client = manager.defaultSocket
+        
+        client.on(clientEvent: .connect) { _, _ in
+            // Connected
+        }
+        
+        client.on("message:new") { data, _ in
+            guard
+                let first = data.first,
+                let dict = first as? [String: Any],
+                let raw = try? JSONSerialization.data(withJSONObject: dict),
+                let incoming = try? JSONDecoder().decode(Message.self, from: raw),
+                let me = self.currentUserId,
+                let partnerId = self.partner?.id
+            else { return }
+            
+            let participants = [incoming.senderId, incoming.receiverId]
+            guard participants.contains(me) && participants.contains(partnerId) else { return }
+            
+            DispatchQueue.main.async {
+                if !self.messages.contains(where: { $0.id == incoming.id }) {
+                    self.messages.append(incoming)
+                    self.onMarkRead?(partnerId, incoming.id)
+                }
+            }
+        }
+        
+        client.connect()
+        socketManager = manager
+        socket = client
+    }
+    
+    private func disconnectSocket() {
+        socket?.off("message:new")
+        socket?.disconnect()
+        socketManager?.disconnect()
+        socket = nil
+        socketManager = nil
     }
 }
 

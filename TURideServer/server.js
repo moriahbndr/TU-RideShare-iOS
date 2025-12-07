@@ -1,4 +1,6 @@
 const express = require("express");
+const http = require("http");
+const { Server } = require("socket.io");
 const { createHash } = require("crypto");
 const fs = require("fs");
 const path = require("path");
@@ -93,6 +95,16 @@ const removeMessagesForUser = (userId) => {
  */
 
 const app = express();
+const server = http.createServer(app);
+const io = new Server(server, {
+  cors: { origin: "*" },
+});
+const userRoom = (userId) => `user:${userId}`;
+const conversationKey = (a, b) => {
+  const first = Math.min(a, b);
+  const second = Math.max(a, b);
+  return `${first}-${second}`;
+};
 app.use(express.json());
 
 app.use((req, _res, next) => {
@@ -101,6 +113,23 @@ app.use((req, _res, next) => {
     recordLog(`[${timestamp}] ${req.method} ${req.originalUrl}`);
   }
   next();
+});
+
+io.on("connection", (socket) => {
+  const userId = Number(socket.handshake.query.userId);
+  if (Number.isFinite(userId)) {
+    socket.join(userRoom(userId));
+    socket.data.userId = userId;
+    recordLog(`socket connected user=${userId}`);
+  } else {
+    recordLog("socket connected user=anonymous");
+  }
+
+  socket.on("disconnect", () => {
+    if (socket.data.userId) {
+      recordLog(`socket disconnected user=${socket.data.userId}`);
+    }
+  });
 });
 
 /** @type {Map<number, User>} */
@@ -903,7 +932,9 @@ app.post("/messages", (req, res) => {
   chatMessages.push(message);
   recordLog(`Message ${message.id} ${senderId} -> ${receiverId}`);
   markDirty();
-  return res.status(201).json(message);
+  const payload = { ...message, conversationKey: conversationKey(senderId, receiverId) };
+  io.to(userRoom(senderId)).to(userRoom(receiverId)).emit("message:new", payload);
+  return res.status(201).json(payload);
 });
 
 app.post("/rides/search", (req, res) => {
@@ -1150,6 +1181,6 @@ app.get("/logs", (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
+server.listen(PORT, () => {
   recordLog(`TURServer running on port ${PORT}`);
 });

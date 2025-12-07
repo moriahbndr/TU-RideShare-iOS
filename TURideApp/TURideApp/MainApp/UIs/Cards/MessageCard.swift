@@ -3,6 +3,7 @@ import SwiftUI
 struct MessageCard: View {
     let user: User
     var subtitle: String = "Tap to message"
+    var showUnreadDot: Bool = false
     
     var body: some View {
         HStack(spacing: 12) {
@@ -23,6 +24,12 @@ struct MessageCard: View {
             }
             
             Spacer()
+            
+            if showUnreadDot {
+                Circle()
+                    .fill(Color.blue)
+                    .frame(width: 10, height: 10)
+            }
         }
         .padding(.vertical, 8)
     }

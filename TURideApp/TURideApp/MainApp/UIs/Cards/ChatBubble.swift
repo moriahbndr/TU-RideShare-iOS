@@ -12,8 +12,8 @@ struct ChatBubble: View {
             
             Text(message.message)
                 .padding(10)
-                .background(isMine ? Color.blue : Color.gray.opacity(0.2))
-                .foregroundColor(isMine ? .white : .black)
+                .background(isMine ? Color.blue : Color.gray.opacity(0.6))
+                .foregroundColor(isMine ? .white : .white)
                 .cornerRadius(12)
                 .frame(maxWidth: .infinity, alignment: isMine ? .trailing : .leading)
             
