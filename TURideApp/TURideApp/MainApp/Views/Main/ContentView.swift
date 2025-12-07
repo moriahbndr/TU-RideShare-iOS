@@ -529,7 +529,8 @@ struct DriverInfo: View {
     @EnvironmentObject var userManager: UserManager
     @EnvironmentObject var rideManager: RideManager
     @EnvironmentObject var locationManager: LocationManager
-    
+    @EnvironmentObject var appState: AppState
+
     @State private var isSearching = false
     @State private var showRiderPopup = false
     @State private var activeRide: RideSummary?
@@ -568,6 +569,14 @@ struct DriverInfo: View {
         .onReceive(pollTimer) { _ in
             guard isSearching else { return }
             Task { await pollForRidersAndAccept() }
+        }
+        .onChange(of: appState.driverSearchTrigger) { _, trigger in
+            guard trigger != nil else { return }
+            guard !isSearching else { return }
+            Task {
+                await startSearching()
+                await MainActor.run { appState.driverSearchTrigger = nil }
+            }
         }
         .sheet(isPresented: $showRiderPopup) {
             if let ride = activeRide {

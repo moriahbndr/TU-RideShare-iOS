@@ -14,6 +14,7 @@ struct TURideAppApp: App {
     @StateObject private var locationManager = LocationManager()
     @StateObject private var chatManager = ChatManager()
     @StateObject private var appState = AppState()
+    @StateObject private var eventManager = OfficialEventManager()
     
     var body: some Scene {
         WindowGroup {
@@ -23,6 +24,7 @@ struct TURideAppApp: App {
                 .environmentObject(locationManager)
                 .environmentObject(chatManager)
                 .environmentObject(appState)
+                .environmentObject(eventManager)
                 .preferredColorScheme(.dark)
         }
     }

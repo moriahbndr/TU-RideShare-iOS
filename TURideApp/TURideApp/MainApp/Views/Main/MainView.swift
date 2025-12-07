@@ -16,21 +16,28 @@ struct MainView : View{
     @EnvironmentObject var locationManager: LocationManager
     @EnvironmentObject var chatManager: ChatManager
     @EnvironmentObject var appState: AppState
-    @State var shareMode: Bool = false
+    @EnvironmentObject var eventManager: OfficialEventManager
+
+    private var shareModeBinding: Binding<Bool> {
+        Binding(
+            get: { appState.shareMode },
+            set: { appState.shareMode = $0 }
+        )
+    }
     
     var body: some View{
         
         TabView(selection: $appState.selectedTab){
             // first tab - Map and Home View
             VStack(spacing: 12){
-                HeaderContainer(shareMode: $shareMode)
+                HeaderContainer(shareMode: shareModeBinding)
                     .environmentObject(userManager)
                     .environmentObject(rideManager)
                     .environmentObject(locationManager)
                     .environmentObject(chatManager)
                     .environmentObject(appState)
                 
-                MapRoot(shareMode: $shareMode)
+                MapRoot(shareMode: shareModeBinding)
                     .onAppear(){
                         userManager.pullUsers()
                     }
@@ -68,6 +75,9 @@ struct MainView : View{
                 }
         }
         .tint(.tuGold)
+        .onAppear {
+            Task { await eventManager.fetchTodayEvents() }
+        }
     }
 }
 

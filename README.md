@@ -28,27 +28,22 @@ Environment assumptions:
 
 ---
 
-## iOS App Overview
-- **Auth**: TU ID + password; saves credentials locally and auto-retries login on launch. Heartbeat runs while logged in; logout stops it and sends a final heartbeat.
-- **Modes**: Rider vs Sharer (driver). Toggle is locked when searching/active ride.
-- **Rider flow**:
-  - Start ride search (sheet with MKLocalSearch autocomplete).
-  - Shows nearby drivers, driver stats, and a single “Start Ride Search” button.
-  - Ride accepted popup → Ride status card (swipe/long-press to cancel).
-  - Map annotations for you + destination (no route drawing; drivers previously pinned).
-- **Sharer flow**:
-  - Offer rides button (blue). Polls for waiting rides; accept/decline; mark arrived/finish.
-  - Shows assigned rider on map; no rider annotations when idle.
-- **Chat**:
-  - Tab lists threads; conversation view polls messages every second.
-  - Presence indicator (green/gray) from `/sessions/status`.
-  - Message states: sending/sent/failed with retry/delete for failed sends; offline retries up to 30s.
-  - Message button on ride card opens conversation sheet with driver.
-- **Relogin**:
-  - If saved credentials fail, shows relogin view with auto-retry + server health indicator.
-- **UI bits**:
-  - Animated search bar for searching/offering states.
-  - Connectivity banner when server health fails.
+## iOS Architecture (SwiftUI)
+- **State managers**
+  - `UserManager`: auth, saved credentials, server health, heartbeats (`/sessions/heartbeat`), presence (`/sessions/status`), users cache, mode locks.
+  - `RideManager`: ride search/accept/arrived/finish/cancel; current ride tracking.
+  - `ChatManager`: threads list, message fetch/send, optimistic send states.
+  - `AppState`: app-wide flags (UI locks, banners).
+  - `LocationManager`: user location + heading updates.
+  - `OfficialEventManager`: fetches today’s official Towson events (`/events?start=&end=`) and keeps the Events tab up to date.
+- **Key views**
+  - `MainView`: tabs (Home, Events, Chat, Account); rider/sharer mode toggle.
+  - Rider home: stats (nearby sharers, avg wait, avg price), “Start Ride Search”, map with you + destination annotations, ride accepted popup → ride status card with cancel + message.
+  - Sharer home: “Offer rides” button, accepts first waiting request, ride controls (arrived/finish), map shows assigned rider only when active.
+  - Chat tab: thread list (auto-refresh), conversation view (1s polling, presence indicator).
+  - Login + relogin screens: saved-credential retry with server health banner.
+  - Event tab: featured/custom events + “Official Towson Events Today”, the latter fetched via the new manager and decorated with “Get a ride” buttons that reuse the rider search flow.
+- **Navigation**: NavigationStack; conversation can be opened from chat tab or ride card (pushes a stack without leaving Home).
 
 ---
 
@@ -82,6 +77,30 @@ python3 tools/tur_control_panel.py
 
 ---
 
+## Core Flows (iOS ↔ Server)
+- **Login / relogin**
+  - POST `/login` with TU ID/password. On success, save credentials and start heartbeat task (3s cadence). On logout, cancel heartbeat and optionally send heartbeat loggedIn:false.
+  - On app launch, try saved credentials → if fail, show relogin screen with auto-retry + health indicator.
+  - Presence: GET `/sessions/status?userId=`; user is “online” if last heartbeat < 2 minutes.
+- **Rider**
+  - Start search: sheet with MKLocalSearch autocomplete; choose destination + passengers → POST `/rides/search` (price forced to “free” for now).
+  - While searching: loading bar + cancel button (DELETE `/rides/:id/cancel`).
+  - Accepted: popup then ride status card showing driver name, ETA, ride id, cancel (DELETE `/rides/:id/cancel`). Mode toggle locked.
+  - Active map: annotations for you + assigned driver + destination; “fit all” zoom is user-controlled (no forced re-zoom).
+- **Sharer**
+  - Offer rides: starts polling waiting rides (`/rides?active=true` filtering waiting). On first waiting ride, show rider pin + ride request card with Accept/Decline.
+  - Accept: POST `/rides/:id/accept`; then controls for Arrived (`/rides/:id/arrived`) and Finish (`/rides/:id/finish`).
+  - No rider annotations when idle.
+- **Chat**
+  - Threads: list comes from fetching peers’ conversations (poll every second in chat tab).
+  - Conversation: GET `/messages?userA&userB` every second; POST `/messages` on send.
+  - Message states: sending → sent after server echo → failed after 5s timeout with retry/delete.
+  - Presence badge uses `/sessions/status` for peer.
+- **Heartbeats**
+  - Runs only when logged in; guarded to avoid duplicate tasks; fires every 3s. Presence updates reuse the same session status endpoint (conversation and chat list poll presence separately).
+
+---
+
 ## Threading/Polling Notes (what bit us, how we fixed it)
 - **Symptom:** Messages stuck on “sending”, incoming chats not appearing, and server logs showing only heartbeats because overlapping timers/publishers were fighting each other.
 - **Root causes:** Multiple `Timer.publish().autoconnect()` subscriptions per view, detached tasks stacking on each appear, and shared heartbeat/tasks running at the same cadence as chat polling (causing race/overload).
@@ -110,3 +129,14 @@ python3 tools/tur_control_panel.py
 - Background heartbeat/presence sync tuned for battery.
 - Better offline caching for rides/chats and conflict resolution.
 - Automated UI tests for ride flows and chat presence.
+- Dev mode hooks in-app mirroring control-panel simulations (spawn waiting rider/sharer).
+- Server-side auth hardening + real persistence (DB) and JWT/session tokens.
+
+---
+
+## Troubleshooting Checklist
+- **No messages appearing / “sending” forever:** Confirm `/messages` requests hit the server; ensure conversation view is visible (poll running) and heartbeat task isn’t duplicated. Check ATS/localhost reachability.
+- **Presence always gray:** Verify heartbeats are firing (server log `/sessions/heartbeat`); ensure `/sessions/status?userId=` responses are parsed and the polling task is running.
+- **Ride search stuck:** Make sure `/rides/search` is called with destination and price “free”; cancel via `/rides/:id/cancel`.
+- **Cannot switch modes:** If in searching/active ride, mode toggle is intentionally locked; cancel ride to unlock.
+- **Server health banner shows:** Start the local server on port 3000 or adjust the base URL in managers.

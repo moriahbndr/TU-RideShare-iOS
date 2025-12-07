@@ -76,7 +76,7 @@ struct RideStatusCard: View {
                 }
             }
         )
-        .overlay(alignment: .bottomTrailing) {
+        .overlay(alignment: .trailing) {
             if showCancelDropdown, onCancel != nil {
                 Button(role: .destructive) {
                     confirmCancel = true

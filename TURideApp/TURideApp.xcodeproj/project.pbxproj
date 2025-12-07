@@ -6,7 +6,12 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		DF232F282EE50F1A0016F8DA /* Need to fix.txt in Sources */ = {isa = PBXBuildFile; fileRef = DF232F272EE50F130016F8DA /* Need to fix.txt */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
+		DF232F272EE50F130016F8DA /* Need to fix.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Need to fix.txt"; sourceTree = "<group>"; };
 		DFD331222EC14D970003F3E5 /* TURideApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TURideApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -55,6 +60,7 @@
 		DFD331192EC14D970003F3E5 = {
 			isa = PBXGroup;
 			children = (
+				DF232F272EE50F130016F8DA /* Need to fix.txt */,
 				A57ABCD52EC55C16002F8B1E /* Services */,
 				A57ABCCE2EC55A3E002F8B1E /* ViewModels */,
 				DFD331242EC14D970003F3E5 /* TURideApp */,
@@ -147,6 +153,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DF232F282EE50F1A0016F8DA /* Need to fix.txt in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

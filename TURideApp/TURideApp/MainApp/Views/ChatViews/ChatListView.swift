@@ -76,7 +76,8 @@ struct ChatListView: View {
             let peers = userManager.users.filter { $0.id != me.id }
             return (me.id, peers)
         }
-        guard var (meId, peers) = info else { return }
+        guard let (meId, initialPeers) = info else { return }
+        var peers = initialPeers
         if peers.isEmpty {
             if let fetched = try? await userManager.fetchUsers(verified: true, sharing: nil) {
                 await MainActor.run { userManager.users = fetched }
