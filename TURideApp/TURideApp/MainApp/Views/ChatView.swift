@@ -20,6 +20,7 @@ struct ChatView: View {
     @State private var partner: User?
     @State private var socketManager: SocketManager?
     @State private var socket: SocketIOClient?
+    @State private var messagePoller = Timer.publish(every: 3.0, on: .main, in: .common).autoconnect()
     
     var body: some View {
         VStack {
@@ -55,6 +56,10 @@ struct ChatView: View {
         }
         .onDisappear {
             disconnectSocket()
+        }
+        .onReceive(messagePoller) { _ in
+            guard let currentId = currentUserId, let partner else { return }
+            loadMessages(currentId: currentId, otherId: partner.id)
         }
     }
     

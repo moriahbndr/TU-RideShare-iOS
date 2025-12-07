@@ -49,7 +49,10 @@ struct MessagesView: View {
                                     .environmentObject(userManager)
                                     .environmentObject(rideManager)
                             ) {
-                                ActiveRideCard(user: partner)
+                                ActiveRideCard(
+                                    user: partner,
+                                    showUnreadDot: unreadPartnerIds.contains(partner.id)
+                                )
                             }
                             .buttonStyle(.plain)
                         } else if activeRide != nil {
@@ -185,6 +188,9 @@ struct MessagesView: View {
     }
     
     private func refreshUnreadForConversations() {
+        if let partner = chatPartner {
+            refreshUnread(for: partner)
+        }
         conversationsExcludingActive.forEach { partner in
             refreshUnread(for: partner)
         }
@@ -269,6 +275,7 @@ struct MessagesView: View {
                let partner = try? JSONDecoder().decode(User.self, from: data) {
                 DispatchQueue.main.async {
                     self.chatPartner = partner
+                    self.refreshUnread(for: partner)
                 }
             }
         }.resume()

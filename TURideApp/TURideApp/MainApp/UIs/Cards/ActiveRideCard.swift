@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ActiveRideCard: View {
     let user: User
+    var showUnreadDot: Bool = false
     
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -33,6 +34,12 @@ struct ActiveRideCard: View {
                 }
                 
                 Spacer()
+                
+                if showUnreadDot {
+                    Circle()
+                        .fill(Color.blue)
+                        .frame(width: 10, height: 10)
+                }
             }
         }
         .padding()
