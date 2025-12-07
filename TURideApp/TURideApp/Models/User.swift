@@ -29,6 +29,7 @@ struct User: Identifiable, Codable {
     var location: Coordinate
     var userType: AccountType? // optional because server may omit or vary this field
     var profileImage: String?
+    var fullName: String { "\(fName) \(lName)" }
     var persistedPassword: String? // stored locally for relogin attempts
  }
 
@@ -66,14 +67,25 @@ extension User {
 }
 
 
+// Flexible ride shape to allow decoding both client- and server-generated fields
 struct Ride: Decodable {
-    
-    let driver: String
-    let date : Date
-    let description : String
+    let id: Int
+    let riderId: Int
+    let sharerId: Int?
+    let status: String
+    let driver: String?
+    let date: String?
+    let description: String?
+    let pickup: Coordinate?
+    let destination: Coordinate?
+    let price: Double?
+    let createdAt: String?
+    let updatedAt: String?
 }
 
 struct LoginResponse: Decodable {
       let success: Bool
       var user: User?
   }
+
+
