@@ -654,6 +654,17 @@ const redactRegistration = (record) => {
   return safe;
 };
 
+const extractImageBuffer = (record) => {
+  if (!record?.imageBase64) return null;
+  const raw = String(record.imageBase64);
+  const base64 = raw.startsWith("data:") ? raw.split(",").slice(1).join(",") : raw;
+  try {
+    return Buffer.from(base64, "base64");
+  } catch (_err) {
+    return null;
+  }
+};
+
 const hashSecret = (value) => {
   return createHash("sha256").update(String(value || "")).digest("hex");
 };
@@ -891,6 +902,20 @@ app.post("/registrations/:tuId/decision", (req, res) => {
   }
   markDirty();
   return res.json({ registration: redactRegistration(record), user });
+});
+
+app.get("/registrations/:tuId/photo", (req, res) => {
+  const tuId = req.params.tuId;
+  const record = pendingRegistrations.get(tuId);
+  if (!record) {
+    return res.status(404).json({ error: `Registration for '${tuId}' not found.` });
+  }
+  const buffer = extractImageBuffer(record);
+  if (!buffer) {
+    return res.status(404).json({ error: `No image available for '${tuId}'.` });
+  }
+  res.setHeader("Content-Type", "image/jpeg");
+  return res.send(buffer);
 });
 
 app.post("/requests", (req, res) => {
