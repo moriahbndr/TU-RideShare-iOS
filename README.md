@@ -8,7 +8,16 @@ Local-only Towson University ride sharing (rider + sharer) with chat, heartbeats
 We no longer use DuckDNS or remote hosts—everything is localhost.
 
 ---
-
+IMPORTANT NOTE!!! as stated in quickstart, you can cd into TURideServer , npm install and npm start (our package.json should point to it)
+if that doesnt work you will need to just 'node server.js'
+I implemented approval via just curling an endpoint and setting the approval value to either true or false. You can check all pending
+registrations at http://localhost:3000/registrations?status=pending
+To approve or deny an account, you will curl it using this as an example:
+curl -X POST 'http://localhost:3000/registrations/TU-ID/decision' \
+    -H 'Content-Type: application/json' \
+    -d '{"approved": true}'
+Replace TU-ID with the tuid of the account trying to gain access, and to deny it of course just change "approved": false
+---
 ## Repository Layout
 - `TURideApp/` – SwiftUI client (MainApp, Map, Models).
 - `TURideServer/` – Express server + data.json persistence.
