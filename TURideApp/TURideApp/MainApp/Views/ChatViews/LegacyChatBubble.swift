@@ -14,7 +14,7 @@ enum ChatStatus {
     case failed
 }
 
-struct LegactChatBubble: View {
+struct LegacyChatBubble: View {
     let text: String
     let isMe: Bool
     let status: ChatStatus
@@ -79,9 +79,9 @@ struct LegactChatBubble: View {
 
 #Preview {
     VStack {
-        LegactChatBubble(text: "Sample outgoing", isMe: true, status: .sent, showStatus: true)
-        LegactChatBubble(text: "Sample incoming", isMe: false, status: .none, showStatus: false)
-        LegactChatBubble(text: "Failed message", isMe: true, status: .failed, showStatus: true)
+        LegacyChatBubble(text: "Sample outgoing", isMe: true, status: .sent, showStatus: true)
+        LegacyChatBubble(text: "Sample incoming", isMe: false, status: .none, showStatus: false)
+        LegacyChatBubble(text: "Failed message", isMe: true, status: .failed, showStatus: true)
     }
     .padding()
 }

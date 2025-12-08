@@ -27,7 +27,7 @@ struct ConversationView: View {
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 8) {
                             ForEach(displayMessages(me: me)) { item in
-                                ChatBubble(
+                                LegacyChatBubble(
                                     text: item.text,
                                     isMe: item.isMe,
                                     status: item.status,
