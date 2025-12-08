@@ -3,32 +3,32 @@ import CoreLocation
 
 struct RideStatusCard: View {
     let ride: RideSummary
-    let driver: User?
+    let peer: User?
     let locationManager: LocationManager
+    let fallbackName: String
     var onCancel: (() -> Void)?
     var onMessage: (() -> Void)?
+    var overrideCancelVisibility: Binding<Bool>?
     
     @State private var confirmCancel = false
     @State private var showCancelDropdown = false
     
     private var etaText: String {
-        guard
-            let driver,
-            let riderCoord = locationManager.location
-        else { return "--" }
-        let driverCoord = CLLocationCoordinate2D(latitude: driver.location.latitude, longitude: driver.location.longitude)
-        let eta = Self.etaMinutes(from: driverCoord, to: riderCoord)
+        guard let riderCoord = locationManager.location else { return "--" }
+        let origin = CLLocationCoordinate2D(latitude: riderCoord.latitude, longitude: riderCoord.longitude)
+        let destination = peer?.coordinate ?? CLLocationCoordinate2D(latitude: ride.pickup.latitude, longitude: ride.pickup.longitude)
+        let eta = Self.etaMinutes(from: origin, to: destination)
         return "\(eta) min"
     }
     
-    private var driverName: String {
-        driver?.fullname ?? "Driver"
+    private var peerName: String {
+        peer?.fullname ?? fallbackName
     }
     
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
-                Text(driverName)
+                Text(peerName)
                     .font(.headline)
                 Text("ETA: \(etaText)")
                     .font(.subheadline)
@@ -76,8 +76,9 @@ struct RideStatusCard: View {
                 }
             }
         )
-        .overlay(alignment: .trailing) {
-            if showCancelDropdown, onCancel != nil {
+        .overlay(alignment: .bottom) {
+            let cancelVisible = overrideCancelVisibility?.wrappedValue ?? showCancelDropdown
+            if cancelVisible, onCancel != nil {
                 Button(role: .destructive) {
                     confirmCancel = true
                 } label: {
@@ -87,8 +88,8 @@ struct RideStatusCard: View {
                         .padding(.horizontal, 10)
                         .background(.ultraThinMaterial, in: Capsule())
                 }
-                .padding(.trailing, 8)
-                .padding(.bottom, 6)
+                .padding(.bottom, -10)
+                .padding(.leading, 0)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
@@ -108,5 +109,60 @@ struct RideStatusCard: View {
         let distance = origin.distance(from: dest)
         let seconds = distance / 15.6 // ~35 mph
         return max(1, Int(round(seconds / 60)))
+    }
+}
+
+struct RideStatusCard_Previews: PreviewProvider {
+    struct PreviewContainer: View {
+        @State private var showCancelOverlay = true
+        var body: some View {
+            let manager: LocationManager = {
+                let m = LocationManager()
+                m.location = CLLocationCoordinate2D(latitude: 39.0, longitude: -76.6)
+                return m
+            }()
+            let ride = RideSummary(
+                id: 1,
+                riderId: 1,
+                sharerId: 2,
+                pickup: .init(longitude: -76.6, latitude: 39.3),
+                destination: .init(longitude: -76.55, latitude: 39.28),
+                price: 0,
+                status: .offered,
+                createdAt: Date(),
+                updatedAt: Date()
+            )
+            let peer = User(
+                id: 1,
+                fName: "Preview",
+                lName: "Rider",
+                tuId: "0000000",
+                password: nil,
+                isSharing: false,
+                verified: true,
+                location: .init(longitude: -76.6, latitude: 39.3),
+                userType: .RIDER,
+                profileImage: nil,
+                persistedPassword: nil
+            )
+            VStack(alignment: .leading, spacing: 8) {
+                RideStatusCard(
+                    ride: ride,
+                    peer: peer,
+                    locationManager: manager,
+                    fallbackName: "No peer",
+                    onCancel: {},
+                    overrideCancelVisibility: $showCancelOverlay
+                )
+                Toggle("Show cancel action", isOn: $showCancelOverlay)
+                    .toggleStyle(.button)
+            }
+            .padding()
+        }
+    }
+
+    static var previews: some View {
+        PreviewContainer()
+            .previewLayout(.sizeThatFits)
     }
 }

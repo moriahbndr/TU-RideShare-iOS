@@ -41,6 +41,7 @@ final class RideManager: ObservableObject {
     
     @Published var rides: [RideSummary] = []
     @Published var currentRide: RideSummary?
+    @Published var history: [RideSummary] = []
     @Published var isLoading = false
     @Published var error: String?
     
@@ -78,6 +79,24 @@ final class RideManager: ObservableObject {
                 self.error = error.localizedDescription
             }
         }
+    }
+
+    func refreshRideHistory() async throws -> [RideSummary] {
+        guard var components = URLComponents(string: "\(address)/rides/history") else {
+            throw URLError(.badURL)
+        }
+        guard let url = components.url else { throw URLError(.badURL) }
+        let request = URLRequest(url: url)
+        let (data, response) = try await URLSession.shared.data(for: request)
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            let message = String(data: data, encoding: .utf8) ?? "Unknown error"
+            throw URLError(.badServerResponse, userInfo: [NSLocalizedDescriptionKey: "Fetch ride history failed: \(http.statusCode) \(message)"])
+        }
+        let fetched = try decoder.decode([RideSummary].self, from: data)
+        await MainActor.run {
+            self.history = fetched
+        }
+        return fetched
     }
     
     func fetchRides(activeOnly: Bool = true) async throws -> [RideSummary] {

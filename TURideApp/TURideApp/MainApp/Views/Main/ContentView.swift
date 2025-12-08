@@ -364,8 +364,9 @@ struct RiderInfo: View {
             if let ride = acceptedRide, !showAcceptedPopup {
                 RideStatusCard(
                     ride: ride,
-                    driver: userManager.users.first(where: { $0.id == ride.sharerId }),
+                    peer: userManager.users.first(where: { $0.id == ride.sharerId }),
                     locationManager: locationManager,
+                    fallbackName: "Driver",
                     onCancel: {
                         Task { await cancelSearch(forceCancelRide: true) }
                     },
@@ -533,6 +534,7 @@ struct DriverInfo: View {
 
     @State private var isSearching = false
     @State private var activeRide: RideSummary?
+    @State private var riderPeer: User?
     @State private var pollTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
     @State private var driverError: String?
     
@@ -549,10 +551,12 @@ struct DriverInfo: View {
             }
             
             if let ride = activeRide {
+                let ridePeer = riderPeer ?? userManager.user(withId: ride.riderId)
                 RideStatusCard(
                     ride: ride,
-                    driver: userManager.currentUser.user,
+                    peer: ridePeer,
                     locationManager: locationManager,
+                    fallbackName: "Rider",
                     onCancel: {
                         Task { await cancelActiveRide() }
                     }
@@ -592,6 +596,7 @@ struct DriverInfo: View {
         isSearching = false
         userManager.isLookingForRiders = false
         activeRide = nil
+        riderPeer = nil
     }
     
     private func cancelActiveRide() async {
@@ -603,6 +608,7 @@ struct DriverInfo: View {
             driverError = nil
             isSearching = false
             userManager.isLookingForRiders = false
+            riderPeer = nil
         }
     }
     
@@ -616,12 +622,42 @@ struct DriverInfo: View {
             }
             if let candidate = rideManager.pendingRidesForSharer(sharerId: sharer.id).first {
                 await MainActor.run {
-                    activeRide = candidate
+                    storeActiveRide(candidate)
                 }
+                await loadRiderPeerIfNeeded(for: candidate.riderId)
             }
         } catch {
             await MainActor.run {
                 userManager.error = error.localizedDescription
+            }
+        }
+    }
+
+    @MainActor
+    private func storeActiveRide(_ ride: RideSummary) {
+        activeRide = ride
+        riderPeer = userManager.user(withId: ride.riderId)
+    }
+
+    private func loadRiderPeerIfNeeded(for riderId: Int) async {
+        if riderPeer?.id == riderId {
+            return
+        }
+        if let cached = userManager.user(withId: riderId) {
+            await MainActor.run {
+                riderPeer = cached
+            }
+            return
+        }
+        do {
+            let fetched = try await userManager.fetchUser(id: riderId)
+            await MainActor.run {
+                riderPeer = fetched
+                userManager.upsertUser(fetched)
+            }
+        } catch {
+            await MainActor.run {
+                driverError = error.localizedDescription
             }
         }
     }

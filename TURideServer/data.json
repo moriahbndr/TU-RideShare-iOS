@@ -100,8 +100,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.40931615208333,
-        "longitude": -76.6314410625
+        "latitude": 39.39111050958904,
+        "longitude": -76.58281154383562
       },
       "profileImage": null,
       "simulated": false
@@ -115,8 +115,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.40343035,
-        "longitude": -76.6039473
+        "latitude": 39.39337233333334,
+        "longitude": -76.6043697
       },
       "profileImage": null,
       "simulated": false
@@ -265,8 +265,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.379494635294115,
-        "longitude": -76.62796819411766
+        "latitude": 39.384998683783785,
+        "longitude": -76.59565850540541
       },
       "profileImage": null,
       "simulated": false
@@ -295,8 +295,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.40587911428571,
-        "longitude": -76.60023730285714
+        "latitude": 39.403794813592235,
+        "longitude": -76.63106058252427
       },
       "profileImage": null,
       "simulated": false
@@ -325,8 +325,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.38054165,
-        "longitude": -76.62104289999999
+        "latitude": 39.4079135037037,
+        "longitude": -76.60461086666668
       },
       "profileImage": null,
       "simulated": false
@@ -340,8 +340,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.395209075,
-        "longitude": -76.6272736
+        "latitude": 39.379584333333334,
+        "longitude": -76.603529
       },
       "profileImage": null,
       "simulated": false
@@ -370,8 +370,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.40654701818182,
-        "longitude": -76.60261641818182
+        "latitude": 39.397947217857144,
+        "longitude": -76.60746042142857
       },
       "profileImage": null,
       "simulated": false
@@ -385,8 +385,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.403863599999994,
-        "longitude": -76.6082266
+        "latitude": 39.38904427037037,
+        "longitude": -76.6212915
       },
       "profileImage": null,
       "simulated": false
@@ -400,8 +400,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.379333464,
-        "longitude": -76.603447648
+        "latitude": 39.38430222941176,
+        "longitude": -76.59907777647058
       },
       "profileImage": null,
       "simulated": false
@@ -415,8 +415,23 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.40363622307692,
-        "longitude": -76.58643396153846
+        "latitude": 39.384250834782605,
+        "longitude": -76.60271056086957
+      },
+      "profileImage": null,
+      "simulated": false
+    },
+    {
+      "id": 29,
+      "tuId": "WAIT9287586",
+      "fName": "Waiting",
+      "lName": "Sharer",
+      "password": "waiter",
+      "isSharing": true,
+      "verified": true,
+      "location": {
+        "latitude": 39.407588454545454,
+        "longitude": -76.63174832727273
       },
       "profileImage": null,
       "simulated": false
@@ -808,23 +823,77 @@
   "rides": [
     {
       "id": 1,
-      "riderId": 15,
-      "sharerId": null,
+      "riderId": 1,
+      "sharerId": 26,
       "pickup": {
-        "latitude": 39.409995,
-        "longitude": -76.598385
+        "latitude": 39.3919,
+        "longitude": -76.6125
       },
       "destination": {
-        "latitude": 39.3937771891516,
-        "longitude": -76.5960732737692
+        "latitude": 39.387739,
+        "longitude": -76.6111368
       },
       "price": 0,
-      "status": "searching",
-      "createdAt": "2025-12-08T19:21:11.291Z",
-      "updatedAt": "2025-12-08T19:21:11.291Z"
+      "status": "canceled",
+      "createdAt": "2025-12-08T20:08:26.778Z",
+      "updatedAt": "2025-12-08T20:08:33.618Z"
+    },
+    {
+      "id": 2,
+      "riderId": 1,
+      "sharerId": 7,
+      "pickup": {
+        "latitude": 39.38758,
+        "longitude": -76.62787
+      },
+      "destination": {
+        "latitude": 39.39988,
+        "longitude": -76.63
+      },
+      "price": 12,
+      "status": "complete",
+      "createdAt": "2025-12-08T20:08:36.130Z",
+      "updatedAt": "2025-12-08T20:09:29.790Z"
     }
   ],
-  "rideHistory": [],
+  "rideHistory": [
+    {
+      "id": 1,
+      "riderId": 1,
+      "sharerId": 26,
+      "pickup": {
+        "latitude": 39.3919,
+        "longitude": -76.6125
+      },
+      "destination": {
+        "latitude": 39.387739,
+        "longitude": -76.6111368
+      },
+      "price": 0,
+      "status": "canceled",
+      "createdAt": "2025-12-08T20:08:26.778Z",
+      "updatedAt": "2025-12-08T20:08:33.618Z",
+      "canceledAt": "2025-12-08T20:08:33.618Z"
+    },
+    {
+      "id": 2,
+      "riderId": 1,
+      "sharerId": 7,
+      "pickup": {
+        "latitude": 39.38758,
+        "longitude": -76.62787
+      },
+      "destination": {
+        "latitude": 39.39988,
+        "longitude": -76.63
+      },
+      "price": 12,
+      "status": "complete",
+      "createdAt": "2025-12-08T20:08:36.130Z",
+      "updatedAt": "2025-12-08T20:09:29.790Z",
+      "completedAt": "2025-12-08T20:09:29.790Z"
+    }
+  ],
   "events": [
     {
       "id": 1,
@@ -6159,142 +6228,152 @@
     {
       "userId": 1,
       "loggedIn": true,
-      "timestamp": "2025-12-08T19:25:28.212Z"
+      "timestamp": "2025-12-08T20:33:23.659Z"
     },
     {
       "userId": 2,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.462Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.161Z"
     },
     {
       "userId": 3,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.463Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.164Z"
     },
     {
       "userId": 4,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.464Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.166Z"
     },
     {
       "userId": 5,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.465Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.168Z"
     },
     {
       "userId": 6,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.468Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.170Z"
     },
     {
       "userId": 7,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.471Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.173Z"
     },
     {
       "userId": 8,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.474Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.175Z"
     },
     {
       "userId": 9,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.477Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.181Z"
     },
     {
       "userId": 10,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.480Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.194Z"
     },
     {
       "userId": 11,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.482Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.197Z"
     },
     {
       "userId": 12,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.484Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.219Z"
     },
     {
       "userId": 13,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.486Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.256Z"
     },
     {
       "userId": 14,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.488Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.258Z"
     },
     {
       "userId": 15,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.489Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.260Z"
     },
     {
       "userId": 16,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.491Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.263Z"
     },
     {
       "userId": 17,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.495Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.286Z"
     },
     {
       "userId": 18,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.497Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.320Z"
     },
     {
       "userId": 19,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.500Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.369Z"
     },
     {
       "userId": 20,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.502Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.370Z"
     },
     {
       "userId": 21,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.503Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.371Z"
     },
     {
       "userId": 22,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.505Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.372Z"
     },
     {
       "userId": 23,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.506Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.373Z"
     },
     {
       "userId": 24,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.507Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.401Z"
     },
     {
       "userId": 25,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.509Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.424Z"
     },
     {
       "userId": 26,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.511Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.443Z"
     },
     {
       "userId": 27,
-      "loggedIn": false,
-      "timestamp": "2025-12-07T01:24:55.513Z"
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.451Z"
+    },
+    {
+      "userId": 28,
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.493Z"
+    },
+    {
+      "userId": 29,
+      "loggedIn": true,
+      "timestamp": "2025-12-08T20:28:48.500Z"
     }
   ],
   "devUsers": [],
   "devSimLocked": [],
   "nextMessageId": 38,
-  "nextRideId": 2,
+  "nextRideId": 3,
   "nextEventId": 445
 }

@@ -64,7 +64,31 @@ struct MapView : View {
             return distance <= annotationRadius
         }
     }
-    
+
+    private func distanceText(for user: User) -> String? {
+        guard let current = locationManager.location else { return nil }
+        let currentLocation = CLLocation(latitude: current.latitude, longitude: current.longitude)
+        let targetLocation = CLLocation(latitude: user.location.latitude, longitude: user.location.longitude)
+        let meters = currentLocation.distance(from: targetLocation)
+        if meters >= 1_000 {
+            return String(format: "%.1f km", meters / 1_000)
+        } else {
+            return "\(Int(round(meters))) m"
+        }
+    }
+
+    private var destinationLabel: String {
+        guard let ride = rideManager.currentRide else { return "Destination" }
+        if !isRiderMode {
+            let pickupStatuses: Set<RideStatus> = [.searching, .offered, .accepted]
+            if pickupStatuses.contains(ride.status) {
+                return "Pickup spot"
+            }
+            return "Drop-off"
+        }
+        return "Destination"
+    }
+
     var body: some View{
         
         Map(position: $position){
@@ -80,24 +104,77 @@ struct MapView : View {
                     .foregroundStyle(.white)
             }
 
-            ForEach(nearbySharers) { user in
-                Annotation("", coordinate: user.coordinate) {
-                    Image(systemName: isRiderMode ? "car.circle.fill" : "person.circle.fill")
+        ForEach(nearbySharers) { user in
+            Annotation("", coordinate: user.coordinate) {
+                if isRiderMode {
+                    Image(systemName: "car.circle.fill")
                         .foregroundColor(.yellow)
                         .padding(4)
                         .background(.thinMaterial, in: Circle())
+                } else {
+                    DriverTargetAnnotation(
+                        user: user,
+                        distanceText: distanceText(for: user)
+                    )
                 }
             }
+        }
             
             if let destination {
-                Annotation("destination", coordinate: destination) {
-                    Image(systemName: "mappin.and.ellipse")
-                        .foregroundColor(.red)
-                        .padding(4)
-                        .background(.thinMaterial, in: Circle())
+                let label = destinationLabel
+                Annotation(label, coordinate: destination) {
+                    VStack(spacing: 4) {
+                        Image(systemName: "mappin.and.ellipse")
+                            .foregroundColor(.red)
+                            .padding(4)
+                            .background(.thinMaterial, in: Circle())
+                        Text(label)
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
                 }
             }
             
+        }
+    }
+}
+
+private struct DriverTargetAnnotation: View {
+    let user: User
+    let distanceText: String?
+    @State private var pulse = false
+
+    var body: some View {
+        VStack(spacing: 4) {
+            ZStack {
+                Circle()
+                    .fill(Color.yellow.opacity(0.25))
+                    .scaleEffect(pulse ? 1.4 : 0.8)
+                    .opacity(pulse ? 0 : 1)
+                    .animation(.easeOut(duration: 1.2).repeatForever(autoreverses: false), value: pulse)
+
+                Circle()
+                    .stroke(Color.yellow.opacity(0.9), lineWidth: 2)
+                    .frame(width: 42, height: 42)
+
+                Image(systemName: "person.circle.fill")
+                    .resizable()
+                    .frame(width: 34, height: 34)
+                    .foregroundColor(.yellow)
+                    .padding(4)
+                    .background(.thinMaterial, in: Circle())
+            }
+            .frame(width: 58, height: 58)
+            .contentShape(Rectangle())
+
+            if let distanceText {
+                Text(distanceText)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+        }
+        .onAppear {
+            pulse = true
         }
     }
 }

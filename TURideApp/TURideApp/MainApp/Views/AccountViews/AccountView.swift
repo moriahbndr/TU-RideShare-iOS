@@ -66,7 +66,7 @@ struct AccountView: View {
                         VStack{
                             
                             NavigationLink{
-                                ViewPasswordScreen()
+                                AccountDetailsScreen()
                             } label: {
                                 rowConfig(title: "View Account Details", icon: "key.fill")
                             }
@@ -136,6 +136,130 @@ struct AccountView: View {
                 }
             }
         }
+    }
+}
+
+struct AccountDetailsScreen: View {
+    @EnvironmentObject var userManager: UserManager
+    @EnvironmentObject var rideManager: RideManager
+    
+    @State private var isLoading = false
+    @State private var errorMessage: String?
+
+    private var historyForUser: [RideSummary] {
+        guard let userId = userManager.currentUser.user?.id else { return [] }
+        return rideManager.history.filter { $0.riderId == userId || $0.sharerId == userId }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if userManager.currentUser.user != nil {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Your Previous Rides")
+                            .font(.title3)
+                            .fontWeight(.semibold)
+                    }
+                    .padding(.horizontal)
+                    .padding(.top)
+                }
+
+                Divider()
+
+                if isLoading {
+                    HStack {
+                        Spacer()
+                        ProgressView("Loading history…")
+                            .padding()
+                        Spacer()
+                    }
+                } else if let errorMessage {
+                    Text(errorMessage)
+                        .foregroundColor(.red)
+                        .padding(.horizontal)
+                } else if historyForUser.isEmpty {
+                    Text("You have no completed rides yet.")
+                        .foregroundColor(.secondary)
+                        .padding(.horizontal)
+                } else {
+                    LazyVStack(spacing: 16) {
+                        ForEach(historyForUser) { ride in
+                            RideHistoryItem(ride: ride)
+                                .padding(.horizontal)
+                        }
+                    }
+                    .padding(.bottom)
+                }
+            }
+        }
+        .navigationTitle("Account Details")
+        .task(id: userManager.currentUser.user?.id) {
+            await loadHistoryIfNeeded()
+        }
+    }
+
+    private func loadHistoryIfNeeded() async {
+        guard userManager.currentUser.user != nil else { return }
+        await MainActor.run {
+            isLoading = true
+            errorMessage = nil
+        }
+        do {
+            _ = try await rideManager.refreshRideHistory()
+        } catch {
+            await MainActor.run {
+                errorMessage = error.localizedDescription
+            }
+        }
+        await MainActor.run {
+            isLoading = false
+        }
+    }
+}
+
+private struct RideHistoryItem: View {
+    let ride: RideSummary
+
+    private var statusText: String {
+        ride.status.rawValue.capitalized
+    }
+
+    private var createdText: String {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .short
+        return formatter.string(from: ride.createdAt)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Ride #\(ride.id)")
+                    .font(.headline)
+                Spacer()
+                Text(statusText)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
+            Text("Rider ID: \(ride.riderId) • Sharer ID: \(ride.sharerId?.description ?? "—")")
+                .font(.caption)
+                .foregroundColor(.secondary)
+            Text("Pickup: \(formattedCoordinate(ride.pickup))")
+                .font(.caption2)
+                .foregroundColor(.secondary)
+            Text("Destination: \(formattedCoordinate(ride.destination))")
+                .font(.caption2)
+                .foregroundColor(.secondary)
+            Text("Requested \(createdText)")
+                .font(.caption2)
+                .foregroundColor(.secondary)
+        }
+        .padding()
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private func formattedCoordinate(_ coordinate: Coordinate) -> String {
+        String(format: "%.4f, %.4f", coordinate.latitude, coordinate.longitude)
     }
 }
 

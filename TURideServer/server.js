@@ -1246,6 +1246,10 @@ app.post("/rides/create-waiting", (req, res) => {
   return res.status(201).json(ride);
 });
 
+app.get("/rides/history", (_req, res) => {
+  return res.json(rideHistory);
+});
+
 app.get("/rides/:id", (req, res) => {
   const { error, ride } = getRide(req.params.id);
   if (error) {
@@ -1278,10 +1282,6 @@ app.get("/rides", (req, res) => {
     );
   }
   return res.json(result);
-});
-
-app.get("/rides/history", (_req, res) => {
-  return res.json(rideHistory);
 });
 
 const randomTowsonCoord = () => {

@@ -96,6 +96,29 @@ class UserManager: ObservableObject {
         return try JSONDecoder().decode([User].self, from: data)
     }
 
+    func user(withId id: Int) -> User? {
+        users.first(where: { $0.id == id })
+    }
+
+    func upsertUser(_ user: User) {
+        if let idx = users.firstIndex(where: { $0.id == user.id }) {
+            users[idx] = user
+        } else {
+            users.append(user)
+        }
+    }
+
+    func fetchUser(id: Int) async throws -> User {
+        guard let url = URL(string: "\(address)/users/\(id)") else { throw URLError(.badURL) }
+        let request = URLRequest(url: url)
+        let (data, response) = try await URLSession.shared.data(for: request)
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            let message = String(data: data, encoding: .utf8) ?? "Unknown error"
+            throw URLError(.badServerResponse, userInfo: [NSLocalizedDescriptionKey: "Fetch user failed: \(http.statusCode) \(message)"])
+        }
+        return try JSONDecoder().decode(User.self, from: data)
+    }
+
     func fetchNextUserId() async throws -> Int {
         guard let url = URL(string: "\(address)/users/next-id") else {
             throw URLError(.badURL)
