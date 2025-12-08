@@ -100,8 +100,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.41138040647773,
-        "longitude": -76.58730255182186
+        "latitude": 39.40931615208333,
+        "longitude": -76.6314410625
       },
       "profileImage": null,
       "simulated": false
@@ -115,8 +115,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.4112139313253,
-        "longitude": -76.63234286144578
+        "latitude": 39.40343035,
+        "longitude": -76.6039473
       },
       "profileImage": null,
       "simulated": false
@@ -250,8 +250,8 @@
       "isSharing": false,
       "verified": true,
       "location": {
-        "latitude": 39.384428,
-        "longitude": -76.596053
+        "latitude": 39.40298635333333,
+        "longitude": -76.58411002666668
       },
       "profileImage": null,
       "simulated": false
@@ -265,8 +265,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.4021722,
-        "longitude": -76.6084047
+        "latitude": 39.379494635294115,
+        "longitude": -76.62796819411766
       },
       "profileImage": null,
       "simulated": false
@@ -295,8 +295,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.38921162916667,
-        "longitude": -76.58202526666666
+        "latitude": 39.40587911428571,
+        "longitude": -76.60023730285714
       },
       "profileImage": null,
       "simulated": false
@@ -325,8 +325,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.40373610666666,
-        "longitude": -76.62470095333333
+        "latitude": 39.38054165,
+        "longitude": -76.62104289999999
       },
       "profileImage": null,
       "simulated": false
@@ -340,8 +340,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.39144719777778,
-        "longitude": -76.61056242888888
+        "latitude": 39.395209075,
+        "longitude": -76.6272736
       },
       "profileImage": null,
       "simulated": false
@@ -370,8 +370,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.41121377228915,
-        "longitude": -76.6292694879518
+        "latitude": 39.40654701818182,
+        "longitude": -76.60261641818182
       },
       "profileImage": null,
       "simulated": false
@@ -385,8 +385,8 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.3961141,
-        "longitude": -76.63103678
+        "latitude": 39.403863599999994,
+        "longitude": -76.6082266
       },
       "profileImage": null,
       "simulated": false
@@ -400,8 +400,23 @@
       "isSharing": true,
       "verified": true,
       "location": {
-        "latitude": 39.381172345454544,
-        "longitude": -76.61958950909091
+        "latitude": 39.379333464,
+        "longitude": -76.603447648
+      },
+      "profileImage": null,
+      "simulated": false
+    },
+    {
+      "id": 28,
+      "tuId": "WAIT4978328",
+      "fName": "Waiting",
+      "lName": "Sharer",
+      "password": "waiter",
+      "isSharing": true,
+      "verified": true,
+      "location": {
+        "latitude": 39.40363622307692,
+        "longitude": -76.58643396153846
       },
       "profileImage": null,
       "simulated": false
@@ -793,669 +808,23 @@
   "rides": [
     {
       "id": 1,
-      "riderId": 19,
-      "sharerId": 9,
+      "riderId": 15,
+      "sharerId": null,
       "pickup": {
-        "latitude": 39.386115481067925,
-        "longitude": -76.60333365079802
+        "latitude": 39.409995,
+        "longitude": -76.598385
       },
       "destination": {
-        "latitude": 39.4067430675826,
-        "longitude": -76.61018208309443
+        "latitude": 39.3937771891516,
+        "longitude": -76.5960732737692
       },
       "price": 0,
-      "status": "accepted",
-      "createdAt": "2025-12-06T19:31:14.962Z",
-      "updatedAt": "2025-12-06T19:31:14.963Z"
-    },
-    {
-      "id": 2,
-      "riderId": 22,
-      "sharerId": 20,
-      "pickup": {
-        "latitude": 39.39110397511497,
-        "longitude": -76.59200777655593
-      },
-      "destination": {
-        "latitude": 39.38,
-        "longitude": -76.59760573153135
-      },
-      "price": 0,
-      "status": "complete",
-      "createdAt": "2025-12-06T19:31:16.007Z",
-      "updatedAt": "2025-12-06T19:31:42.433Z"
-    },
-    {
-      "id": 3,
-      "riderId": 10,
-      "sharerId": 25,
-      "pickup": {
-        "latitude": 39.38140482783592,
-        "longitude": -76.62255200051013
-      },
-      "destination": {
-        "latitude": 39.38180364280331,
-        "longitude": -76.63
-      },
-      "price": 0,
-      "status": "complete",
-      "createdAt": "2025-12-06T19:31:16.837Z",
-      "updatedAt": "2025-12-06T19:51:35.663Z"
-    },
-    {
-      "id": 4,
-      "riderId": 1,
-      "sharerId": 8,
-      "pickup": {
-        "latitude": 39.3919,
-        "longitude": -76.6125
-      },
-      "destination": {
-        "latitude": 39.3907946,
-        "longitude": -76.6050998
-      },
-      "price": 0,
-      "status": "complete",
-      "createdAt": "2025-12-06T19:31:34.872Z",
-      "updatedAt": "2025-12-06T19:32:08.326Z"
-    },
-    {
-      "id": 5,
-      "riderId": 3,
-      "sharerId": 20,
-      "pickup": {
-        "latitude": 39.388868778670926,
-        "longitude": -76.60646324701024
-      },
-      "destination": {
-        "latitude": 39.40183262940237,
-        "longitude": -76.601811713807
-      },
-      "price": 0,
-      "status": "complete",
-      "createdAt": "2025-12-06T19:48:28.456Z",
-      "updatedAt": "2025-12-06T19:49:33.914Z"
-    },
-    {
-      "id": 6,
-      "riderId": 5,
-      "sharerId": 16,
-      "pickup": {
-        "latitude": 39.40089257890657,
-        "longitude": -76.58020575646123
-      },
-      "destination": {
-        "latitude": 39.39044683746123,
-        "longitude": -76.58613369756904
-      },
-      "price": 0,
-      "status": "complete",
-      "createdAt": "2025-12-06T19:48:29.191Z",
-      "updatedAt": "2025-12-06T20:22:20.703Z"
-    },
-    {
-      "id": 7,
-      "riderId": 21,
-      "sharerId": 8,
-      "pickup": {
-        "latitude": 39.40138189094275,
-        "longitude": -76.61262349695464
-      },
-      "destination": {
-        "latitude": 39.38898152706377,
-        "longitude": -76.62772042748074
-      },
-      "price": 0,
-      "status": "complete",
-      "createdAt": "2025-12-06T19:48:31.629Z",
-      "updatedAt": "2025-12-06T20:22:04.752Z"
-    },
-    {
-      "id": 8,
-      "riderId": 1,
-      "sharerId": 14,
-      "pickup": {
-        "latitude": 39.49583546882718,
-        "longitude": -76.58341649977962
-      },
-      "destination": {
-        "latitude": 39.41,
-        "longitude": -76.58
-      },
-      "price": 0,
-      "status": "complete",
-      "createdAt": "2025-12-06T19:48:32.210Z",
-      "updatedAt": "2025-12-06T20:50:53.450Z"
-    },
-    {
-      "id": 9,
-      "riderId": 22,
-      "sharerId": 24,
-      "pickup": {
-        "latitude": 39.40963709567917,
-        "longitude": -76.59623444194803
-      },
-      "destination": {
-        "latitude": 39.39653302165911,
-        "longitude": -76.6213245623424
-      },
-      "price": 0,
-      "status": "complete",
-      "createdAt": "2025-12-06T19:48:34.744Z",
-      "updatedAt": "2025-12-06T20:23:33.270Z"
-    },
-    {
-      "id": 10,
-      "riderId": 23,
-      "sharerId": 26,
-      "pickup": {
-        "latitude": 39.4045022151315,
-        "longitude": -76.58506922427424
-      },
-      "destination": {
-        "latitude": 39.39057857468815,
-        "longitude": -76.60619353116807
-      },
-      "price": 0,
-      "status": "complete",
-      "createdAt": "2025-12-06T19:48:35.012Z",
-      "updatedAt": "2025-12-06T20:24:08.990Z"
-    },
-    {
-      "id": 11,
-      "riderId": 6,
-      "sharerId": 7,
-      "pickup": {
-        "latitude": 39.40358346167785,
-        "longitude": -76.60093125746941
-      },
-      "destination": {
-        "latitude": 39.41,
-        "longitude": -76.6148549415016
-      },
-      "price": 0,
-      "status": "complete",
-      "createdAt": "2025-12-06T19:48:35.329Z",
-      "updatedAt": "2025-12-06T20:21:42.553Z"
-    },
-    {
-      "id": 12,
-      "riderId": 2,
-      "sharerId": 18,
-      "pickup": {
-        "latitude": 39.4049516,
-        "longitude": -76.5851046
-      },
-      "destination": {
-        "latitude": 39.41,
-        "longitude": -76.59496
-      },
-      "price": 12,
-      "status": "complete",
-      "createdAt": "2025-12-06T19:48:43.779Z",
-      "updatedAt": "2025-12-06T20:24:57.876Z"
-    },
-    {
-      "id": 13,
-      "riderId": 13,
-      "sharerId": 27,
-      "pickup": {
-        "latitude": 39.208023344087664,
-        "longitude": -76.67608925987999
-      },
-      "destination": {
-        "latitude": 39.38,
-        "longitude": -76.63
-      },
-      "price": 0,
-      "status": "accepted",
-      "createdAt": "2025-12-06T19:50:08.149Z",
-      "updatedAt": "2025-12-06T19:50:08.149Z"
-    },
-    {
-      "id": 14,
-      "riderId": 1,
-      "sharerId": 23,
-      "pickup": {
-        "latitude": 39.3919,
-        "longitude": -76.6125
-      },
-      "destination": {
-        "latitude": 39.301795,
-        "longitude": -76.5964227
-      },
-      "price": 0,
-      "status": "canceled",
-      "createdAt": "2025-12-06T21:10:48.414Z",
-      "updatedAt": "2025-12-06T21:16:59.521Z"
-    },
-    {
-      "id": 15,
-      "riderId": 1,
-      "sharerId": 8,
-      "pickup": {
-        "latitude": 39.3919,
-        "longitude": -76.6125
-      },
-      "destination": {
-        "latitude": 34.142223,
-        "longitude": -116.054375
-      },
-      "price": 0,
-      "status": "canceled",
-      "createdAt": "2025-12-06T21:17:05.189Z",
-      "updatedAt": "2025-12-06T22:43:26.755Z"
-    },
-    {
-      "id": 16,
-      "riderId": 1,
-      "sharerId": 14,
-      "pickup": {
-        "latitude": 39.3919,
-        "longitude": -76.6125
-      },
-      "destination": {
-        "latitude": 39.4088463,
-        "longitude": -76.6087774
-      },
-      "price": 0,
-      "status": "canceled",
-      "createdAt": "2025-12-06T22:43:37.435Z",
-      "updatedAt": "2025-12-07T00:58:31.390Z"
-    },
-    {
-      "id": 17,
-      "riderId": 1,
-      "sharerId": 14,
-      "pickup": {
-        "latitude": 39.3919,
-        "longitude": -76.6125
-      },
-      "destination": {
-        "latitude": 39.382342,
-        "longitude": -76.627555
-      },
-      "price": 0,
-      "status": "canceled",
-      "createdAt": "2025-12-07T00:58:35.225Z",
-      "updatedAt": "2025-12-07T00:58:48.518Z"
-    },
-    {
-      "id": 18,
-      "riderId": 1,
-      "sharerId": 14,
-      "pickup": {
-        "latitude": 39.3919,
-        "longitude": -76.6125
-      },
-      "destination": {
-        "latitude": 39.384723,
-        "longitude": -76.591789
-      },
-      "price": 0,
-      "status": "canceled",
-      "createdAt": "2025-12-07T00:58:52.173Z",
-      "updatedAt": "2025-12-07T01:00:45.063Z"
-    },
-    {
-      "id": 19,
-      "riderId": 1,
-      "sharerId": 14,
-      "pickup": {
-        "latitude": 39.3919,
-        "longitude": -76.6125
-      },
-      "destination": {
-        "latitude": 39.385627828404154,
-        "longitude": -76.60653197455855
-      },
-      "price": 0,
-      "status": "canceled",
-      "createdAt": "2025-12-07T01:01:41.561Z",
-      "updatedAt": "2025-12-07T01:01:50.569Z"
-    },
-    {
-      "id": 20,
-      "riderId": 1,
-      "sharerId": 14,
-      "pickup": {
-        "latitude": 39.3919,
-        "longitude": -76.6125
-      },
-      "destination": {
-        "latitude": 39.384723,
-        "longitude": -76.591789
-      },
-      "price": 0,
-      "status": "canceled",
-      "createdAt": "2025-12-07T01:04:31.672Z",
-      "updatedAt": "2025-12-07T01:13:29.268Z"
-    },
-    {
-      "id": 21,
-      "riderId": 1,
-      "sharerId": 14,
-      "pickup": {
-        "latitude": 39.3919,
-        "longitude": -76.6125
-      },
-      "destination": {
-        "latitude": 39.399155,
-        "longitude": -76.618053
-      },
-      "price": 0,
-      "status": "canceled",
-      "createdAt": "2025-12-08T17:00:58.589Z",
-      "updatedAt": "2025-12-08T17:01:04.003Z"
-    },
-    {
-      "id": 22,
-      "riderId": 1,
-      "sharerId": 14,
-      "pickup": {
-        "latitude": 39.3919,
-        "longitude": -76.6125
-      },
-      "destination": {
-        "latitude": 39.28319,
-        "longitude": -76.6284327
-      },
-      "price": 0,
-      "status": "accepted",
-      "createdAt": "2025-12-08T17:19:12.964Z",
-      "updatedAt": "2025-12-08T17:19:12.964Z"
+      "status": "searching",
+      "createdAt": "2025-12-08T19:21:11.291Z",
+      "updatedAt": "2025-12-08T19:21:11.291Z"
     }
   ],
-  "rideHistory": [
-    {
-      "id": 3,
-      "riderId": 10,
-      "sharerId": 25,
-      "pickup": {
-        "latitude": 39.38140482783592,
-        "longitude": -76.62255200051013
-      },
-      "destination": {
-        "latitude": 39.38180364280331,
-        "longitude": -76.63
-      },
-      "price": 0,
-      "status": "complete",
-      "createdAt": "2025-12-06T19:31:16.837Z",
-      "updatedAt": "2025-12-06T19:51:35.663Z",
-      "completedAt": "2025-12-06T19:51:35.663Z"
-    },
-    {
-      "id": 11,
-      "riderId": 6,
-      "sharerId": 7,
-      "pickup": {
-        "latitude": 39.40358346167785,
-        "longitude": -76.60093125746941
-      },
-      "destination": {
-        "latitude": 39.41,
-        "longitude": -76.6148549415016
-      },
-      "price": 0,
-      "status": "complete",
-      "createdAt": "2025-12-06T19:48:35.329Z",
-      "updatedAt": "2025-12-06T20:21:42.553Z",
-      "completedAt": "2025-12-06T20:21:42.553Z"
-    },
-    {
-      "id": 7,
-      "riderId": 21,
-      "sharerId": 8,
-      "pickup": {
-        "latitude": 39.40138189094275,
-        "longitude": -76.61262349695464
-      },
-      "destination": {
-        "latitude": 39.38898152706377,
-        "longitude": -76.62772042748074
-      },
-      "price": 0,
-      "status": "complete",
-      "createdAt": "2025-12-06T19:48:31.629Z",
-      "updatedAt": "2025-12-06T20:22:04.752Z",
-      "completedAt": "2025-12-06T20:22:04.752Z"
-    },
-    {
-      "id": 6,
-      "riderId": 5,
-      "sharerId": 16,
-      "pickup": {
-        "latitude": 39.40089257890657,
-        "longitude": -76.58020575646123
-      },
-      "destination": {
-        "latitude": 39.39044683746123,
-        "longitude": -76.58613369756904
-      },
-      "price": 0,
-      "status": "complete",
-      "createdAt": "2025-12-06T19:48:29.191Z",
-      "updatedAt": "2025-12-06T20:22:20.703Z",
-      "completedAt": "2025-12-06T20:22:20.703Z"
-    },
-    {
-      "id": 9,
-      "riderId": 22,
-      "sharerId": 24,
-      "pickup": {
-        "latitude": 39.40963709567917,
-        "longitude": -76.59623444194803
-      },
-      "destination": {
-        "latitude": 39.39653302165911,
-        "longitude": -76.6213245623424
-      },
-      "price": 0,
-      "status": "complete",
-      "createdAt": "2025-12-06T19:48:34.744Z",
-      "updatedAt": "2025-12-06T20:23:33.270Z",
-      "completedAt": "2025-12-06T20:23:33.270Z"
-    },
-    {
-      "id": 10,
-      "riderId": 23,
-      "sharerId": 26,
-      "pickup": {
-        "latitude": 39.4045022151315,
-        "longitude": -76.58506922427424
-      },
-      "destination": {
-        "latitude": 39.39057857468815,
-        "longitude": -76.60619353116807
-      },
-      "price": 0,
-      "status": "complete",
-      "createdAt": "2025-12-06T19:48:35.012Z",
-      "updatedAt": "2025-12-06T20:24:08.990Z",
-      "completedAt": "2025-12-06T20:24:08.990Z"
-    },
-    {
-      "id": 12,
-      "riderId": 2,
-      "sharerId": 18,
-      "pickup": {
-        "latitude": 39.4049516,
-        "longitude": -76.5851046
-      },
-      "destination": {
-        "latitude": 39.41,
-        "longitude": -76.59496
-      },
-      "price": 12,
-      "status": "complete",
-      "createdAt": "2025-12-06T19:48:43.779Z",
-      "updatedAt": "2025-12-06T20:24:57.876Z",
-      "completedAt": "2025-12-06T20:24:57.876Z"
-    },
-    {
-      "id": 8,
-      "riderId": 1,
-      "sharerId": 14,
-      "pickup": {
-        "latitude": 39.49583546882718,
-        "longitude": -76.58341649977962
-      },
-      "destination": {
-        "latitude": 39.41,
-        "longitude": -76.58
-      },
-      "price": 0,
-      "status": "complete",
-      "createdAt": "2025-12-06T19:48:32.210Z",
-      "updatedAt": "2025-12-06T20:50:53.450Z",
-      "completedAt": "2025-12-06T20:50:53.450Z"
-    },
-    {
-      "id": 14,
-      "riderId": 1,
-      "sharerId": 23,
-      "pickup": {
-        "latitude": 39.3919,
-        "longitude": -76.6125
-      },
-      "destination": {
-        "latitude": 39.301795,
-        "longitude": -76.5964227
-      },
-      "price": 0,
-      "status": "canceled",
-      "createdAt": "2025-12-06T21:10:48.414Z",
-      "updatedAt": "2025-12-06T21:16:59.521Z",
-      "canceledAt": "2025-12-06T21:16:59.521Z"
-    },
-    {
-      "id": 15,
-      "riderId": 1,
-      "sharerId": 8,
-      "pickup": {
-        "latitude": 39.3919,
-        "longitude": -76.6125
-      },
-      "destination": {
-        "latitude": 34.142223,
-        "longitude": -116.054375
-      },
-      "price": 0,
-      "status": "canceled",
-      "createdAt": "2025-12-06T21:17:05.189Z",
-      "updatedAt": "2025-12-06T22:43:26.755Z",
-      "canceledAt": "2025-12-06T22:43:26.755Z"
-    },
-    {
-      "id": 16,
-      "riderId": 1,
-      "sharerId": 14,
-      "pickup": {
-        "latitude": 39.3919,
-        "longitude": -76.6125
-      },
-      "destination": {
-        "latitude": 39.4088463,
-        "longitude": -76.6087774
-      },
-      "price": 0,
-      "status": "canceled",
-      "createdAt": "2025-12-06T22:43:37.435Z",
-      "updatedAt": "2025-12-07T00:58:31.390Z",
-      "canceledAt": "2025-12-07T00:58:31.390Z"
-    },
-    {
-      "id": 17,
-      "riderId": 1,
-      "sharerId": 14,
-      "pickup": {
-        "latitude": 39.3919,
-        "longitude": -76.6125
-      },
-      "destination": {
-        "latitude": 39.382342,
-        "longitude": -76.627555
-      },
-      "price": 0,
-      "status": "canceled",
-      "createdAt": "2025-12-07T00:58:35.225Z",
-      "updatedAt": "2025-12-07T00:58:48.518Z",
-      "canceledAt": "2025-12-07T00:58:48.518Z"
-    },
-    {
-      "id": 18,
-      "riderId": 1,
-      "sharerId": 14,
-      "pickup": {
-        "latitude": 39.3919,
-        "longitude": -76.6125
-      },
-      "destination": {
-        "latitude": 39.384723,
-        "longitude": -76.591789
-      },
-      "price": 0,
-      "status": "canceled",
-      "createdAt": "2025-12-07T00:58:52.173Z",
-      "updatedAt": "2025-12-07T01:00:45.063Z",
-      "canceledAt": "2025-12-07T01:00:45.063Z"
-    },
-    {
-      "id": 19,
-      "riderId": 1,
-      "sharerId": 14,
-      "pickup": {
-        "latitude": 39.3919,
-        "longitude": -76.6125
-      },
-      "destination": {
-        "latitude": 39.385627828404154,
-        "longitude": -76.60653197455855
-      },
-      "price": 0,
-      "status": "canceled",
-      "createdAt": "2025-12-07T01:01:41.561Z",
-      "updatedAt": "2025-12-07T01:01:50.569Z",
-      "canceledAt": "2025-12-07T01:01:50.569Z"
-    },
-    {
-      "id": 20,
-      "riderId": 1,
-      "sharerId": 14,
-      "pickup": {
-        "latitude": 39.3919,
-        "longitude": -76.6125
-      },
-      "destination": {
-        "latitude": 39.384723,
-        "longitude": -76.591789
-      },
-      "price": 0,
-      "status": "canceled",
-      "createdAt": "2025-12-07T01:04:31.672Z",
-      "updatedAt": "2025-12-07T01:13:29.268Z",
-      "canceledAt": "2025-12-07T01:13:29.268Z"
-    },
-    {
-      "id": 21,
-      "riderId": 1,
-      "sharerId": 14,
-      "pickup": {
-        "latitude": 39.3919,
-        "longitude": -76.6125
-      },
-      "destination": {
-        "latitude": 39.399155,
-        "longitude": -76.618053
-      },
-      "price": 0,
-      "status": "canceled",
-      "createdAt": "2025-12-08T17:00:58.589Z",
-      "updatedAt": "2025-12-08T17:01:04.003Z",
-      "canceledAt": "2025-12-08T17:01:04.003Z"
-    }
-  ],
+  "rideHistory": [],
   "events": [
     {
       "id": 1,
@@ -6790,7 +6159,7 @@
     {
       "userId": 1,
       "loggedIn": true,
-      "timestamp": "2025-12-08T17:23:45.412Z"
+      "timestamp": "2025-12-08T19:25:28.212Z"
     },
     {
       "userId": 2,
@@ -6926,6 +6295,6 @@
   "devUsers": [],
   "devSimLocked": [],
   "nextMessageId": 38,
-  "nextRideId": 23,
+  "nextRideId": 2,
   "nextEventId": 445
 }

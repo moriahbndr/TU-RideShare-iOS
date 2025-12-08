@@ -300,7 +300,8 @@ final class RideManager: ObservableObject {
     func pendingRidesForSharer(sharerId: Int) -> [RideSummary] {
         rides.filter { ride in
             (ride.status == .searching || ride.status == .offered) &&
-            (ride.sharerId == nil || ride.sharerId == sharerId)
+            (ride.sharerId == nil || ride.sharerId == sharerId) &&
+            ride.riderId != sharerId
         }
     }
 }

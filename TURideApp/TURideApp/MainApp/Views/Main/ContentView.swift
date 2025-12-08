@@ -532,17 +532,15 @@ struct DriverInfo: View {
     @EnvironmentObject var appState: AppState
 
     @State private var isSearching = false
-    @State private var showRiderPopup = false
     @State private var activeRide: RideSummary?
     @State private var pollTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
-    @State private var showIncomingRide = false
     @State private var driverError: String?
     
     var body : some View {
         VStack(spacing: 12) {
             if isSearching {
                 AnimatedSearchBar(cancelAction: { stopSearching() })
-            } else {
+            } else if activeRide == nil {
                 Button("Offer rides") {
                     Task { await startSearching() }
                 }
@@ -578,17 +576,6 @@ struct DriverInfo: View {
                 await MainActor.run { appState.driverSearchTrigger = nil }
             }
         }
-        .sheet(isPresented: $showRiderPopup) {
-            if let ride = activeRide {
-                SharerAcceptRidePopup(
-                    isPresented: $showRiderPopup,
-                    ride: ride,
-                    rider: userManager.users.first(where: { $0.id == ride.riderId }),
-                    pickupDistance: pickupDistance(for: ride, locationManager: locationManager),
-                    totalDistance: totalDistance(for: ride, locationManager: locationManager)
-                )
-            }
-        }
     }
     
     private func startSearching() async {
@@ -605,7 +592,6 @@ struct DriverInfo: View {
         isSearching = false
         userManager.isLookingForRiders = false
         activeRide = nil
-        showRiderPopup = false
     }
     
     private func cancelActiveRide() async {
@@ -631,7 +617,6 @@ struct DriverInfo: View {
             if let candidate = rideManager.pendingRidesForSharer(sharerId: sharer.id).first {
                 await MainActor.run {
                     activeRide = candidate
-                    showRiderPopup = true
                 }
             }
         } catch {
