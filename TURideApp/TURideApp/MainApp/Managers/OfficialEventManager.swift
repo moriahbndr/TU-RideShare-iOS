@@ -8,6 +8,7 @@
 import Foundation
 import Combine
 
+@MainActor
 final class OfficialEventManager: ObservableObject {
     @Published var todayEvents: [OfficialEvent] = []
     @Published var isLoading = false
