@@ -443,7 +443,7 @@ struct RiderInfo: View {
         .sheet(isPresented: $showConversation) {
             if let peer = conversationPeer {
                 NavigationStack {
-                    ConversationView(peer: peer)
+                    LegacyConversationView(peer: peer)
                 }
             }
         }

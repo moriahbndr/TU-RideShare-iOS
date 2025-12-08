@@ -5,5 +5,5 @@ struct Message: Identifiable, Codable {
     let senderId: Int
     let receiverId: Int
     let message: String
-    let timestamp: Date
+    let timestamp: String
 }

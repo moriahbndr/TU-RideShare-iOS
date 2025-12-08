@@ -271,9 +271,9 @@ struct MessagesView: View {
         guard let userURL = URL(string: "http://localhost:3000/users/\(targetId)") else { return }
         
         URLSession.shared.dataTask(with: userURL) { data, _, _ in
-            if let data = data,
-               let partner = try? JSONDecoder().decode(User.self, from: data) {
-                DispatchQueue.main.async {
+            guard let data = data else { return }
+            DispatchQueue.main.async {
+                if let partner = try? JSONDecoder().decode(User.self, from: data) {
                     self.chatPartner = partner
                     self.refreshUnread(for: partner)
                 }

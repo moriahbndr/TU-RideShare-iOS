@@ -41,7 +41,7 @@ struct ChatListView: View {
         } else {
             List(displayPeers(me: me)) { peer in
                 NavigationLink {
-                    ConversationView(peer: peer)
+                    LegacyConversationView(peer: peer)
                 } label: {
                     HStack(spacing: 10) {
                         UserPresenceIndicator(isOnline: userManager.sessionStatuses[peer.id]?.loggedIn ?? false)

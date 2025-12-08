@@ -62,6 +62,7 @@ struct MainView : View{
                     Image(systemName: "bubble.left.and.bubble.right")
                     Text("Chat")
                 }
+                .tag(2)
             
             // 4th tab - User account
             AccountView()

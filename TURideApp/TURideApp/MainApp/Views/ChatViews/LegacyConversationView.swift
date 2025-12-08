@@ -9,7 +9,7 @@ import SwiftUI
 import Combine
 
 /// Conversation view with optimistic sending (pending/failed) and live polling every second.
-struct ConversationView: View {
+struct LegacyConversationView: View {
     @EnvironmentObject var chatManager: ChatManager
     @EnvironmentObject var userManager: UserManager
     let peer: User
@@ -165,15 +165,16 @@ struct ConversationView: View {
     }
     
     private func displayMessages(me: User) -> [DisplayMessage] {
-        let serverItems: [DisplayMessage] = chatManager.messages.map { msg in
-            .init(
-                id: "server-\(msg.id)",
-                text: msg.message,
-                isMe: msg.senderId == me.id,
-                status: msg.senderId == me.id ? .sent : .none,
+        let serverItems: [DisplayMessage] = chatManager.messages.compactMap { msg in
+            guard let legacy = LegacyMessage(from: msg) else { return nil }
+            return .init(
+                id: "server-\(legacy.id)",
+                text: legacy.message,
+                isMe: legacy.senderId == me.id,
+                status: legacy.senderId == me.id ? .sent : .none,
                 showStatus: false,
                 localId: nil,
-                timestamp: msg.timestamp
+                timestamp: legacy.timestamp
             )
         }
         let localItems: [DisplayMessage] = localOutgoing.map { local in
@@ -296,9 +297,10 @@ private struct DisplayMessage: Identifiable {
         profileImage: nil,
         persistedPassword: nil
     ))
+    let formatter = LegacyMessage.iso8601WithFractional
     chatManager.messages = [
-        Message(id: 1, senderId: 1, receiverId: 2, message: "Hey there", timestamp: Date()),
-        Message(id: 2, senderId: 2, receiverId: 1, message: "Hi!", timestamp: Date())
+        Message(id: 1, senderId: 1, receiverId: 2, message: "Hey there", timestamp: formatter.string(from: Date())),
+        Message(id: 2, senderId: 2, receiverId: 1, message: "Hi!", timestamp: formatter.string(from: Date()))
     ]
     chatManager.activePeer = User(
         id: 2,
@@ -313,7 +315,7 @@ private struct DisplayMessage: Identifiable {
         profileImage: nil,
         persistedPassword: nil
     )
-    return ConversationView(peer: chatManager.activePeer!)
+    return LegacyConversationView(peer: chatManager.activePeer!)
         .environmentObject(chatManager)
         .environmentObject(userManager)
 }
