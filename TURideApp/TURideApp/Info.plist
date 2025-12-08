@@ -27,5 +27,7 @@
 	<string>We need a photo of you to verify your TU Ride account.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>We need access to your photos to verify your TU Ride account.</string>
+	<key>PlaceholderNote</key>
+	<string>Temporary entry for commit bookkeeping; no runtime effect.</string>
 </dict>
 </plist>
