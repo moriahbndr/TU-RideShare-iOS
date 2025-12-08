@@ -17,6 +17,9 @@ curl -X POST 'http://localhost:3000/registrations/TU-ID/decision' \
     -H 'Content-Type: application/json' \
     -d '{"approved": true}'
 Replace TU-ID with the tuid of the account trying to gain access, and to deny it of course just change "approved": false
+
+I had trouble storing the image in the json so its stored as a base64, to view the image you can just go to the endpoint of
+http://localhost:3000/registrations/TU-ID/photo
 ---
 ## Repository Layout
 - `TURideApp/` – SwiftUI client (MainApp, Map, Models).
