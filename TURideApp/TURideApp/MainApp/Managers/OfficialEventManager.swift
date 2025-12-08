@@ -44,8 +44,10 @@ final class OfficialEventManager: ObservableObject {
     }
 
     private func fetchEvents(from start: Date, to end: Date) async {
-        isLoading = true
-        error = nil
+        await MainActor.run {
+            self.isLoading = true
+            self.error = nil
+        }
 
         var components = URLComponents(string: "\(address)/events")
         components?.queryItems = [
