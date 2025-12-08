@@ -2,7 +2,7 @@
 //  OfficialEventManager.swift
 //  TURideApp
 //
-//  Created by OpenAI Codex on 12/06/25.
+//  Created by Anatole Dupuis on 12/06/25.
 //
 
 import Foundation

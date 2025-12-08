@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct ChatView: View {
+struct LegactChatView: View {
     
     var body: some View {
         NavigationStack {
@@ -18,7 +18,7 @@ struct ChatView: View {
 }
 
 #Preview {
-    ChatView()
+    LegactChatView()
         .environmentObject(UserManager())
         .environmentObject(ChatManager())
 }

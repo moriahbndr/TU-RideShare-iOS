@@ -1,5 +1,6 @@
 import SwiftUI
 import SocketIO
+import Combine
 
 struct ChatView: View {
     @EnvironmentObject var rideManager: RideManager

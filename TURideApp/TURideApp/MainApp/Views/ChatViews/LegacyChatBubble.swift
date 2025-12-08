@@ -2,7 +2,7 @@
 //  ChatBubble.swift
 //  TURideApp
 //
-//  Created by OpenAI Codex on 2/11/25.
+//  Created by Anatole Dupuis on 11/9/25.
 //
 
 import SwiftUI
@@ -14,7 +14,7 @@ enum ChatStatus {
     case failed
 }
 
-struct ChatBubble: View {
+struct LegactChatBubble: View {
     let text: String
     let isMe: Bool
     let status: ChatStatus
@@ -79,9 +79,9 @@ struct ChatBubble: View {
 
 #Preview {
     VStack {
-        ChatBubble(text: "Sample outgoing", isMe: true, status: .sent, showStatus: true)
-        ChatBubble(text: "Sample incoming", isMe: false, status: .none, showStatus: false)
-        ChatBubble(text: "Failed message", isMe: true, status: .failed, showStatus: true)
+        LegactChatBubble(text: "Sample outgoing", isMe: true, status: .sent, showStatus: true)
+        LegactChatBubble(text: "Sample incoming", isMe: false, status: .none, showStatus: false)
+        LegactChatBubble(text: "Failed message", isMe: true, status: .failed, showStatus: true)
     }
     .padding()
 }

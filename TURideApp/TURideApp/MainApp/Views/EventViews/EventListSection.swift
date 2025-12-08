@@ -2,7 +2,7 @@
 //  EventListSection.swift
 //  TURideApp
 //
-//  Created by OpenAI Codex on 2025-12-07.
+//  Created by Anatole Dupuis on 2025-12-07.
 //
 
 import SwiftUI

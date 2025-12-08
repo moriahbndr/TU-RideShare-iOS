@@ -2,7 +2,7 @@
 //  EventRideRequestSheet.swift
 //  TURideApp
 //
-//  Created by OpenAI Codex on 12/07/25.
+//  Created by Anatole Dupuis on 12/07/25.
 //
 
 import SwiftUI

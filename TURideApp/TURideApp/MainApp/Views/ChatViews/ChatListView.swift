@@ -2,7 +2,7 @@
 //  ChatListView.swift
 //  TURideApp
 //
-//  Created by OpenAI Codex on 2/11/25.
+//  Created by Anatole Dupuis on 11/9/25.
 //
 
 import SwiftUI

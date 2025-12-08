@@ -2,7 +2,7 @@
 //  RideManager.swift
 //  TURideApp
 //
-//  Created by OpenAI Codex on 2/10/24.
+//  Created by Anatole Dupuis on 2/10/24.
 //
 
 import Foundation
