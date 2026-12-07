@@ -1,6 +1,8 @@
 # TU Ride Share (iOS + Server)
 Local-first Towson University ride sharing with rider/sharer modes, chat, heartbeats, ride history, and a PyQt control panel for sim/testing.
 
+Originally developed as a collaborative group project at Towson University from September 2025 - December 2025. This repository is an independent mirror of the original repository, where I was a collaborator, preserving the original commit history, branches, and contributor attribution.
+
 | Component | Tech |
 | --- | --- |
 | SwiftUI iOS client | `TURideApp/TURideApp` (iOS 18+, modern SwiftUI + MapKit) |
